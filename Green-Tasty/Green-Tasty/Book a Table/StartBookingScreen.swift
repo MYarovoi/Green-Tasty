@@ -8,11 +8,19 @@
 import SwiftUI
 
 struct StartBookingScreen: View {
+    let viewModel: BookingViewModel
+    
     var body: some View {
         VStack {
-            Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+            DropdownMenu(viewModel: viewModel)
+            
+            Spacer()
+            
+            ConfirmationButton(title: "Find a Table") {
+                //TODO: - Integrate API call
+                print("DEBUG: Find a Table button pressed")
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Text("Book a Table")
@@ -26,13 +34,16 @@ struct StartBookingScreen: View {
                 .resizable()
                 .scaledToFill()
                 .overlay(Color("BookingBackground").opacity(0.8))
+                .ignoresSafeArea()
         }
-        .ignoresSafeArea()
+        .task {
+            await viewModel.fetchRestaurants()
+        }
     }
 }
 
 #Preview {
     NavigationStack {
-        StartBookingScreen()
+        StartBookingScreen(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
     }
 }
