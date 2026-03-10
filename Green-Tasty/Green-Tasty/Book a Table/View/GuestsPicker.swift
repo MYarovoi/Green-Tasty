@@ -28,7 +28,7 @@ struct GuestsPicker: View {
                         viewModel.decrementGuestCount()
                     }
                     
-                    Text("\(viewModel.guestCount)")
+                    Text(viewModel.guestsString)
                         .font(.custom("Poppins-Regular", size: 14))
                         .fontWeight(.medium)
                         .foregroundStyle(Color("NeutralNeutral 900"))

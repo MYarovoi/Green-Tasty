@@ -12,20 +12,37 @@ import Foundation
 class BookingViewModel {
     private var restaurantManager: RestaurantManagerProtocol
     private(set) var restaurants: [Restaurant] = []
+    private(set) var availableTables: [TableAvailability] = []
+    
+    var selectedLocationId: String = ""
     
     var selectedDate: Date = Date()
+    var dateString: String {
+            selectedDate.formatted(.iso8601.year().month().day())
+        }
     var hasSelectedDate = false
     
     var selectedTime: Date = Date()
+    var timeString: String {
+            selectedTime.formatted(
+                .dateTime
+                    .hour(.twoDigits(amPM: .omitted))
+                    .minute()
+            )
+        }
+    var hasSelectedTime = false
     
     var guestCount: Int = 1
+    var guestsString: String {
+            String(guestCount)
+        }
     
     init(restaurantManager: RestaurantManagerProtocol) {
         self.restaurantManager = restaurantManager
     }
     
     func fetchRestaurants() async {
-        self.restaurants = await self.restaurantManager.getRestaurants()
+        restaurants = await self.restaurantManager.getRestaurants()
     }
     
     func incrementGuestCount() {
@@ -35,5 +52,9 @@ class BookingViewModel {
     func decrementGuestCount() {
         guard self.guestCount > 1 else { return }
         self.guestCount -= 1
+    }
+    
+    func fetchAvailableTables() async {
+        availableTables = await restaurantManager.getTableAvailability(locationId: selectedLocationId, time: timeString, guests: guestsString)
     }
 }

@@ -48,6 +48,7 @@ struct DropdownAddressMenu: View {
                     ForEach(viewModel.restaurants) { restaurant in
                         Button {
                             selectedOption = restaurant.address
+                            viewModel.selectedLocationId = restaurant.id
                             
                             isExpanded = false
                         } label: {

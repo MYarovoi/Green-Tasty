@@ -19,7 +19,10 @@ struct StartBookingScreen: View {
             
             ConfirmationButton(title: "Find a Table") {
                 //TODO: - Integrate API call
-                print("DEBUG: Find a Table button pressed")
+                Task {
+                    await viewModel.fetchAvailableTables()
+                    print(viewModel.availableTables)
+                }
             }
             
             Spacer()

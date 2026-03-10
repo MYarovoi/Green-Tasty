@@ -22,7 +22,7 @@ struct DropdownTimeMenu: View {
                         .resizable()
                         .frame(width: 24, height: 24)
                     
-                    Text(viewModel.hasSelectedDate ? viewModel.selectedTime.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute().locale(Locale(identifier: "en_US"))) : selectedOption)
+                    Text(viewModel.hasSelectedTime ? viewModel.selectedTime.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute().locale(Locale(identifier: "en_US"))) : selectedOption)
                         .font(.custom("Poppins-Regular", size: 14))
                         .fontWeight(.light)
                     
@@ -42,20 +42,28 @@ struct DropdownTimeMenu: View {
             }
             
             if isExpanded {
-                DatePicker("",
-                           selection: $viewModel.selectedTime,
-                           in: Date()...,
-                           displayedComponents: .hourAndMinute)
-                .datePickerStyle(.wheel)
+                VStack {
+                    HStack {
+                        Spacer()
+                        
+                        Button("Done") {
+                            viewModel.hasSelectedTime = true
+                            isExpanded = false
+                        }
+                        .padding()
+                    }
+                    
+                    DatePicker("",
+                               selection: $viewModel.selectedTime,
+                               in: Date()...,
+                               displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                }
                 .background(Color("NeutralNeutral 0"))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay {
                     RoundedRectangle(cornerRadius: 8)
                         .stroke(Color("Green200"), lineWidth: 1)
-                }
-                .onChange(of: viewModel.selectedTime) { _, _ in
-                    isExpanded = false
-                    viewModel.hasSelectedDate = true
                 }
             }
         }
