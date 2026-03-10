@@ -8,19 +8,23 @@
 import SwiftUI
 
 struct StartBookingScreen: View {
-    let viewModel: BookingViewModel
+    @State var viewModel: BookingViewModel
     
     var body: some View {
-        VStack {
-            DropdownMenu(viewModel: viewModel)
-            
-            Spacer()
+        VStack(spacing: 22) {
+            DropdownAddressMenu(viewModel: $viewModel)
+            DropdownDateMenu(viewModel: $viewModel)
+            DropdownTimeMenu(viewModel: $viewModel)
+            GuestsPicker(viewModel: $viewModel)
             
             ConfirmationButton(title: "Find a Table") {
                 //TODO: - Integrate API call
                 print("DEBUG: Find a Table button pressed")
             }
+            
+            Spacer()
         }
+        .padding()
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Text("Book a Table")

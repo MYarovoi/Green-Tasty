@@ -7,11 +7,10 @@
 
 import SwiftUI
 
-struct DropdownMenu: View {
+struct DropdownAddressMenu: View {
     @State var selectedOption: String = "All Locations"
     @State private var isExpanded: Bool = false
-    
-    let viewModel: BookingViewModel
+    @Binding var viewModel: BookingViewModel
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -33,7 +32,8 @@ struct DropdownMenu: View {
                     
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                 }
-                .padding()
+                .padding(.horizontal)
+                .frame(height: 48)
                 .foregroundStyle(Color("NeutralNeutral 900"))
                 .background(Color("NeutralNeutral 0"))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -76,5 +76,5 @@ struct DropdownMenu: View {
 }
 
 #Preview {
-    DropdownMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownAddressMenu(viewModel: .constant(BookingViewModel(restaurantManager: MOCK_RestaurantManager())))
 }
