@@ -8,44 +8,60 @@
 import SwiftUI
 
 struct GuestsPicker: View {
+    private typealias UI = LayoutConstants
     var viewModel: BookingViewModel
     
     var body: some View {
-        VStack {
-            HStack {
-                Image("People")
-                    .resizable()
-                    .frame(width: 24, height: 24)
-                
-                Text("Guests")
-                    .font(.custom("Poppins-Regular", size: 14))
-                    .fontWeight(.light)
-                
-                Spacer()
-                
-                HStack(spacing: 16) {
-                    GuestsPickerButton(image: "minus") {
-                        viewModel.decrementGuestCount()
-                    }
-                    
-                    Text(viewModel.guestsString)
-                        .font(.custom("Poppins-Regular", size: 14))
-                        .fontWeight(.medium)
-                        .foregroundStyle(Color("NeutralNeutral 900"))
-                    
-                    GuestsPickerButton(image: "plus") {
-                        viewModel.incrementGuestCount()
-                    }
-                }
+        screen
+    }
+}
+
+//MARK: - Private UI components
+private extension GuestsPicker {
+    private var buttonSection: some View {
+        HStack(spacing: UI.GuestsPicker.spacing) {
+            GuestsPickerButton(image: "minus") {
+                viewModel.decrementGuestCount()
             }
-            .frame(height: 48)
-            .padding(.horizontal)
+            
+            Text(viewModel.guestsString)
+                .font(.custom("Poppins-Regular", size: UI.fontSize))
+                .fontWeight(.medium)
+                .foregroundStyle(Color("NeutralNeutral 900"))
+            
+            GuestsPickerButton(image: "plus") {
+                viewModel.incrementGuestCount()
+            }
+        }
+    }
+    
+    private var componentSection: some View {
+        HStack {
+            Image("People")
+                .resizable()
+                .frame(width: UI.cellImageSize, height: UI.cellImageSize)
+            
+            Text("Guests")
+                .font(.custom("Poppins-Regular", size: UI.fontSize))
+                .fontWeight(.light)
+            
+            Spacer()
+            
+            buttonSection
+        }
+        .frame(height: UI.GuestsPicker.frameHeight)
+        .padding(.horizontal)
+    }
+    
+    private var screen: some View {
+        VStack {
+            componentSection
         }
         .background(Color("NeutralNeutral 0"))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
         .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color("NeutralNeutral 200"), lineWidth: 1)
+            RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                .stroke(Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
         }
     }
 }

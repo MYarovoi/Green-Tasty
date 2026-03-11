@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct TimeSlotCell: View {
+    private typealias UI = LayoutConstants
+    
     let viewModel: BookingViewModel
     let startTime: String
     let endTime: String
@@ -17,22 +19,22 @@ struct TimeSlotCell: View {
             Image("Clock")
                 .renderingMode(.template)
                 .resizable()
-                .frame(width: 16, height: 16)
+                .frame(width: UI.TimeSlotCell.imageSize, height: UI.TimeSlotCell.imageSize)
                 .foregroundStyle(Color("Green200"))
             
             Text("\(viewModel.formatSlot(startTime)) - \(viewModel.formatSlot(endTime))")
-                .font(.custom("Poppins-Regular", size: 14))
+                .font(.custom("Poppins-Regular", size: UI.fontSize))
                 .fontWeight(.medium)
                 .foregroundStyle(Color("NeutralNeutral 900"))
             
             Spacer()
         }
         .padding(.horizontal)
-        .frame(height: 48)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .frame(height: UI.buttonHeight)
+        .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
         .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color("Green200"), lineWidth: 1)
+            RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
         }
     }
 }

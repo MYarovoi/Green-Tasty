@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ConfirmationButton: View {
-    private typealias UI = LayoutConstants.ConfirmationButton
+    private typealias UI = LayoutConstants
     
     let title: String
     let action: () -> Void
@@ -21,13 +21,11 @@ struct ConfirmationButton: View {
                 .font(.custom("Poppins-Regular", size: UI.fontSize))
                 .fontWeight(.semibold)
                 .foregroundStyle(Color("NeutralNeutral 0"))
-                .frame(width: UI.buttonWidth,height: UI.buttonHeight)
+                .frame(width: UI.ConfirmationButton.buttonWidth,height: UI.buttonHeight)
                 .background(
                     RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                        .foregroundStyle(Color("Green200"))
-                )
+                        .foregroundStyle(Color("Green200")))
         }
-
     }
 }
 

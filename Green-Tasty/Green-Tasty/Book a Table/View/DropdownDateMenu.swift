@@ -8,61 +8,78 @@
 import SwiftUI
 
 struct DropdownDateMenu: View {
+    private typealias UI = LayoutConstants
+    
     @State var selectedOption: String = "Select a Date"
     @State private var isExpanded: Bool = false
-    @State var viewModel: BookingViewModel
+    @Binding var viewModel: BookingViewModel
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button {
-                isExpanded.toggle()
-            } label: {
-                HStack {
-                    Image("Calendar")
-                        .resizable()
-                        .frame(width: 24, height: 24)
-                    
-                    Text(viewModel.hasSelectedDate ? viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US"))) : selectedOption)
-                        .font(.custom("Poppins-Regular", size: 14))
-                        .fontWeight(.light)
-                    
-                    
-                    Spacer()
-                    
-                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                }
-                .padding(.horizontal)
-                .frame(height: 48)
-                .foregroundStyle(Color("NeutralNeutral 900"))
-                .background(Color("NeutralNeutral 0"))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(isExpanded ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: 1)
-                }
-            }
+        screen
+    }
+}
+
+//MARK: - Private UI components
+private extension DropdownDateMenu {
+    private var screen: some View {
+        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+            button
             
             if isExpanded {
-                DatePicker("",
-                           selection: $viewModel.selectedDate,
-                           in: Calendar.current.startOfDay(for: Date())...,
-                           displayedComponents: .date)
-                .datePickerStyle(.graphical)
-                .background(Color("NeutralNeutral 0"))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color("Green200"), lineWidth: 1)
-                }
-                .onChange(of: viewModel.selectedDate) { _, _ in
-                    isExpanded = false
-                    viewModel.hasSelectedDate = true
-                }
+                expanded
             }
+        }
+    }
+    
+    private var button: some View {
+        Button {
+            isExpanded.toggle()
+        } label: {
+            HStack {
+                Image("Calendar")
+                    .resizable()
+                    .frame(width: UI.cellImageSize, height: UI.cellImageSize)
+                
+                Text(viewModel.hasSelectedDate ? viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US"))) : selectedOption)
+                    .font(.custom("Poppins-Regular", size: UI.fontSize))
+                    .fontWeight(.light)
+                
+                
+                Spacer()
+                
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+            }
+            .padding(.horizontal)
+            .frame(height: UI.buttonHeight)
+            .foregroundStyle(Color("NeutralNeutral 900"))
+            .background(Color("NeutralNeutral 0"))
+            .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
+            .overlay {
+                RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                    .stroke(isExpanded ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
+            }
+        }
+    }
+    
+    private var expanded: some View {
+        DatePicker("",
+                   selection: $viewModel.selectedDate,
+                   in: Calendar.current.startOfDay(for: Date())...,
+                   displayedComponents: .date)
+        .datePickerStyle(.graphical)
+        .background(Color("NeutralNeutral 0"))
+        .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
+        }
+        .onChange(of: viewModel.selectedDate) { _, _ in
+            isExpanded = false
+            viewModel.hasSelectedDate = true
         }
     }
 }
 
 #Preview {
-    DropdownDateMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownDateMenu(viewModel: .constant(BookingViewModel(restaurantManager: MOCK_RestaurantManager())))
 }

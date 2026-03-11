@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct GuestsPickerButton: View {
+    private typealias UI = LayoutConstants
+    
     let image: String
     let action: () -> Void
     
@@ -17,16 +19,15 @@ struct GuestsPickerButton: View {
         } label: {
             VStack {
                 Image(systemName: image)
-                    .frame(width: 24, height: 24)
+                    .frame(width: UI.cellImageSize, height: UI.cellImageSize)
                     .foregroundStyle(Color("Green200"))
             }
-            .frame(width: 40, height: 32)
+            .frame(width: UI.GuestsPickerButton.frameWidth, height: UI.GuestsPickerButton.frameHeight)
             .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color("Green200"), lineWidth: 1)
+                RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                    .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
             }
         }
-
     }
 }
 
