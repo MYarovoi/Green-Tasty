@@ -8,11 +8,25 @@
 import SwiftUI
 
 struct AvailableTablesVeiw: View {
+    let viewModel: BookingViewModel
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ScrollView {
+            VStack(alignment: .leading) {
+                //TODO: - ADD Plural Rules
+                Text("\(viewModel.availableTables.count) tables available")
+                
+                ForEach(viewModel.availableTables, id: \.self) { table in
+                    AvailableTablesCell(viewModel: viewModel, tableNumer: table.tableNumber, tableCapacity: table.capacity)
+                }
+            }
+            .padding()
+        }
+        .scrollIndicators(.hidden)
+        .background(Color("NeutralNeutral 100"))
     }
 }
 
 #Preview {
-    AvailableTablesVeiw()
+    AvailableTablesVeiw(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

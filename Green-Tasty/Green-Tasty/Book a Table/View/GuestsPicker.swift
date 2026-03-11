@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct GuestsPicker: View {
-    @Binding var viewModel: BookingViewModel
+    var viewModel: BookingViewModel
     
     var body: some View {
         VStack {
@@ -51,5 +51,5 @@ struct GuestsPicker: View {
 }
 
 #Preview {
-    GuestsPicker(viewModel: .constant(BookingViewModel(restaurantManager: MOCK_RestaurantManager())))
+    GuestsPicker(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

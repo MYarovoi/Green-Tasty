@@ -8,26 +8,35 @@
 import SwiftUI
 
 struct StartBookingScreen: View {
+    @State private var isExpanded: Bool = false
     @State var viewModel: BookingViewModel
     
     var body: some View {
-        VStack(spacing: 22) {
-            DropdownAddressMenu(viewModel: $viewModel)
-            DropdownDateMenu(viewModel: $viewModel)
-            DropdownTimeMenu(viewModel: $viewModel)
-            GuestsPicker(viewModel: $viewModel)
-            
-            ConfirmationButton(title: "Find a Table") {
-                //TODO: - Integrate API call
-                Task {
-                    await viewModel.fetchAvailableTables()
-                    print(viewModel.availableTables)
+        VStack(spacing: 0) {
+            VStack(spacing: 22) {
+                DropdownAddressMenu(viewModel: viewModel)
+                DropdownDateMenu(viewModel: viewModel)
+                DropdownTimeMenu(viewModel: viewModel)
+                GuestsPicker(viewModel: viewModel)
+                
+                ConfirmationButton(title: "Find a Table") {
+                    //TODO: - Integrate API call
+                    Task {
+                        await viewModel.fetchAvailableTables()
+                        
+                        print(viewModel.availableTables)
+                        isExpanded = true
+                    }
                 }
             }
+            .padding()
+            .frame(maxHeight: isExpanded ? nil : .infinity, alignment: .top)
             
-            Spacer()
+            if isExpanded {
+                AvailableTablesVeiw(viewModel: viewModel)
+            }
         }
-        .padding()
+        
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Text("Book a Table")

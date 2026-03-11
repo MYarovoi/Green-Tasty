@@ -10,7 +10,7 @@ import SwiftUI
 struct DropdownAddressMenu: View {
     @State var selectedOption: String = "All Locations"
     @State private var isExpanded: Bool = false
-    @Binding var viewModel: BookingViewModel
+    var viewModel: BookingViewModel
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -48,7 +48,7 @@ struct DropdownAddressMenu: View {
                     ForEach(viewModel.restaurants) { restaurant in
                         Button {
                             selectedOption = restaurant.address
-                            viewModel.selectedLocationId = restaurant.id
+                            viewModel.selectedRestaurant = restaurant
                             
                             isExpanded = false
                         } label: {
@@ -77,5 +77,5 @@ struct DropdownAddressMenu: View {
 }
 
 #Preview {
-    DropdownAddressMenu(viewModel: .constant(BookingViewModel(restaurantManager: MOCK_RestaurantManager())))
+    DropdownAddressMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

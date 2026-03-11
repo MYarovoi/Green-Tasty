@@ -9,18 +9,35 @@ import Foundation
 
 @MainActor
 @Observable
-class BookingViewModel {
+final class BookingViewModel {
     private var restaurantManager: RestaurantManagerProtocol
     private(set) var restaurants: [Restaurant] = []
     private(set) var availableTables: [TableAvailability] = []
     
-    var selectedLocationId: String = ""
+    var slotPairs: [(String, String)] {
+        let slots = availableTables.flatMap { $0.availableSlots }
+        return Array(zip(slots, slots.dropFirst()))
+    }
+    
+    var selectedRestaurant: Restaurant? = Restaurant(id: "2", address: "48 Rustaveli Avenue", description: "", totalCapacity: "3", averageOccupancy: "12", imageUrl: "", rating: "2")
     
     var selectedDate: Date = Date()
     var dateString: String {
             selectedDate.formatted(.iso8601.year().month().day())
         }
     var hasSelectedDate = false
+    private let slotInputFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    private let slotOutputFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "h:mm a"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter
+    }()
     
     var selectedTime: Date = Date()
     var timeString: String {
@@ -55,6 +72,13 @@ class BookingViewModel {
     }
     
     func fetchAvailableTables() async {
-        availableTables = await restaurantManager.getTableAvailability(locationId: selectedLocationId, time: timeString, guests: guestsString)
+        guard let locationId = selectedRestaurant?.id else { return }
+        
+        availableTables = await restaurantManager.getTableAvailability(locationId: locationId, time: timeString, guests: guestsString)
+    }
+    
+    func formatSlot(_ slot: String) -> String {
+        guard let date = slotInputFormatter.date(from: slot) else { return slot }
+        return slotOutputFormatter.string(from: date)
     }
 }

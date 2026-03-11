@@ -10,7 +10,7 @@ import SwiftUI
 struct DropdownDateMenu: View {
     @State var selectedOption: String = "Select a Date"
     @State private var isExpanded: Bool = false
-    @Binding var viewModel: BookingViewModel
+    @State var viewModel: BookingViewModel
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -64,5 +64,5 @@ struct DropdownDateMenu: View {
 }
 
 #Preview {
-    DropdownDateMenu(viewModel: .constant(BookingViewModel(restaurantManager: MOCK_RestaurantManager())))
+    DropdownDateMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

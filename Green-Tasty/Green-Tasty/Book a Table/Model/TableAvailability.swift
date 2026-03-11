@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct TableAvailability: Codable {
+struct TableAvailability: Codable, Hashable {
     let locationId: String
     let locationAddress: String
     let tableNumber: String
