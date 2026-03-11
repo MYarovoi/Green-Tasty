@@ -51,19 +51,25 @@ private extension StartBookingScreen {
     private var menu: some View {
         VStack(spacing: UI.spacing) {
             DropdownAddressMenu(viewModel: viewModel)
-            DropdownDateMenu(viewModel: $viewModel)
-            DropdownTimeMenu(viewModel: $viewModel)
+                .zIndex(3)
+            DropdownDateMenu(viewModel: viewModel)
+                .zIndex(2)
+            DropdownTimeMenu(viewModel: viewModel)
+                .zIndex(1)
             GuestsPicker(viewModel: viewModel)
             
             ConfirmationButton(title: "Find a Table") {
                 //TODO: - Integrate API call
                 Task {
+                    viewModel.confirmSelection()
                     await viewModel.fetchAvailableTables()
-                    
-                    print(viewModel.availableTables)
+
                     isExpanded = true
+                    
+                    print(viewModel.slotPairs)
                 }
             }
+            .zIndex(0)
         }
         .padding()
         .frame(maxHeight: isExpanded ? nil : .infinity, alignment: .top)

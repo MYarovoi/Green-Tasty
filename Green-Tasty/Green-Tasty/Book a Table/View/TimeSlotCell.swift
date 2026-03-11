@@ -15,26 +15,30 @@ struct TimeSlotCell: View {
     let endTime: String
     
     var body: some View {
-        HStack {
-            Image("Clock")
-                .renderingMode(.template)
-                .resizable()
-                .frame(width: UI.TimeSlotCell.imageSize, height: UI.TimeSlotCell.imageSize)
-                .foregroundStyle(Color("Green200"))
-            
-            Text("\(viewModel.formatSlot(startTime)) - \(viewModel.formatSlot(endTime))")
-                .font(.custom("Poppins-Regular", size: UI.fontSize))
-                .fontWeight(.medium)
-                .foregroundStyle(Color("NeutralNeutral 900"))
-            
-            Spacer()
-        }
-        .padding(.horizontal)
-        .frame(height: UI.buttonHeight)
-        .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
-        .overlay {
-            RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
+        NavigationLink {
+            //TODO: - ADD NAVIGATION
+        } label: {
+            HStack {
+                Image("Clock")
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: UI.TimeSlotCell.imageSize, height: UI.TimeSlotCell.imageSize)
+                    .foregroundStyle(Color("Green200"))
+                
+                Text("\(viewModel.formatSlot(startTime)) - \(viewModel.formatSlot(endTime))")
+                    .font(.custom("Poppins-Regular", size: UI.fontSize))
+                    .fontWeight(.medium)
+                    .foregroundStyle(Color("NeutralNeutral 900"))
+                
+                Spacer()
+            }
+            .padding(.horizontal)
+            .frame(height: UI.buttonHeight)
+            .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
+            .overlay {
+                RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                    .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ struct DropdownAddressMenu: View {
     private typealias UI = LayoutConstants
     
     @State var selectedOption: String = "All Locations"
-    @State private var isExpanded: Bool = false
+    
     var viewModel: BookingViewModel
     
     var body: some View {
@@ -22,18 +22,24 @@ struct DropdownAddressMenu: View {
 //MARK: - Private UI components
 private extension DropdownAddressMenu {
     private var screen: some View {
-        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
-            button
-            
-            if isExpanded {
-                expanded
+        button
+            .overlay(alignment: .top) {
+                if viewModel.isExpandedAddressMenu {
+                    VStack(spacing: UI.dropdownSpacing) {
+                        Color.clear
+                            .frame(height: UI.buttonHeight)
+                        
+                        expanded
+                    }
+                }
             }
-        }
     }
     
     private var button: some View {
         Button {
-            isExpanded.toggle()
+            viewModel.isExpandedAddressMenu.toggle()
+            viewModel.isExpandedDateMenu = false
+            viewModel.isExpandedTimeMenu = false
         } label: {
             HStack {
                 Image("Location")
@@ -47,7 +53,7 @@ private extension DropdownAddressMenu {
                 
                 Spacer()
                 
-                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                Image(systemName: viewModel.isExpandedAddressMenu ? "chevron.up" : "chevron.down")
             }
             .padding(.horizontal)
             .frame(height: UI.buttonHeight)
@@ -56,7 +62,7 @@ private extension DropdownAddressMenu {
             .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                    .stroke(isExpanded ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
+                    .stroke(viewModel.isExpandedAddressMenu ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
             }
         }
     }
@@ -66,9 +72,9 @@ private extension DropdownAddressMenu {
             ForEach(viewModel.restaurants) { restaurant in
                 Button {
                     selectedOption = restaurant.address
-                    viewModel.selectedRestaurant = restaurant
+                    viewModel.pendingRestaurant = restaurant
                     
-                    isExpanded = false
+                    viewModel.isExpandedAddressMenu = false
                 } label: {
                     HStack {
                         Text(restaurant.address)

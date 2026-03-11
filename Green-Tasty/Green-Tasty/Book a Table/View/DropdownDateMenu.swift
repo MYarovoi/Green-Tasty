@@ -11,8 +11,7 @@ struct DropdownDateMenu: View {
     private typealias UI = LayoutConstants
     
     @State var selectedOption: String = "Select a Date"
-    @State private var isExpanded: Bool = false
-    @Binding var viewModel: BookingViewModel
+    @Bindable var viewModel: BookingViewModel
     
     var body: some View {
         screen
@@ -22,18 +21,24 @@ struct DropdownDateMenu: View {
 //MARK: - Private UI components
 private extension DropdownDateMenu {
     private var screen: some View {
-        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
-            button
-            
-            if isExpanded {
-                expanded
+        button
+            .overlay(alignment: .top) {
+                if viewModel.isExpandedDateMenu {
+                    VStack(spacing: UI.dropdownSpacing) {
+                        Color.clear
+                            .frame(height: UI.buttonHeight)
+                        
+                        expanded
+                    }
+                }
             }
-        }
     }
     
     private var button: some View {
         Button {
-            isExpanded.toggle()
+            viewModel.isExpandedDateMenu.toggle()
+            viewModel.isExpandedTimeMenu = false
+            viewModel.isExpandedAddressMenu = false
         } label: {
             HStack {
                 Image("Calendar")
@@ -47,7 +52,7 @@ private extension DropdownDateMenu {
                 
                 Spacer()
                 
-                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                Image(systemName: viewModel.isExpandedDateMenu ? "chevron.up" : "chevron.down")
             }
             .padding(.horizontal)
             .frame(height: UI.buttonHeight)
@@ -56,30 +61,39 @@ private extension DropdownDateMenu {
             .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                    .stroke(isExpanded ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
+                    .stroke(viewModel.isExpandedDateMenu ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
             }
         }
     }
     
     private var expanded: some View {
-        DatePicker("",
-                   selection: $viewModel.selectedDate,
-                   in: Calendar.current.startOfDay(for: Date())...,
-                   displayedComponents: .date)
-        .datePickerStyle(.graphical)
+        VStack {
+            HStack {
+                Spacer()
+                
+                Button("Done") {
+                    viewModel.hasSelectedDate = true
+                    viewModel.isExpandedDateMenu = false
+                    print(viewModel.selectedDate)
+                }
+                .padding()
+            }
+            
+            DatePicker("",
+                       selection: $viewModel.selectedDate,
+                       in: Calendar.current.startOfDay(for: Date())...,
+                       displayedComponents: .date)
+            .datePickerStyle(.graphical)
+        }
         .background(Color("NeutralNeutral 0"))
         .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
         .overlay {
             RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
                 .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
         }
-        .onChange(of: viewModel.selectedDate) { _, _ in
-            isExpanded = false
-            viewModel.hasSelectedDate = true
-        }
     }
 }
 
 #Preview {
-    DropdownDateMenu(viewModel: .constant(BookingViewModel(restaurantManager: MOCK_RestaurantManager())))
+    DropdownDateMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

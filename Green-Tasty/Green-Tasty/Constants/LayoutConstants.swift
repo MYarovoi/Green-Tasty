@@ -33,6 +33,10 @@ struct LayoutConstants {
         static let frameHeight: CGFloat = 48
     }
     
+    enum TimePicker {
+        static let frameHeight: CGFloat = 120
+    }
+    
     enum DropdownAddressMenu {
         static let frameHeight: CGFloat = 32
     }

@@ -11,8 +11,7 @@ struct DropdownTimeMenu: View {
     private typealias UI = LayoutConstants
     
     @State var selectedOption: String = "Select a Time"
-    @State private var isExpanded: Bool = false
-    @Binding var viewModel: BookingViewModel
+    @Bindable var viewModel: BookingViewModel
     
     var body: some View {
         screen
@@ -22,18 +21,27 @@ struct DropdownTimeMenu: View {
 //MARK: - Private UI components
 private extension DropdownTimeMenu {
     private var screen: some View {
-        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
-            button
-            
-            if isExpanded {
-                expandedView
+        button
+            .overlay(alignment: .top) {
+                if viewModel.isExpandedTimeMenu {
+                    VStack(spacing: UI.dropdownSpacing) {
+                        Color.clear
+                            .frame(height: UI.buttonHeight)
+                        
+                        expandedView
+                    }
+                }
             }
-        }
+            .onChange(of: viewModel.selectedDate) { _, _ in
+                viewModel.hasSelectedTime = false
+            }
     }
     
     private var button: some View {
         Button {
-            isExpanded.toggle()
+            viewModel.isExpandedTimeMenu.toggle()
+            viewModel.isExpandedDateMenu = false
+            viewModel.isExpandedAddressMenu = false
         } label: {
             HStack {
                 Image("Clock")
@@ -46,7 +54,7 @@ private extension DropdownTimeMenu {
                 
                 Spacer()
                 
-                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                Image(systemName: viewModel.isExpandedTimeMenu ? "chevron.up" : "chevron.down")
             }
             .padding(.horizontal)
             .frame(height: UI.buttonHeight)
@@ -55,7 +63,7 @@ private extension DropdownTimeMenu {
             .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                    .stroke(isExpanded ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
+                    .stroke(viewModel.isExpandedTimeMenu ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
             }
         }
     }
@@ -67,16 +75,19 @@ private extension DropdownTimeMenu {
                 
                 Button("Done") {
                     viewModel.hasSelectedTime = true
-                    isExpanded = false
+                    viewModel.isExpandedTimeMenu = false
                 }
-                .padding()
+                .frame(width: 80, height: 80)
+                .contentShape(Rectangle())
             }
             
             DatePicker("",
                        selection: $viewModel.selectedTime,
-                       in: Date()...,
+                       in: viewModel.availableTimeRange,
                        displayedComponents: .hourAndMinute)
             .datePickerStyle(.wheel)
+            .labelsHidden()
+            .frame(height: UI.TimePicker.frameHeight)
         }
         .background(Color("NeutralNeutral 0"))
         .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
@@ -88,5 +99,5 @@ private extension DropdownTimeMenu {
 }
 
 #Preview {
-    DropdownTimeMenu(viewModel: .constant(BookingViewModel(restaurantManager: MOCK_RestaurantManager())))
+    DropdownTimeMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

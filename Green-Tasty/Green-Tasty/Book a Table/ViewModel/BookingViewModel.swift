@@ -14,18 +14,44 @@ final class BookingViewModel {
     private(set) var restaurants: [Restaurant] = []
     private(set) var availableTables: [TableAvailability] = []
     
+    var isExpandedAddressMenu: Bool = false
+    var isExpandedDateMenu: Bool = false
+    var isExpandedTimeMenu: Bool = false
+    
     var slotPairs: [(String, String)] {
-        let slots = availableTables.flatMap { $0.availableSlots }
-        return Array(zip(slots, slots.dropFirst()))
+        let slots = Set(availableTables.flatMap { $0.availableSlots }).sorted()
+        
+        let result = zip(slots, slots.dropFirst())
+            .filter { $0.1 >= timeString }
+            .map { ($0.0, $0.1) }
+
+        return result
     }
     
-    var selectedRestaurant: Restaurant? = Restaurant(id: "2", address: "48 Rustaveli Avenue", description: "", totalCapacity: "3", averageOccupancy: "12", imageUrl: "", rating: "2")
+    var availableTimeRange: ClosedRange<Date> {
+        let calendar = Calendar.current
+
+        let startOfDay = calendar.startOfDay(for: selectedDate)
+
+        let openTime = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: startOfDay)!
+        let closeTime = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: startOfDay)!
+
+        if calendar.isDateInToday(selectedDate) {
+            return max(Date(), openTime)...closeTime
+        } else {
+            return openTime...closeTime
+        }
+    }
+    
+    var selectedRestaurant: Restaurant?
+    var pendingRestaurant: Restaurant?
     
     var selectedDate: Date = Date()
     var dateString: String {
             selectedDate.formatted(.iso8601.year().month().day())
         }
     var hasSelectedDate = false
+    
     private let slotInputFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
@@ -40,13 +66,8 @@ final class BookingViewModel {
     }()
     
     var selectedTime: Date = Date()
-    var timeString: String {
-            selectedTime.formatted(
-                .dateTime
-                    .hour(.twoDigits(amPM: .omitted))
-                    .minute()
-            )
-        }
+    var timeString: String { slotInputFormatter.string(from: selectedTime) }
+    
     var hasSelectedTime = false
     
     var guestCount: Int = 1
@@ -74,11 +95,15 @@ final class BookingViewModel {
     func fetchAvailableTables() async {
         guard let locationId = selectedRestaurant?.id else { return }
         
-        availableTables = await restaurantManager.getTableAvailability(locationId: locationId, time: timeString, guests: guestsString)
+        availableTables = await restaurantManager.getTableAvailability(locationId: locationId, date: dateString, time: timeString, guests: guestsString)
     }
     
     func formatSlot(_ slot: String) -> String {
         guard let date = slotInputFormatter.date(from: slot) else { return slot }
         return slotOutputFormatter.string(from: date)
+    }
+    
+    func confirmSelection() {
+        selectedRestaurant = pendingRestaurant
     }
 }
