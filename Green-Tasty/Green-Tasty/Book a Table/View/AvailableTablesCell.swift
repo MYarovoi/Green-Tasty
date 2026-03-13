@@ -37,11 +37,19 @@ private extension AvailableTablesCell {
         VStack(alignment: .leading, spacing: UI.bottomStackSpacing) {
             Text("^[\(viewModel.availableTables.flatMap { $0.availableSlots }.count) slot](inflect: true) available for \(viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US")))):")
             
-            ForEach(Array(viewModel.slotPairs.prefix(UI.numberOfRows)), id: \.0) { start, end in
-                TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end)
+            if viewModel.isExpandedMoreButton {
+                ForEach(Array(viewModel.slotPairs), id: \.0) { start, end in
+                    TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end)
+                }
+            } else {
+                ForEach(Array(viewModel.slotPairs.prefix(UI.numberOfRows)), id: \.0) { start, end in
+                    TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end)
+                }
             }
             
-            LoadMoreButton()
+            if viewModel.slotPairs.count > 4 {
+                LoadMoreButton(viewModel: viewModel)
+            }
         }
     }
     
