@@ -47,8 +47,10 @@ struct PasswordField: View {
                 Group {
                     if isSecure {
                         SecureField(placeholder, text: $text)
+                            .font(.custom("Poppins-Regular", size: 14))
                     } else {
                         TextField(placeholder, text: $text)
+                            .font(.custom("Poppins-Regular", size: 14))
                     }
                 }
                 .textInputAutocapitalization(.never)

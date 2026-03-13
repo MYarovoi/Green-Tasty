@@ -22,6 +22,7 @@ struct ValidatedTextField: View {
                 .foregroundStyle(Color(.black))
             
             TextField(placeholder, text: $text)
+                .font(.custom("Poppins-Regular", size: 14))
                 .keyboardType(keyboardType)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
