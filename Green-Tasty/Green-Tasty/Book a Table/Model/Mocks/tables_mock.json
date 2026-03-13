@@ -1,0 +1,67 @@
+[
+ {
+    "locationId": "1",
+    "locationAddress": "48 Rustaveli Avenue",
+    "tableNumber": "1",
+    "capacity": "2",
+    "availableSlots": [
+      "12:00",
+      "12:30",
+      "13:00",
+      "13:30",
+      "14:00"
+    ]
+  },
+  {
+    "locationId": "2",
+    "locationAddress": "48 Rustaveli Avenue",
+    "tableNumber": "2",
+    "capacity": "4",
+    "availableSlots": [
+      "12:00",
+      "12:30",
+      "13:40",
+      "14:57",
+      "15:30",
+      "22:30"
+    ]
+  },
+  {
+    "locationId": "3",
+    "locationAddress": "15 Khreshchatyk Street",
+    "tableNumber": "5",
+    "capacity": "2",
+    "availableSlots": [
+      "11:30",
+      "12:00",
+      "12:30",
+      "13:00"
+    ]
+  },
+  {
+    "locationId": "4",
+    "locationAddress": "15 Khreshchatyk Street",
+    "tableNumber": "6",
+    "capacity": "6",
+    "availableSlots": [
+      "13:00",
+      "13:30",
+      "14:00",
+      "15:00",
+      "16:00"
+    ]
+  },
+  {
+    "locationId": "5",
+    "locationAddress": "7 Andriivskyi Descent",
+    "tableNumber": "10",
+    "capacity": "4",
+    "availableSlots": [
+      "12:00",
+      "13:00",
+      "14:00",
+      "15:30",
+      "16:00"
+    ]
+  }
+]
