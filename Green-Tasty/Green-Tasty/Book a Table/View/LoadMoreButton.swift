@@ -10,16 +10,18 @@ import SwiftUI
 struct LoadMoreButton: View {
     private typealias UI = LayoutConstants
     
+    let viewModel: BookingViewModel
+    
     var body: some View {
         Button {
-            //TODO: - ADD NAVIGATION
+            viewModel.isExpandedMoreButton.toggle()
         } label: {
             HStack {
-                Image(systemName: "plus")
+                Image(systemName: viewModel.isExpandedMoreButton ? "minus" : "plus")
                     .font(.system(size: UI.TimeSlotCell.imageSize))
                     .foregroundColor(Color("Green200"))
                 
-                Text("Show all")
+                Text(viewModel.isExpandedMoreButton ? "Hide" : "Show all")
                     .font(.custom("Poppins-Regular", size: UI.fontSize))
                     .fontWeight(.medium)
                     .foregroundStyle(Color("NeutralNeutral 900"))
@@ -36,5 +38,5 @@ struct LoadMoreButton: View {
 }
 
 #Preview {
-    LoadMoreButton()
+    LoadMoreButton(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

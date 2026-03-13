@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Restaurant: Codable, Identifiable {
+struct Restaurant: Codable, Identifiable, Hashable {
     let id: String
     let address: String
     let description: String
