@@ -17,6 +17,7 @@ final class BookingViewModel {
     var isExpandedAddressMenu: Bool = false
     var isExpandedDateMenu: Bool = false
     var isExpandedTimeMenu: Bool = false
+    var isExpandedMoreButton: Bool = false
     
     var slotPairs: [(String, String)] {
         let slots = Set(availableTables.flatMap { $0.availableSlots }).sorted()

@@ -40,7 +40,7 @@ class MOCK_RestaurantManager: RestaurantManagerProtocol {
                 guard let capacity = Int($0.capacity),
                       let guestsCount = Int(guests) else { return false }
 
-                return $0.locationId == locationId &&
+                return $0.id == locationId &&
                        capacity >= guestsCount &&
                        $0.availableSlots.contains(time)
             }
