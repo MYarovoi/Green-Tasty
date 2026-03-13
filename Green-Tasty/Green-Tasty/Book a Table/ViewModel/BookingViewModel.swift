@@ -22,7 +22,7 @@ final class BookingViewModel {
         let slots = Set(availableTables.flatMap { $0.availableSlots }).sorted()
         
         let result = zip(slots, slots.dropFirst())
-            .filter { $0.1 >= timeString }
+            .filter { $0.1 > timeString }
             .map { ($0.0, $0.1) }
 
         return result

@@ -35,7 +35,7 @@ private extension AvailableTablesCell {
     
     private var availableTableSection: some View {
         VStack(alignment: .leading, spacing: UI.bottomStackSpacing) {
-            Text("\(viewModel.availableTables.flatMap { $0.availableSlots }.count) slots available for \(viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US")))):")
+            Text("^[\(viewModel.availableTables.flatMap { $0.availableSlots }.count) slot](inflect: true) available for \(viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US")))):")
             
             ForEach(Array(viewModel.slotPairs.prefix(UI.numberOfRows)), id: \.0) { start, end in
                 TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end)

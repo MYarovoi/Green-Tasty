@@ -74,7 +74,6 @@ private extension DropdownDateMenu {
                 Button("Done") {
                     viewModel.hasSelectedDate = true
                     viewModel.isExpandedDateMenu = false
-                    print(viewModel.selectedDate)
                 }
                 .padding()
             }

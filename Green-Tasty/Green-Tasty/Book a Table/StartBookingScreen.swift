@@ -14,37 +14,42 @@ struct StartBookingScreen: View {
     @State var viewModel: BookingViewModel
     
     var body: some View {
-       screen
+        screen
     }
 }
 
 //MARK: - Private UI components
 private extension StartBookingScreen {
     private var screen: some View {
-        VStack(spacing: 0) {
-            menu
-            
-            if isExpanded {
-                AvailableTablesVeiw(viewModel: viewModel)
+        ScrollView {
+            VStack(spacing: 0) {
+                menu
+                    .zIndex(2)
+                
+                if isExpanded {
+                    AvailableTablesVeiw(viewModel: viewModel)
+                        .zIndex(1)
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("Book a Table")
+                        .foregroundStyle(Color("Green200"))
+                        .font(.custom("Poppins-Regular", size: UI.titleFontSize))
+                        .fontWeight(.medium)
+                }
+            }
+            .task {
+                await viewModel.fetchRestaurants()
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Text("Book a Table")
-                    .foregroundStyle(Color("Green200"))
-                    .font(.custom("Poppins-Regular", size: UI.titleFontSize))
-                    .fontWeight(.medium)
-            }
-        }
+        .scrollIndicators(.hidden)
         .background {
             Image("bookingScreenBackground")
                 .resizable()
                 .scaledToFill()
                 .overlay(Color("BookingBackground").opacity(0.8))
                 .ignoresSafeArea()
-        }
-        .task {
-            await viewModel.fetchRestaurants()
         }
     }
     
@@ -63,10 +68,8 @@ private extension StartBookingScreen {
                 Task {
                     viewModel.confirmSelection()
                     await viewModel.fetchAvailableTables()
-
-                    isExpanded = true
                     
-                    print(viewModel.slotPairs)
+                    isExpanded = true
                 }
             }
             .zIndex(0)
