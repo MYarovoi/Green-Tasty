@@ -16,28 +16,72 @@ struct ValidatedTextField: View {
     var keyboardType: UIKeyboardType = .default
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: LayoutConstants.InputField.verticalSpacing) {
             Text(title)
-                .font(.custom("Poppins-Regular", size: 14))
+                .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.titleFontSize))
                 .foregroundStyle(Color(.black))
             
             TextField(placeholder, text: $text)
-                .font(.custom("Poppins-Regular", size: 14))
+                .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.textFontSize))
                 .keyboardType(keyboardType)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .padding(.horizontal, 12)
-                .frame(height: 44)
+                .padding(.horizontal, LayoutConstants.InputField.horizontalPadding)
+                .frame(height: LayoutConstants.InputField.fieldHeight)
                 .background(Color(.systemGray6))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(errorText == nil ? Color.gray.opacity(0.3) : Color.red, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: LayoutConstants.InputField.cornerRadius)
+                        .stroke(
+                            errorText == nil ? Color("NeutralNeutral 200") : Color("Red400"),
+                            lineWidth: LayoutConstants.buttonBorderLineWidth)
                 )
-                .cornerRadius(8)
+                .cornerRadius(LayoutConstants.InputField.cornerRadius)
             
             Text(errorText ?? helperText)
-                .font(.custom("Poppins-Regular", size: 12))
-                .foregroundColor(errorText == nil ? .gray : .red)
+                .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                .foregroundColor(errorText == nil ? Color("NeutralNeutral 400") : Color("Red400"))
         }
+    }
+}
+
+#Preview("Default") {
+    ValidatedTextFieldDefaultPreview()
+}
+
+#Preview("Error") {
+    ValidatedTextFieldErrorPreview()
+}
+
+private struct ValidatedTextFieldDefaultPreview: View {
+    @State private var text = ""
+    
+    var body: some View {
+        ValidatedTextField(
+            title: "Email",
+            placeholder: "Enter your Email",
+            text: $text,
+            helperText: "e.g. username@domain.com",
+            errorText: nil,
+            keyboardType: .emailAddress
+        )
+        .padding()
+        .background(Color("NeutralNeutral 100"))
+    }
+}
+
+private struct ValidatedTextFieldErrorPreview: View {
+    @State private var text = "john@"
+    
+    var body: some View {
+        ValidatedTextField(
+            title: "Email",
+            placeholder: "Enter your Email",
+            text: $text,
+            helperText: "e.g. username@domain.com",
+            errorText: "Invalid email address. Please ensure it follows the format: username@domain.com",
+            keyboardType: .emailAddress
+        )
+        .padding()
+        .background(Color("NeutralNeutral 100"))
     }
 }

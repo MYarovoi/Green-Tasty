@@ -6,42 +6,59 @@
 //
 
 import Foundation
-import Combine
+import Observation
 
-final class LoginViewModel: ObservableObject {
-    @Published var email = ""
-    @Published var password = ""
+@MainActor
+@Observable
+final class LoginViewModel {
+    var email = ""
+    var password = ""
     
-    @Published var showValidation = false
-    @Published var isPasswordHidden = true
+    var showValidation = false
+    var isPasswordHidden = true
     
-    @Published var generalErrorMessage: String?
-    @Published var isAccountLocked = false
+    var generalErrorMessage: String?
+    var isAccountLocked = false
+    var isLoading = false
     
     var onRegisterTapped: (() -> Void)?
     var onLoginSuccess: (() -> Void)?
     
+    private let authManager: AuthManagerProtocol
+    private let validator: AuthValidationProviding
+    private let sessionManager: SessionManager
+    
+    init(
+        authManager: AuthManagerProtocol,
+        validator: AuthValidationProviding,
+        sessionManager: SessionManager
+    ) {
+        self.authManager = authManager
+        self.validator = validator
+        self.sessionManager = sessionManager
+    }
+    
     var emailError: String? {
         if let generalErrorMessage, !generalErrorMessage.isEmpty, !isAccountLocked {
-            return "Incorect email or password. Try again or create an account."
+            return generalErrorMessage
         }
         
         guard showValidation || !email.isEmpty else { return nil }
-        return LoginValidator.validateEmail(email)
+        return validator.validate(text: email, for: .email)?.errorDescription
     }
     
     var passwordError: String? {
         if let generalErrorMessage, !generalErrorMessage.isEmpty, !isAccountLocked {
-            return "Incorect email or password. Try again or create an account."
+            return generalErrorMessage
         }
         
         guard showValidation || !password.isEmpty else { return nil }
-        return LoginValidator.validatePassword(password)
+        return validator.validate(text: password, for: .password)?.errorDescription
     }
     
     var isFormValid: Bool {
-        LoginValidator.validateEmail(email) == nil &&
-        LoginValidator.validatePassword(password) == nil
+        validator.validate(text: email, for: .email) == nil &&
+        validator.validate(text: password, for: .password) == nil
     }
     
     func signInTapped() {
@@ -51,20 +68,35 @@ final class LoginViewModel: ObservableObject {
         
         guard isFormValid else { return }
         
-        // create ARI request
-        // demo logic for now
-        
-        if email == "locked@demo.com" {
-            isAccountLocked = true
-            generalErrorMessage = "Your account is temporarily locked due to multiple failed login attempts. Please try again later."
+        Task {
+            await signIn()
         }
+    }
+    
+    private func signIn() async {
+        isLoading = true
         
-        if email == "wrong@demo.com" || password == "wrong" {
-            generalErrorMessage = "Incorect email or password. Try again or create an account."
-            return
+        defer { isLoading = false }
+        
+        do {
+            let request = SignInRequest(email: email, password: password)
+            let response = try await authManager.signIn(request: request)
+            
+            sessionManager.startSession(accessToken: response.accessToken)
+            onLoginSuccess?()
+        } catch let error as AuthError {
+            switch error {
+            case .accountLocked:
+                isAccountLocked = true
+                generalErrorMessage = error.errorDescription
+            case .invalidCredentials:
+                generalErrorMessage = error.errorDescription
+            case .emailAlreadyExists:
+                generalErrorMessage = error.errorDescription
+            }
+        } catch {
+            generalErrorMessage = error.localizedDescription
         }
-        
-        onLoginSuccess?()
     }
     
     func createAccountTapped() {

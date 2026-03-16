@@ -7,44 +7,59 @@
 
 import Foundation
 import SwiftUI
-import Combine
+import Observation
 
-final class CreateAccountViewModel: ObservableObject {
-    @Published var firstName = ""
-    @Published var lastName = ""
-    @Published var email = ""
-    @Published var password = ""
-    @Published var confirmPassword = ""
+@MainActor
+@Observable
+final class CreateAccountViewModel {
+    var firstName = ""
+    var lastName = ""
+    var email = ""
+    var password = ""
+    var confirmPassword = ""
 
-    @Published var showValidation = false
-    @Published var isPasswordHidden = true
-    @Published var isConfirmPasswordHidden = true
+    var showValidation = false
+    var isPasswordHidden = true
+    var isConfirmPasswordHidden = true
+    var isLoading = false
+    var generalErrorMessage: String?
+    
+    private let authManager: AuthManagerProtocol
+    private let validator: AuthValidationProviding
+    
+    init(
+        authManager: AuthManagerProtocol,
+        validator: AuthValidationProviding
+    ) {
+        self.authManager = authManager
+        self.validator = validator
+    }
     
     var onLoginTapped: (() -> Void)?
     var onRegistrationSuccess: (() -> Void)?
     
     var firstNameError: String? {
         guard showValidation || !firstName.isEmpty else { return nil }
-        return RegistrationValidator.validateFirstName(firstName)
+        return validator.validate(text: firstName, for: .firstName)?.errorDescription
     }
     
     var lastNameError: String? {
         guard showValidation || !lastName.isEmpty else { return nil }
-        return RegistrationValidator.validateLastName(lastName)
+        return validator.validate(text: lastName, for: .lastName)?.errorDescription
     }
     
     var emailError: String? {
         guard showValidation || !email.isEmpty else { return nil }
-        return RegistrationValidator.validateEmail(email)
+        return validator.validate(text: email, for: .email)?.errorDescription
     }
     
     var confirmPasswordError: String? {
         guard showValidation || !confirmPassword.isEmpty else { return nil }
-        return RegistrationValidator.validateConfirmPassword(confirmPassword, password: password)
+        return validator.validate(text: confirmPassword, for: .confirmPassword(password: password))?.errorDescription
     }
     
     var passwordRules: [PasswordRule] {
-        RegistrationValidator.passwordRules(for: password)
+        validator.passwordRules(for: password)
     }
     
     var passwordErrorState: Bool {
@@ -52,11 +67,11 @@ final class CreateAccountViewModel: ObservableObject {
     }
     
     var isPasswordValid: Bool {
-        RegistrationValidator.isPasswordValid(password)
+        validator.isPasswordValid(password)
     }
     
     var passwordStrengthText: String {
-        RegistrationValidator.passwordStrengthText(for: password)
+        validator.passwordStrengthText(for: password)
     }
     
     var confirmPasswordHintText: String {
@@ -65,29 +80,50 @@ final class CreateAccountViewModel: ObservableObject {
     
     var confirmPasswordHintColor: Color {
         if confirmPassword.isEmpty && !showValidation {
-            return .gray
+            return Color("NeutralNeutral 400")
         }
         
-        return confirmPassword == password ? .green : .red
+        return confirmPassword == password ? Color("Green200") : Color("Red400")
     }
     
     var isFormValid: Bool {
-        RegistrationValidator.validateFirstName(firstName) == nil &&
-        RegistrationValidator.validateLastName(lastName) == nil &&
-        RegistrationValidator.validateEmail(email) == nil &&
-        RegistrationValidator.validateConfirmPassword(confirmPassword, password: password) == nil &&
-        RegistrationValidator.isPasswordValid(password)
+        validator.validate(text: firstName, for: .firstName) == nil &&
+        validator.validate(text: lastName, for: .lastName) == nil &&
+        validator.validate(text: email, for: .email) == nil &&
+        validator.validate(text: confirmPassword, for: .confirmPassword(password: password)) == nil &&
+        validator.isPasswordValid(password)
     }
     
     func createAccountTapped() {
         showValidation = true
+        generalErrorMessage = nil
         
         guard isFormValid else { return }
         
-        onRegistrationSuccess?()
+        Task {
+            await signUp()
+        }
+    }
+    
+    private func signUp() async {
+        isLoading = true
+        defer { isLoading = false }
         
-        // API request
-        print("Create account request")
+        let request = SignUpRequest(
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+            password: password
+        )
+        
+        do {
+            _ = try await authManager.signUp(request: request)
+            onRegistrationSuccess?()
+        } catch let error as AuthError {
+            generalErrorMessage = error.errorDescription
+        } catch {
+            generalErrorMessage = error.localizedDescription
+        }
     }
     
     func loginTapped() {

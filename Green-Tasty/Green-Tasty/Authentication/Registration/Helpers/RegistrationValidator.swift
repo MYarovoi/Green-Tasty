@@ -7,49 +7,23 @@
 
 import Foundation
 
-enum RegistrationValidator {
-    
-    static func validateFirstName(_ value: String) -> String? {
-        if value.isEmpty {
-            return "First name is required. Please enter your first name to continue"
+final class RegistrationValidator: AuthValidationProviding {
+    func validate(text: String, for field: ValidationFieldType) -> AuthValidationError? {
+        switch field {
+        case .firstName:
+            return validateFirstName(text)
+        case .lastName:
+            return validateLastName(text)
+        case .email:
+            return validateEmail(text)
+        case .confirmPassword(let password):
+            return validateConfirmPassword(text, password: password)
+        case .password:
+            return nil
         }
-        if value.count > 50 || !isValidName(value) {
-            return "First name must be up to 50 characters. Only Latin letters, hyphens, apostrophes are allowed."
-        }
-        return nil
     }
     
-    static func validateLastName(_ value: String) -> String? {
-        if value.isEmpty {
-            return "Last name is required. Please enter your last name to continue"
-        }
-        if value.count > 50 || !isValidName(value) {
-            return "Last name must be up to 50 characters. Only Latin letters, hyphens, apostrophes are allowed."
-        }
-        return nil
-    }
-    
-    static func validateEmail(_ value: String) -> String? {
-        if value.isEmpty {
-            return "Email address is required. Please enter your email to continue"
-        }
-        if value.count > 50 || !isValidEmail(value) {
-            return "Invalid email address. Please ensure it follows the format: username@domain.com"
-        }
-        return nil
-    }
-    
-    static func validateConfirmPassword(_ confirmPassword: String, password: String) -> String? {
-        if confirmPassword.isEmpty {
-            return "Confirm password is required"
-        }
-        if confirmPassword != password {
-            return "Confirm password must match password."
-        }
-        return nil
-    }
-    
-    static func passwordRules(for password: String) -> [PasswordRule] {
+    func passwordRules(for password: String) -> [PasswordRule] {
         [
             PasswordRule(
                 title: "At least one uppercase letter required",
@@ -73,56 +47,78 @@ enum RegistrationValidator {
             )
         ]
     }
-    
-    static func isPasswordValid(_ password: String) -> Bool {
-        passwordRules(for: password).allSatisfy(\.isValid)
-    }
-    
-    static func passwordStrengthText(for password: String) -> String {
-        let score = passwordRules(for: password).filter(\.isValid).count
-        
-        switch score {
-        case 0...2:
-            return "Weak"
-        case 3...4:
-            return "Medium"
-        default:
-            return "Strong"
-        }
-    }
 }
 
-// MARK: - Private Helpers
+// MARK: - Private helpers
 
 private extension RegistrationValidator {
+    func validateFirstName(_ value: String) -> AuthValidationError? {
+        if value.isEmpty {
+            return .emptyFirstName
+        }
+        if value.count > 50 || !isValidName(value) {
+            return .invalidFirstName
+        }
+        return nil
+    }
     
-    static func isValidName(_ value: String) -> Bool {
+    func validateLastName(_ value: String) -> AuthValidationError? {
+        if value.isEmpty {
+            return .emptyLastName
+        }
+        if value.count > 50 || !isValidName(value) {
+            return .invalidLastName
+        }
+        return nil
+    }
+    
+    func validateEmail(_ value: String) -> AuthValidationError? {
+        if value.isEmpty {
+            return .emptyEmail
+        }
+        if value.count > 50 || !isValidEmail(value) {
+            return .invalidEmail
+        }
+        return nil
+    }
+    
+    func validateConfirmPassword(_ confirmPassword: String, password: String) -> AuthValidationError? {
+        if confirmPassword.isEmpty {
+            return .emptyConfirmPassword
+        }
+        if confirmPassword != password {
+            return .passwordsDoNotMatch
+        }
+        return nil
+    }
+    
+    func isValidName(_ value: String) -> Bool {
         let pattern = "^[A-Za-z'-]{1,50}$"
         return value.range(of: pattern, options: .regularExpression) != nil
     }
     
-    static func isValidEmail(_ value: String) -> Bool {
+    func isValidEmail(_ value: String) -> Bool {
         let pattern = "^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
         return value.range(of: pattern, options: .regularExpression) != nil
     }
     
-    static func containsUppercase(_ value: String) -> Bool {
+    func containsUppercase(_ value: String) -> Bool {
         value.range(of: "[A-Z]", options: .regularExpression) != nil
     }
     
-    static func containsLowercase(_ value: String) -> Bool {
+    func containsLowercase(_ value: String) -> Bool {
         value.range(of: "[a-z]", options: .regularExpression) != nil
     }
     
-    static func containsDigit(_ value: String) -> Bool {
+    func containsDigit(_ value: String) -> Bool {
         value.range(of: "[0-9]", options: .regularExpression) != nil
     }
     
-    static func containsSpecialCharacter(_ value: String) -> Bool {
+    func containsSpecialCharacter(_ value: String) -> Bool {
         value.range(of: "[^A-Za-z0-9]", options: .regularExpression) != nil
     }
     
-    static func isValidPasswordLength(_ value: String) -> Bool {
+    func isValidPasswordLength(_ value: String) -> Bool {
         value.count >= 8 && value.count <= 16
     }
 }

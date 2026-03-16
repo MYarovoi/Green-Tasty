@@ -6,26 +6,22 @@
 //
 
 import SwiftUI
-import Combine
+import Observation
 
-final class AppCoordinator: ObservableObject {
-    enum Root {
-        case login
-        case mainTabs
+@MainActor
+@Observable
+final class AppCoordinator {
+    var path = NavigationPath()
+    var root: AppRoute = .login
+    var sheet: AppRoute?
+    
+    init(root: AppRoute = .login) {
+        self.root = root
     }
     
-    @Published var path = NavigationPath()
-    @Published var root: Root = .login
-    @Published var selectedTab: MainTab = .home
-    
-    func showLogin() {
+    func setRoot(_ route: AppRoute) {
         path = NavigationPath()
-        root = .login
-    }
-    
-    func showMainTabs() {
-        path = NavigationPath()
-        root = .mainTabs
+        root = route
     }
     
     func push(_ route: AppRoute) {
@@ -41,13 +37,11 @@ final class AppCoordinator: ObservableObject {
         path = NavigationPath()
     }
     
-    func switchTab(to tab: MainTab) {
-        selectedTab = tab
+    func presentSheet(_ route: AppRoute) {
+        sheet = route
     }
     
-    func logout() {
-        selectedTab = .home
-        showLogin()
+    func dismissSheet() {
+        sheet = nil
     }
-    
 }

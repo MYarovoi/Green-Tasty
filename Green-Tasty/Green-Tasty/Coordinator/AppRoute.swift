@@ -10,13 +10,13 @@ import Foundation
 enum AppRoute: Hashable {
     case login
     case registration
-    case home
+    case mainTabs
     case menu
     case restaurantDetails(id: Int)
     case availableTables
     case reservationForm
     case reservationSuccess
-    case reservation
+    case reservations
     case profile
     case cart
 }

@@ -8,105 +8,52 @@
 import SwiftUI
 
 struct AppCoordinatorView: View {
-    @StateObject private var coordinator = AppCoordinator()
+    @State private var sessionManager: SessionManager
+    @State private var coordinator: AppCoordinator
     
-    var body: some View {
-        NavigationStack(path: $coordinator.path) {
-            rootView
-                .navigationDestination(for: AppRoute.self) { route in
-                    switch route {
-                    case .login:
-                        LoginView(
-                            viewModel: makeLoginViewModel()
-                        )
-                        
-                    case .registration:
-                        CreateAccountView(
-                            viewModel: makeCreateAccountViewModel()
-                        )
-                        
-                    case .home:
-                        MainTabView(
-                            selectedTab: $coordinator.selectedTab,
-                            makeBookingViewModel: makeBookingViewModel
-                        )
-                        
-                    case .menu:
-                        Text("Menu View")
-                        
-                    case .restaurantDetails(let id):
-                        Text("Restaurant details: \(id)")
-                        
-                    case .availableTables:
-                        Text("Available Tables View")
-                        
-                    case .reservationForm:
-                        Text("Reservation Form View")
-                        
-                    case .reservationSuccess:
-                        Text("Reservation Success View")
-                        
-                    case .reservation:
-                        Text("Reservations View")
-                        
-                    case .profile:
-                        Text("Profile View")
-                        
-                    case .cart:
-                        Text("Cart View")
-                    }
-                }
-        }
-    }
-    
-    @ViewBuilder
-    private var rootView: some View {
-        switch coordinator.root {
-        case .login:
-            LoginView(
-                viewModel: makeLoginViewModel()
+    init() {
+        let sessionManager = SessionManager(tokenStorage: TokenStorage())
+        
+        _sessionManager = State(initialValue: sessionManager)
+        _coordinator = State(
+            initialValue: AppCoordinator(
+                root: sessionManager.isAuthorized ? .mainTabs : .login
             )
-            
-        case .mainTabs:
-            MainTabView(
-                selectedTab: $coordinator.selectedTab,
-                makeBookingViewModel: makeBookingViewModel
-            )
-        }
-    }
-    
-    private func makeCreateAccountViewModel() -> CreateAccountViewModel {
-        let viewModel = CreateAccountViewModel()
-        
-        viewModel.onLoginTapped = {
-            coordinator.pop()
-        }
-        
-        viewModel.onRegistrationSuccess = {
-            coordinator.showMainTabs()
-        }
-        
-        return viewModel
-    }
-    
-    private func makeLoginViewModel() -> LoginViewModel {
-        let viewModel = LoginViewModel()
-        
-        viewModel.onRegisterTapped = {
-            coordinator.push(.registration)
-        }
-        
-        viewModel.onLoginSuccess = {
-            coordinator.showMainTabs()
-        }
-        
-        return viewModel
-    }
-    
-    func makeBookingViewModel() -> BookingViewModel {
-        BookingViewModel(
-            restaurantManager: MOCK_RestaurantManager()
         )
     }
     
+    private var factory: AppFactory {
+        AppFactory(
+            coordinator: coordinator,
+            sessionManager: sessionManager
+        )
+    }
+    
+    var body: some View {
+        NavigationStack(path: $coordinator.path) {
+            factory.makeView(for: coordinator.root)
+                .navigationDestination(for: AppRoute.self) { route in
+                    factory.makeView(for: route)
+                }
+        }
+        .sheet(
+            isPresented: Binding(
+                get: { coordinator.sheet != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        coordinator.dismissSheet()
+                    }
+                }
+            )
+        ) {
+            if let sheetRoute = coordinator.sheet {
+                factory.makeView(for: sheetRoute)
+            }
+        }
+        .onChange(of: sessionManager.isAuthorized) { _, isAuthorized in
+            coordinator.setRoot(isAuthorized ? .mainTabs : .login)
+        }
+        .environment(coordinator)
+        .environment(sessionManager)
+    }
 }
