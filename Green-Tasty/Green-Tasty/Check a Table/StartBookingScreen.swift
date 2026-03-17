@@ -11,7 +11,7 @@ struct StartBookingScreen: View {
     private typealias UI = LayoutConstants.StartBookingScreen
     
     @State private var isExpanded: Bool = false
-    @State var viewModel: BookingViewModel
+    @State var viewModel: CheckTablesViewModel
     
     var body: some View {
         screen
@@ -60,8 +60,8 @@ private extension StartBookingScreen {
             DropdownDateMenu(viewModel: viewModel)
                 .zIndex(2)
             DropdownTimeMenu(viewModel: viewModel)
-                .zIndex(1)
-            GuestsPicker(viewModel: viewModel)
+            .zIndex(1)
+            GuestsPicker(viewModel: viewModel, fieldConfig: .checkTable)
             
             ConfirmationButton(title: "Find a Table") {
                 //TODO: - Integrate API call
@@ -81,6 +81,6 @@ private extension StartBookingScreen {
 
 #Preview {
     NavigationStack {
-        StartBookingScreen(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+        StartBookingScreen(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
     }
 }

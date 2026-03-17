@@ -10,7 +10,7 @@ import SwiftUI
 struct TimeSlotCell: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: BookingViewModel
+    let viewModel: CheckTablesViewModel
     let startTime: String
     let endTime: String
     
@@ -44,7 +44,7 @@ struct TimeSlotCell: View {
 }
 
 #Preview {
-    TimeSlotCell(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()),
+    TimeSlotCell(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()),
                  startTime: "12:00",
                  endTime: "13:30")
 }

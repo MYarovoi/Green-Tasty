@@ -7,9 +7,16 @@
 
 import SwiftUI
 
+protocol GuestsPickerProtocol {
+    var guestsString: String { get set }
+    func decrementGuestCount()
+    func incrementGuestCount()
+}
+
 struct GuestsPicker: View {
     private typealias UI = LayoutConstants
-    var viewModel: BookingViewModel
+    var viewModel: GuestsPickerProtocol
+    let fieldConfig: FieldsConfiguration
     
     var body: some View {
         screen
@@ -39,11 +46,13 @@ private extension GuestsPicker {
         HStack {
             Image("People")
                 .resizable()
+                .renderingMode(.template)
                 .frame(width: UI.cellImageSize, height: UI.cellImageSize)
+                .foregroundStyle(fieldConfig.color)
             
             Text("Guests")
                 .font(.custom("Poppins-Regular", size: UI.fontSize))
-                .fontWeight(.light)
+                .fontWeight(fieldConfig.fontWeight)
             
             Spacer()
             
@@ -67,5 +76,8 @@ private extension GuestsPicker {
 }
 
 #Preview {
-    GuestsPicker(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    GuestsPicker(
+        viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()),
+        fieldConfig: .checkTable
+    )
 }

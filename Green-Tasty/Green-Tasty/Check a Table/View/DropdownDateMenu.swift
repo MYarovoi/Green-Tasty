@@ -11,7 +11,7 @@ struct DropdownDateMenu: View {
     private typealias UI = LayoutConstants
     
     @State var selectedOption: String = "Select a Date"
-    @Bindable var viewModel: BookingViewModel
+    @Bindable var viewModel: CheckTablesViewModel
     
     var body: some View {
         screen
@@ -94,5 +94,5 @@ private extension DropdownDateMenu {
 }
 
 #Preview {
-    DropdownDateMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownDateMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

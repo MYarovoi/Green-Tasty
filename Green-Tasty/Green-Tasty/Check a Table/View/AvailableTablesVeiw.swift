@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct AvailableTablesVeiw: View {
-    let viewModel: BookingViewModel
+    let viewModel: CheckTablesViewModel
     
     var body: some View {
             VStack(alignment: .leading) {
@@ -42,5 +42,5 @@ private extension AvailableTablesVeiw {
 }
 
 #Preview {
-    AvailableTablesVeiw(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    AvailableTablesVeiw(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

@@ -10,7 +10,7 @@ import SwiftUI
 struct AvailableTablesCell: View {
     private typealias UI = LayoutConstants.AvailableTablesCell
     
-    let viewModel: BookingViewModel
+    let viewModel: CheckTablesViewModel
     let tableNumer: String
     let tableCapacity: String
     
@@ -93,7 +93,7 @@ private extension AvailableTablesCell {
 }
 
 #Preview {
-    AvailableTablesCell(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()),
+    AvailableTablesCell(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()),
                         tableNumer: "1",
                         tableCapacity: "4")
 }

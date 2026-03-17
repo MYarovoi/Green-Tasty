@@ -12,7 +12,7 @@ struct DropdownAddressMenu: View {
     
     @State var selectedOption: String = "All Locations"
     
-    var viewModel: BookingViewModel
+    var viewModel: CheckTablesViewModel
     
     var body: some View {
         screen
@@ -99,5 +99,5 @@ private extension DropdownAddressMenu {
 }
 
 #Preview {
-    DropdownAddressMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownAddressMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
 }

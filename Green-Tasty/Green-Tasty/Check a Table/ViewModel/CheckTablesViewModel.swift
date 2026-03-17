@@ -1,5 +1,5 @@
 //
-//  BookingViewModel.swift
+//  CheckTablesViewModel.swift
 //  Green-Tasty
 //
 //  Created by Mykyta Yarovoi on 10.03.2026.
@@ -9,7 +9,7 @@ import Foundation
 
 @MainActor
 @Observable
-final class BookingViewModel {
+final class CheckTablesViewModel {
     private var restaurantManager: RestaurantManagerProtocol
     private(set) var restaurants: [Restaurant] = []
     private(set) var availableTables: [TableAvailability] = []
@@ -30,9 +30,9 @@ final class BookingViewModel {
     
     var availableTimeRange: ClosedRange<Date> {
         let calendar = Calendar.current
-
+        
         let startOfDay = calendar.startOfDay(for: selectedDate)
-
+        
         let openTime = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: startOfDay)!
         let closeTime = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: startOfDay)!
 
@@ -71,9 +71,6 @@ final class BookingViewModel {
     var hasSelectedTime = false
     
     var guestCount: Int = 1
-    var guestsString: String {
-            String(guestCount)
-        }
     
     init(restaurantManager: RestaurantManagerProtocol) {
         self.restaurantManager = restaurantManager
@@ -81,15 +78,6 @@ final class BookingViewModel {
     
     func fetchRestaurants() async {
         restaurants = await self.restaurantManager.getRestaurants()
-    }
-    
-    func incrementGuestCount() {
-        self.guestCount += 1
-    }
-    
-    func decrementGuestCount() {
-        guard self.guestCount > 1 else { return }
-        self.guestCount -= 1
     }
     
     func fetchAvailableTables() async {
@@ -105,5 +93,25 @@ final class BookingViewModel {
     
     func confirmSelection() {
         selectedRestaurant = pendingRestaurant
+    }
+}
+
+extension CheckTablesViewModel: GuestsPickerProtocol {
+    var guestsString: String {
+        get { String(guestCount) }
+        set {
+            if let value = Int(newValue) {
+                guestCount = max(1, value)
+            }
+        }
+    }
+    
+    func incrementGuestCount() {
+        self.guestCount += 1
+    }
+    
+    func decrementGuestCount() {
+        guard self.guestCount > 1 else { return }
+        self.guestCount -= 1
     }
 }

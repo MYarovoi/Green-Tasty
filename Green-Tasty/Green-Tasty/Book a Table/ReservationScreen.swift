@@ -10,6 +10,8 @@ import SwiftUI
 struct ReservationScreen: View {
     private typealias UI = LayoutConstants
     
+    @State var viewModel: BookTableViewModel
+    
     var body: some View {
         VStack(alignment: .leading) {
             Text("You are making a reservation at 48 Rustaveli Avenue, Table 1, for March 14, 2026 ")
@@ -18,6 +20,22 @@ struct ReservationScreen: View {
                 Text("Guests")
                 Text("Please specify the number of guests.")
                 Text("Table seating capacity: 4 people")
+            }
+            
+            GuestsPicker(viewModel: viewModel, fieldConfig: .bookTable)
+            
+            Text("Time")
+            
+            Text("Please choose your preferred time from the dropdowns below")
+            
+            VStack {
+                Text("From")
+                
+            }
+            
+            VStack {
+                Text("To")
+                
             }
         }
         .toolbar {
@@ -39,6 +57,6 @@ struct ReservationScreen: View {
 
 #Preview {
     NavigationStack {
-        ReservationScreen()
+        ReservationScreen(viewModel: BookTableViewModel(guestCount: 3))
     }
 }
