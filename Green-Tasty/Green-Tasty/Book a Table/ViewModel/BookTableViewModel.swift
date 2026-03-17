@@ -11,20 +11,33 @@ import Foundation
 final class BookTableViewModel {
     private var bookingManager: BookingManagerProtocol
     
+    var reservation: BookingResponse? = nil
+    
     let restaurantId: String
     let tableNumber: String
     let date: String
     var guestCount: Int
-    var timeFrom: Date
+    var timeFrom: String
     
-    var timeTo: Date {
-        timeFrom.addingTimeInterval(90 * 60)
+    var formattedTimeFrom: String {
+        guard let date = timeFrom.toDate() else { return "" }
+        return date.toString
+    }
+    
+    var timeTo: String {
+        guard let date = timeFrom.toDate() else {
+            return ""
+        }
+        
+        let endDate = date.addingTimeInterval(90 * 60)
+        return endDate.toString
     }
     
     var timeFromIsExtended: Bool = false
     var timeToIsExtended: Bool = false
     
-    init(bookingManager: BookingManagerProtocol, restaurantId: String, tableNumber: String, date: String, guestCount: Int, timeFrom: Date) {
+    
+    init(bookingManager: BookingManagerProtocol, restaurantId: String, tableNumber: String, date: String, guestCount: Int, timeFrom: String) {
         self.bookingManager = bookingManager
         self.restaurantId = restaurantId
         self.tableNumber = tableNumber
@@ -37,7 +50,7 @@ final class BookTableViewModel {
         let gests = String(guestCount)
         
         do {
-            try await bookingManager.bookTable(locationId: restaurantId, tableNumber: tableNumber, date: date, guestNumber: gests, timeFrom: "")
+            reservation = try await bookingManager.bookTable(locationId: restaurantId, tableNumber: tableNumber, date: date, guestNumber: gests, timeFrom: timeFrom)
         } catch {
             print("DEBUG: Error booking table: \(error)")
         }

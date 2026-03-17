@@ -26,8 +26,7 @@ struct TimeSlotCell: View {
                     .foregroundStyle(Color("Green200"))
                 
                 Text("\(viewModel.formatSlot(startTime)) - \(viewModel.formatSlot(endTime))")
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.medium)
+                    .font(.custom("Poppins-Medium", size: UI.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
                 
                 Spacer()

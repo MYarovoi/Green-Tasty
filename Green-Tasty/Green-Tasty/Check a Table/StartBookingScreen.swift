@@ -35,8 +35,7 @@ private extension StartBookingScreen {
                 ToolbarItem(placement: .topBarLeading) {
                     Text("Book a Table")
                         .foregroundStyle(Color("Green200"))
-                        .font(.custom("Poppins-Regular", size: UI.titleFontSize))
-                        .fontWeight(.medium)
+                        .font(.custom("Poppins-Medium", size: UI.titleFontSize))
                 }
             }
             .task {

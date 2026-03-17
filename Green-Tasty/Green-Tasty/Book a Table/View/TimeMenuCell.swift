@@ -23,8 +23,7 @@ struct TimeMenuCell: View {
                     .foregroundStyle(Color("Green200"))
                 
                 Text(slotTime)
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.medium)
+                    .font(.custom("Poppins-Medium", size: UI.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
                 
                 Spacer()

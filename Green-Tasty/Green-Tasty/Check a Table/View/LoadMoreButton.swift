@@ -20,8 +20,7 @@ struct LoadMoreButton: View {
                     .foregroundColor(Color("Green200"))
                 
                 Text("Show all")
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.medium)
+                    .font(.custom("Poppins-Medium", size: UI.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
             }
             .padding(.horizontal)

@@ -38,7 +38,7 @@ private extension DropdownTimeMenu {
     }
     
     private var button: some View {
-        TimeMenuPlaceholder(lable: viewModel.hasSelectedTime ? viewModel.selectedTime.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute().locale(Locale(identifier: "en_US"))) : selectedOption,
+        TimeMenuPlaceholder(lable: viewModel.hasSelectedTime ? viewModel.selectedTime.toString : selectedOption,
                             isExpanded: viewModel.isExpandedTimeMenu) {
             viewModel.isExpandedTimeMenu.toggle()
             viewModel.isExpandedDateMenu = false

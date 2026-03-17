@@ -20,12 +20,12 @@ enum FieldsConfiguration {
         }
     }
     
-    var fontWeight: Font.Weight {
+    var font: Font {
         switch self {
         case .checkTable:
-            return .light
+            return .custom("Poppins-Light", size: 14)
         case .bookTable:
-            return .medium
+            return .custom("Poppins-Medium", size: 14)
         }
     }
 }

@@ -48,8 +48,7 @@ private extension DropdownAddressMenu {
                 
                 
                 Text(selectedOption)
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.light)
+                    .font(.custom("Poppins-Light", size: UI.fontSize))
                 
                 Spacer()
                 
@@ -79,8 +78,7 @@ private extension DropdownAddressMenu {
                     HStack {
                         Text(restaurant.address)
                             .foregroundStyle(Color("NeutralNeutral 900"))
-                            .font(.custom("Poppins-Regular", size: UI.fontSize))
-                            .fontWeight(.light)
+                            .font(.custom("Poppins-Light", size: UI.fontSize))
                             .padding(.horizontal)
                         
                         Spacer()

@@ -15,8 +15,7 @@ struct CloseButton: View {
             //TODO: ADD CLOSE ACTION
         } label: {
             Image(systemName: "xmark")
-                .font(.system(size: 14))
-                .fontWeight(.medium)
+                .font(.custom("Poppins-Medium", size: 14))
                 .padding(10)
                 .foregroundStyle(Color("VibrantPrimary"))
                 .background(Color("NeutralNeutral 200"))

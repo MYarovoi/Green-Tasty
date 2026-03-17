@@ -24,8 +24,7 @@ struct TimeMenuPlaceholder: View {
                     .frame(width: UI.cellImageSize, height: UI.cellImageSize)
                 
                 Text(lable)
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.light)
+                    .font(.custom("Poppins-Light", size: UI.fontSize))
                 
                 Spacer()
                 

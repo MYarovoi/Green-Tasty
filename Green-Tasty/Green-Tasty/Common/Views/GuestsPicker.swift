@@ -32,8 +32,7 @@ private extension GuestsPicker {
             }
             
             Text(viewModel.guestsString)
-                .font(.custom("Poppins-Regular", size: UI.fontSize))
-                .fontWeight(.medium)
+                .font(.custom("Poppins-Medium", size: UI.fontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
             
             GuestsPickerButton(image: "plus") {
@@ -51,8 +50,7 @@ private extension GuestsPicker {
                 .foregroundStyle(fieldConfig.color)
             
             Text("Guests")
-                .font(.custom("Poppins-Regular", size: UI.fontSize))
-                .fontWeight(fieldConfig.fontWeight)
+                .font(fieldConfig.font)
             
             Spacer()
             

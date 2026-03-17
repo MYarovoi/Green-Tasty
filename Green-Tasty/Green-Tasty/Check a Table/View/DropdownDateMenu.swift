@@ -46,9 +46,7 @@ private extension DropdownDateMenu {
                     .frame(width: UI.cellImageSize, height: UI.cellImageSize)
                 
                 Text(viewModel.hasSelectedDate ? viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US"))) : selectedOption)
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.light)
-                
+                    .font(.custom("Poppins-Light", size: UI.fontSize))
                 
                 Spacer()
                 
