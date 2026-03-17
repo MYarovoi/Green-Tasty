@@ -9,11 +9,39 @@ import Foundation
 
 @Observable
 final class BookTableViewModel {
-    var guestCount: Int
+    private var bookingManager: BookingManagerProtocol
     
-    init(guestCount: Int) {
-            self.guestCount = guestCount
+    let restaurantId: String
+    let tableNumber: String
+    let date: String
+    var guestCount: Int
+    var timeFrom: Date
+    
+    var timeTo: Date {
+        timeFrom.addingTimeInterval(90 * 60)
+    }
+    
+    var timeFromIsExtended: Bool = false
+    var timeToIsExtended: Bool = false
+    
+    init(bookingManager: BookingManagerProtocol, restaurantId: String, tableNumber: String, date: String, guestCount: Int, timeFrom: Date) {
+        self.bookingManager = bookingManager
+        self.restaurantId = restaurantId
+        self.tableNumber = tableNumber
+        self.date = date
+        self.guestCount = guestCount
+        self.timeFrom = timeFrom
+    }
+    
+    func makeReservation() async {
+        let gests = String(guestCount)
+        
+        do {
+            try await bookingManager.bookTable(locationId: restaurantId, tableNumber: tableNumber, date: date, guestNumber: gests, timeFrom: "")
+        } catch {
+            print("DEBUG: Error booking table: \(error)")
         }
+    }
 }
 
 extension BookTableViewModel: GuestsPickerProtocol {

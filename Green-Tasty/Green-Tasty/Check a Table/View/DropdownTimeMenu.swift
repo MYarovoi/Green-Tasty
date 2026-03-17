@@ -38,33 +38,11 @@ private extension DropdownTimeMenu {
     }
     
     private var button: some View {
-        Button {
+        TimeMenuPlaceholder(lable: viewModel.hasSelectedTime ? viewModel.selectedTime.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute().locale(Locale(identifier: "en_US"))) : selectedOption,
+                            isExpanded: viewModel.isExpandedTimeMenu) {
             viewModel.isExpandedTimeMenu.toggle()
             viewModel.isExpandedDateMenu = false
             viewModel.isExpandedAddressMenu = false
-        } label: {
-            HStack {
-                Image("Clock")
-                    .resizable()
-                    .frame(width: UI.cellImageSize, height: UI.cellImageSize)
-                
-                Text(viewModel.hasSelectedTime ? viewModel.selectedTime.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute().locale(Locale(identifier: "en_US"))) : selectedOption)
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.light)
-                
-                Spacer()
-                
-                Image(systemName: viewModel.isExpandedTimeMenu ? "chevron.up" : "chevron.down")
-            }
-            .padding(.horizontal)
-            .frame(height: UI.buttonHeight)
-            .foregroundStyle(Color("NeutralNeutral 900"))
-            .background(Color("NeutralNeutral 0"))
-            .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                    .stroke(viewModel.isExpandedTimeMenu ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
-            }
         }
     }
     
