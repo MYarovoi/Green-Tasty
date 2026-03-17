@@ -33,7 +33,7 @@ private extension AvailableTablesVeiw {
                     .foregroundStyle(Color("NeutralNeutral 200").opacity(0.7))
                     .padding()
             } else {
-                ForEach(viewModel.availableTables, id: \.self) { table in
+                ForEach(viewModel.availableTables) { table in
                     AvailableTablesCell(viewModel: viewModel, tableNumer: table.tableNumber, tableCapacity: table.capacity)
                 }
             }

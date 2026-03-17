@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct CloseButton: View {
+    private typealias UI = LayoutConstants
+    
     let action: () -> Void
     
     var body: some View {
@@ -15,7 +17,7 @@ struct CloseButton: View {
             //TODO: ADD CLOSE ACTION
         } label: {
             Image(systemName: "xmark")
-                .font(.custom("Poppins-Medium", size: 14))
+                .font(.custom("Poppins-Medium", size: UI.fontSize))
                 .padding(10)
                 .foregroundStyle(Color("VibrantPrimary"))
                 .background(Color("NeutralNeutral 200"))

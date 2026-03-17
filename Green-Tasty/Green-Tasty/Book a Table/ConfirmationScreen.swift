@@ -23,59 +23,84 @@ struct ConfirmationScreen: View {
     }
     
     var body: some View {
+        screen
+    }
+}
+
+//MARK: - Private UI components
+private extension ConfirmationScreen {
+    private var screen: some View {
         VStack {
-            Header(title: "Reservation Confirmed") {
-                //TODO: - ADD CLOSE ACTION
-            }
-            
-            VStack {
-                Image("Logo")
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                
-                Text("Green & Tasty")
-            }
-            .padding(.vertical)
-            
-            HStack {
-                Image("Location")
-                    .renderingMode(.template)
-                    .foregroundStyle(Color("Green200"))
-                
-                Text(bookingResponse.locationAddress)
-                    .font(.custom("Poppins-Medium", size: 14))
-            }
-            .padding(.bottom)
-            
-            VStack(alignment: .leading, spacing: 8) {
-                ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
-                ConfirmationCell(imageName: "Clock_booking", title: bookingInterval)
-                ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
-                ConfirmationCell(imageName: "Table", title: "Table #\(tableNumber)")
-            }
-            .padding()
-            .frame(maxWidth: .infinity)
-            .background(Color("NeutralNeutral 0"))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            
-            Text("If you need to modify or cancel your reservation, you can do so up to 30 min. before the reservation time.")
-                .font(.custom("Poppins-Light", size: 14))
-                .padding(.vertical)
-            
-            Spacer()
-            
-            VStack(spacing: 8) {
-                ConfirmationButton(title: "Edit Reservation") {
-                    //TODO: - ADD ACTION
-                }
-                
-                CancelButton(title: "Cancel Reservation") {
-                    //TODO: - ADD ACTION
-                }
-            }
+            header
+            logo
+            bookingInfo
+            text
+            buttons
         }
         .padding(.horizontal)
         .background(Color("NeutralNeutral 100"))
+    }
+    
+    private var header: some View {
+        Header(title: "Reservation Confirmed") {
+            //TODO: - ADD CLOSE ACTION
+        }
+    }
+    
+    private var logo: some View {
+        VStack {
+            Image("Logo")
+                .resizable()
+                .frame(width: UI.ConfirmationScreen.imageSize, height: UI.ConfirmationScreen.imageSize)
+            
+            Text("Green & Tasty")
+        }
+        .padding(.vertical)
+    }
+    
+    @ViewBuilder
+    private var bookingInfo: some View {
+        HStack {
+            Image("Location")
+                .renderingMode(.template)
+                .foregroundStyle(Color("Green200"))
+            
+            Text(bookingResponse.locationAddress)
+                .font(.custom("Poppins-Medium", size: UI.fontSize))
+        }
+        .padding(.bottom)
+        
+        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+            ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
+            ConfirmationCell(imageName: "Clock_booking", title: bookingInterval)
+            ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
+            ConfirmationCell(imageName: "Table", title: "Table #\(tableNumber)")
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(Color("NeutralNeutral 0"))
+        .clipShape(RoundedRectangle(cornerRadius: UI.bigFontSize))
+    }
+    
+    @ViewBuilder
+    private var text: some View {
+        Text("If you need to modify or cancel your reservation, you can do so up to 30 min. before the reservation time.")
+            .font(.custom("Poppins-Light", size: UI.fontSize))
+            .padding(.vertical)
+        
+        Spacer()
+    }
+    
+    private var buttons: some View {
+        VStack(spacing: UI.dropdownSpacing) {
+            ConfirmationButton(title: "Edit Reservation") {
+                //TODO: - ADD ACTION
+            }
+            
+            CancelButton(title: "Cancel Reservation") {
+                //TODO: - ADD ACTION
+            }
+        }
     }
 }
 

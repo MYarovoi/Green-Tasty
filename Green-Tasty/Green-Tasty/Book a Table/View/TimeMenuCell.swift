@@ -9,6 +9,7 @@ import SwiftUI
 
 struct TimeMenuCell: View {
     private typealias UI = LayoutConstants
+    
     let slotTime: String
     
     var body: some View {

@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct TimeMenu: View {
-    typealias UI = LayoutConstants
+    private typealias UI = LayoutConstants
+    
     let availableTime: [String]
     
     var body: some View {

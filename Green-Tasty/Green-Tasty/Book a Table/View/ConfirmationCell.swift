@@ -8,15 +8,17 @@
 import SwiftUI
 
 struct ConfirmationCell: View {
+    private typealias UI = LayoutConstants
+    
     let imageName: String
     let title: String
     
     var body: some View {
         HStack {
             Image(imageName)
-
+            
             Text(title)
-                .font(.custom("Poppins-Medium", size: 14))
+                .font(.custom("Poppins-Medium", size: UI.fontSize))
             
             Spacer()
         }

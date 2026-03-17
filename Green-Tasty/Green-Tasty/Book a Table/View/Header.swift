@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct Header: View {
+struct Header: View {    
     let title: String
     let action: () -> Void
     

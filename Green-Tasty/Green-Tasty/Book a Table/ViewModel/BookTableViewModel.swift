@@ -57,6 +57,7 @@ final class BookTableViewModel {
     }
 }
 
+//MARK: - GuestsPickerProtocol extension
 extension BookTableViewModel: GuestsPickerProtocol {
     var guestsString: String {
         get { String(guestCount) }

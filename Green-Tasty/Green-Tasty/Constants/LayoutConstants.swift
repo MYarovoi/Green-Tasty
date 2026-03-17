@@ -9,6 +9,7 @@ import Foundation
 
 struct LayoutConstants {
     static let fontSize: CGFloat = 14
+    static let bigFontSize: CGFloat = 16
     static let buttonHeight: CGFloat = 48
     static let buttonCornerRadius: CGFloat = 8
     static let buttonBorderLineWidth: CGFloat = 1
@@ -54,5 +55,14 @@ struct LayoutConstants {
     enum StartBookingScreen {
         static let spacing: CGFloat = 22
         static let titleFontSize: CGFloat = 32
+    }
+    
+    enum ReservationScreen {
+        static let spacing: CGFloat = 4
+        static let stackSpacing: CGFloat = 12
+    }
+    
+    enum ConfirmationScreen {
+        static let imageSize: CGFloat = 48
     }
 }

@@ -18,68 +18,86 @@ struct ReservationScreen: View {
     let availabeSlots: [String]
     
     var body: some View {
+        screen
+    }
+}
+
+//MARK: - Private UI components
+private extension ReservationScreen {
+    private var header: some View {
+        Header(title: "Make a Reservation", action: {
+            //TODO: - ADD CLOSE ACTION
+        })
+        .padding(.bottom)
+    }
+    
+    @ViewBuilder
+    private var textInfo: some View {
+        Text("You are making a reservation at \(Text(restaurantAdress).fontWeight(.semibold)), \(Text(tableNumber).fontWeight(.semibold)), for \(Text(date).fontWeight(.semibold))")
+            .font(.custom("Poppins-Light", size: UI.fontSize))
+        
+        Text("Guests")
+            .font(.custom("Poppins-Medium", size: UI.bigFontSize))
+            .foregroundStyle(Color("NeutralNeutral 900"))
+            .padding(.top)
+        
+        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+            Text("Please specify the number of guests.")
+            Text("Table seating capacity: 4 people")
+        }
+        .font(.custom("Poppins-Light", size: UI.fontSize))
+        
+        
+        GuestsPicker(viewModel: viewModel, fieldConfig: .bookTable)
+        
+        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+            Text("Time")
+                .font(.custom("Poppins-Medium", size: UI.bigFontSize))
+                .foregroundStyle(Color("NeutralNeutral 900"))
+            
+            Text("Please choose your preferred time from the dropdowns below")
+                .font(.custom("Poppins-Light", size: UI.fontSize))
+        }
+        .padding(.vertical)
+    }
+    
+    private var dropdown: some View {
+        VStack(spacing: UI.ReservationScreen.stackSpacing) {
+            VStack(alignment: .leading, spacing: UI.ReservationScreen.spacing) {
+                Text("From")
+                TimeMenuPlaceholder(lable: viewModel.formattedTimeFrom,
+                                    isExpanded: viewModel.timeFromIsExtended) {
+                    viewModel.timeFromIsExtended.toggle()
+                    viewModel.timeToIsExtended = false
+                }
+                
+                if viewModel.timeFromIsExtended {
+                    TimeMenu(availableTime: availabeSlots)
+                }
+            }
+            
+            VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+                Text("To")
+                TimeMenuPlaceholder(lable: viewModel.timeTo,
+                                    isExpanded: viewModel.timeToIsExtended) {
+                    viewModel.timeToIsExtended.toggle()
+                    viewModel.timeFromIsExtended = false
+                }
+                
+                if viewModel.timeToIsExtended {
+                    //TODO: - No requirements here
+                }
+            }
+        }
+    }
+    
+    @ViewBuilder
+    private var screen: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                Header(title: "Make a Reservation", action: {
-                    //TODO: - ADD CLOSE ACTION
-                })
-                .padding(.bottom)
-                
-                Text("You are making a reservation at \(Text(restaurantAdress).fontWeight(.semibold)), \(Text(tableNumber).fontWeight(.semibold)), for \(Text(date).fontWeight(.semibold))")
-                    .font(.custom("Poppins-Light", size: 14))
-                
-                Text("Guests")
-                    .font(.custom("Poppins-Medium", size: 16))
-                    .foregroundStyle(Color("NeutralNeutral 900"))
-                    .padding(.top)
-                
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Please specify the number of guests.")
-                    Text("Table seating capacity: 4 people")
-                }
-                .font(.custom("Poppins-Light", size: 14))
- 
-                
-                GuestsPicker(viewModel: viewModel, fieldConfig: .bookTable)
-                
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Time")
-                        .font(.custom("Poppins-Medium", size: 16))
-                        .foregroundStyle(Color("NeutralNeutral 900"))
-                    
-                    Text("Please choose your preferred time from the dropdowns below")
-                        .font(.custom("Poppins-Light", size: 14))
-                }
-                .padding(.vertical)
-                
-                
-                VStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("From")
-                        TimeMenuPlaceholder(lable: viewModel.formattedTimeFrom,
-                                            isExpanded: viewModel.timeFromIsExtended) {
-                            viewModel.timeFromIsExtended.toggle()
-                            viewModel.timeToIsExtended = false
-                        }
-                        
-                        if viewModel.timeFromIsExtended {
-                            TimeMenu(availableTime: availabeSlots)
-                        }
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("To")
-                        TimeMenuPlaceholder(lable: viewModel.timeTo,
-                                            isExpanded: viewModel.timeToIsExtended) {
-                            viewModel.timeToIsExtended.toggle()
-                            viewModel.timeFromIsExtended = false
-                        }
-                        
-                        if viewModel.timeToIsExtended {
-//TODO: - No requirements here
-                        }
-                    }
-                }
+                header
+                textInfo
+                dropdown
             }
             .padding(.horizontal)
         }
