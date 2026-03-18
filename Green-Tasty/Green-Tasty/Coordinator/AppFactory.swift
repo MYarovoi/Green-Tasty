@@ -53,16 +53,9 @@ struct AppFactory {
         let viewModel = LoginViewModel(
             authManager: MOCK_AuthManager(),
             validator: LoginValidator(),
-            sessionManager: sessionManager
+            sessionManager: sessionManager,
+            coordinator: coordinator
         )
-        
-        viewModel.onRegisterTapped = {
-            coordinator.push(.registration)
-        }
-        
-        viewModel.onLoginSuccess = {
-            coordinator.setRoot(.mainTabs)
-        }
         
         return LoginView(viewModel: viewModel)
     }
@@ -70,16 +63,9 @@ struct AppFactory {
     private func makeRegistrationView() -> some View {
         let viewModel = CreateAccountViewModel(
             authManager: MOCK_AuthManager(),
-            validator: RegistrationValidator()
+            validator: RegistrationValidator(),
+            coordinator: coordinator
         )
-        
-        viewModel.onLoginTapped = {
-            coordinator.pop()
-        }
-        
-        viewModel.onRegistrationSuccess = {
-            coordinator.setRoot(.login)
-        }
         
         return CreateAccountView(viewModel: viewModel)
     }

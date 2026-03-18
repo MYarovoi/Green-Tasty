@@ -20,22 +20,22 @@ final class LoginViewModel {
     var generalErrorMessage: String?
     var isAccountLocked = false
     var isLoading = false
-    
-    var onRegisterTapped: (() -> Void)?
-    var onLoginSuccess: (() -> Void)?
-    
+        
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
-    private let sessionManager: SessionManager
+    private let sessionManager: SessionManagerProtocol
+    private let coordinator: AppCoordinator
     
     init(
         authManager: AuthManagerProtocol,
         validator: AuthValidationProviding,
-        sessionManager: SessionManager
+        sessionManager: SessionManagerProtocol,
+        coordinator: AppCoordinator
     ) {
         self.authManager = authManager
         self.validator = validator
         self.sessionManager = sessionManager
+        self.coordinator = coordinator
     }
     
     var emailError: String? {
@@ -83,7 +83,7 @@ final class LoginViewModel {
             let response = try await authManager.signIn(request: request)
             
             sessionManager.startSession(accessToken: response.accessToken)
-            onLoginSuccess?()
+            coordinator.setRoot(.mainTabs)
         } catch let error as AuthError {
             switch error {
             case .accountLocked:
@@ -100,7 +100,7 @@ final class LoginViewModel {
     }
     
     func createAccountTapped() {
-        onRegisterTapped?()
+        coordinator.push(.registration)
     }
     
     func clearServerErrorIfNeeded() {

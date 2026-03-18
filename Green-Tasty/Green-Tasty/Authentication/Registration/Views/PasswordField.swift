@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct PasswordField: View {
+    private typealias UI = LayoutConstants.InputField
+    
     let title: String
     let placeholder: String
     @Binding var text: String
@@ -23,10 +25,10 @@ struct PasswordField: View {
     var textContentType: UITextContentType? = nil
     
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.InputField.verticalSpacing) {
+        VStack(alignment: .leading, spacing: UI.verticalSpacing) {
             HStack {
                 Text(title)
-                    .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.titleFontSize))
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundColor(.black)
                 
                 Spacer()
@@ -36,12 +38,12 @@ struct PasswordField: View {
                         Circle()
                             .fill(strengthColor(for: strengthText))
                             .frame(
-                                width: LayoutConstants.InputField.bulletSize,
-                                height: LayoutConstants.InputField.bulletSize
+                                width: UI.bulletSize,
+                                height: UI.bulletSize
                             )
                         
                         Text(strengthText)
-                            .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                            .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                             .foregroundColor(strengthColor(for: strengthText))
                     }
                 }
@@ -51,11 +53,11 @@ struct PasswordField: View {
                 Group {
                     if isSecure {
                         SecureField(placeholder, text: $text)
-                            .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.textFontSize))
+                            .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                             .textContentType(textContentType)
                     } else {
                         TextField(placeholder, text: $text)
-                            .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.textFontSize))
+                            .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                             .textContentType(textContentType)
                     }
                 }
@@ -70,69 +72,69 @@ struct PasswordField: View {
                     
                 }
             }
-            .padding(.horizontal, LayoutConstants.InputField.horizontalPadding)
-            .frame(height: LayoutConstants.InputField.fieldHeight)
+            .padding(.horizontal, UI.horizontalPadding)
+            .frame(height: UI.fieldHeight)
             .background(Color(.systemGray6))
             .overlay (
-                RoundedRectangle(cornerRadius: LayoutConstants.InputField.cornerRadius)
+                RoundedRectangle(cornerRadius: UI.cornerRadius)
                     .stroke(
                         isError ? Color("Red400") : Color("NeutralNeutral 200"),
                         lineWidth: LayoutConstants.buttonBorderLineWidth)
             )
-            .cornerRadius(LayoutConstants.InputField.cornerRadius)
+            .cornerRadius(UI.cornerRadius)
             
             if let errorText {
                 if showsErrorBullet {
-                    HStack(alignment: .top, spacing: LayoutConstants.InputField.verticalSpacing) {
+                    HStack(alignment: .top, spacing: UI.verticalSpacing) {
                         Circle()
                             .fill(Color("Red400"))
                             .frame(
-                                width: LayoutConstants.InputField.bulletSize,
-                                height: LayoutConstants.InputField.bulletSize
+                                width: UI.bulletSize,
+                                height: UI.bulletSize
                             )
-                            .padding(.top, LayoutConstants.InputField.bulletTopPadding)
+                            .padding(.top, UI.bulletTopPadding)
                         
                         Text(errorText)
-                            .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                            .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                             .foregroundStyle(Color("Red400"))
                     }
                 } else {
                     Text(errorText)
-                        .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                        .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                         .foregroundStyle(Color("Red400"))
                 }
             }
             
             if let hintText, let hintColor {
-                HStack(alignment: .top, spacing: LayoutConstants.InputField.verticalSpacing) {
+                HStack(alignment: .top, spacing: UI.verticalSpacing) {
                     Circle()
                         .fill(hintColor)
                         .frame(
-                            width: LayoutConstants.InputField.bulletSize,
-                            height: LayoutConstants.InputField.bulletSize
+                            width: UI.bulletSize,
+                            height: UI.bulletSize
                         )
-                        .padding(.top, LayoutConstants.InputField.bulletTopPadding)
+                        .padding(.top, UI.bulletTopPadding)
                     
                     Text(hintText)
-                        .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                        .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                         .foregroundColor(hintColor)
                 }
             }
             
             if !rules.isEmpty {
-                VStack(alignment: .leading, spacing: LayoutConstants.InputField.rowSpacing) {
+                VStack(alignment: .leading, spacing: UI.rowSpacing) {
                     ForEach(rules) { rule in
-                        HStack(alignment: .top, spacing: LayoutConstants.InputField.verticalSpacing) {
+                        HStack(alignment: .top, spacing: UI.verticalSpacing) {
                             Circle()
                                 .fill(ruleColor(for: rule))
                                 .frame(
-                                    width: LayoutConstants.InputField.bulletSize,
-                                    height: LayoutConstants.InputField.bulletSize
+                                    width: UI.bulletSize,
+                                    height: UI.bulletSize
                                 )
-                                .padding(.top, LayoutConstants.InputField.bulletTopPadding)
+                                .padding(.top, UI.bulletTopPadding)
                             
                             Text(rule.title)
-                                .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                                .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                                 .foregroundColor(ruleColor(for: rule))
                         }
                     }

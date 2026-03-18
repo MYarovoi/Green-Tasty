@@ -8,18 +8,21 @@
 import SwiftUI
 
 struct CreateAccountView: View {
+    private typealias UI = LayoutConstants.Authentication
+    
     @State var viewModel: CreateAccountViewModel
     
     var body: some View {
         ScrollView {
             content
         }
+        .scrollIndicators(.hidden)
         .background(Color("NeutralNeutral 100"))
         .navigationBarBackButtonHidden(true)
     }
     
     private var content: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.Authentication.contentSpacing) {
+        VStack(alignment: .leading, spacing: UI.contentSpacing) {
             header
             firstNameField
             lastNameField
@@ -29,31 +32,31 @@ struct CreateAccountView: View {
             createAccountButton
             footer
         }
-        .padding(.horizontal, LayoutConstants.Authentication.horizontalPadding)
-        .padding(.vertical, LayoutConstants.Authentication.verticalPadding)
+        .padding(.horizontal, UI.horizontalPadding)
+        .padding(.vertical, UI.verticalPadding)
     }
     
     private var header: some View {
-        HStack(spacing: LayoutConstants.Authentication.headerSpacing) {
+        HStack(spacing: UI.headerSpacing) {
             Image("GreenTastyLogo")
                 .resizable()
                 .scaledToFit()
                 .frame(
-                    width: LayoutConstants.Authentication.logoSize,
-                    height: LayoutConstants.Authentication.logoSize
+                    width: UI.logoSize,
+                    height: UI.logoSize
                 )
             
             Spacer()
             
             Text("Create an Account")
-                .font(.custom("Poppins-Regular", size: LayoutConstants.Authentication.headerTitleFontSize))
+                .font(.custom("Poppins-Regular", size: UI.headerTitleFontSize))
             
             Spacer()
             
             Color.clear
                 .frame(
-                    width: LayoutConstants.Authentication.logoSize,
-                    height: LayoutConstants.Authentication.logoSize
+                    width: UI.logoSize,
+                    height: UI.logoSize
                 )
         }
     }
@@ -122,11 +125,11 @@ struct CreateAccountView: View {
         ConfirmationButton(title: "Create an Account") {
             viewModel.createAccountTapped()
         }
-        .padding(.top, LayoutConstants.Authentication.buttonTopPadding)
+        .padding(.top, UI.buttonTopPadding)
     }
     
     private var footer: some View {
-        HStack(spacing: LayoutConstants.Authentication.accountRowSpacing) {
+        HStack(spacing: UI.accountRowSpacing) {
             Text("Already have an account?")
                 .foregroundStyle(Color("NeutralNeutral 900"))
             
@@ -138,11 +141,17 @@ struct CreateAccountView: View {
             Text("instead")
                 .foregroundStyle(Color("NeutralNeutral 900"))
         }
-        .font(.custom("Poppins-Regular", size: LayoutConstants.Authentication.captionFontSize))
+        .font(.custom("Poppins-Regular", size: UI.captionFontSize))
     }
 }
 
 #Preview {
-    CreateAccountView(viewModel: CreateAccountViewModel(authManager: MOCK_AuthManager(), validator: RegistrationValidator()))
+    CreateAccountView(
+        viewModel: CreateAccountViewModel(
+            authManager: MOCK_AuthManager(),
+            validator: RegistrationValidator(),
+            coordinator: AppCoordinator()
+        )
+    )
 }
 

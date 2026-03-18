@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ValidatedTextField: View {
+    private typealias UI = LayoutConstants.InputField
+    
     let title: String
     let placeholder: String
     @Binding var text: String
@@ -16,29 +18,29 @@ struct ValidatedTextField: View {
     var keyboardType: UIKeyboardType = .default
     
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.InputField.verticalSpacing) {
+        VStack(alignment: .leading, spacing: UI.verticalSpacing) {
             Text(title)
-                .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.titleFontSize))
+                .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                 .foregroundStyle(Color(.black))
             
             TextField(placeholder, text: $text)
-                .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.textFontSize))
+                .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                 .keyboardType(keyboardType)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .padding(.horizontal, LayoutConstants.InputField.horizontalPadding)
-                .frame(height: LayoutConstants.InputField.fieldHeight)
+                .padding(.horizontal, UI.horizontalPadding)
+                .frame(height: UI.fieldHeight)
                 .background(Color(.systemGray6))
                 .overlay(
-                    RoundedRectangle(cornerRadius: LayoutConstants.InputField.cornerRadius)
+                    RoundedRectangle(cornerRadius: UI.cornerRadius)
                         .stroke(
                             errorText == nil ? Color("NeutralNeutral 200") : Color("Red400"),
                             lineWidth: LayoutConstants.buttonBorderLineWidth)
                 )
-                .cornerRadius(LayoutConstants.InputField.cornerRadius)
+                .cornerRadius(UI.cornerRadius)
             
             Text(errorText ?? helperText)
-                .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                 .foregroundColor(errorText == nil ? Color("NeutralNeutral 400") : Color("Red400"))
         }
     }

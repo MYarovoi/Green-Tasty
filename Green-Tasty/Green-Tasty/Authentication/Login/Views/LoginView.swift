@@ -8,18 +8,21 @@
 import SwiftUI
 
 struct LoginView: View {
+    private typealias UI = LayoutConstants.Authentication
+    
     @State var viewModel: LoginViewModel
     
     var body: some View {
         ScrollView {
             content
         }
+        .scrollIndicators(.hidden)
         .background(Color("NeutralNeutral 100"))
         .navigationBarBackButtonHidden(true)
     }
     
     private var content: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.Authentication.contentSpacing) {
+        VStack(alignment: .leading, spacing: UI.contentSpacing) {
             header
             lockedBanner
             emailField
@@ -27,33 +30,33 @@ struct LoginView: View {
             signInButton
             footer
         }
-        .padding(.horizontal, LayoutConstants.Authentication.horizontalPadding)
-        .padding(.vertical, LayoutConstants.Authentication.verticalPadding)
+        .padding(.horizontal, UI.horizontalPadding)
+        .padding(.vertical, UI.verticalPadding)
         .animation(.easeInOut(duration: 0.2), value: viewModel.isAccountLocked)
         .animation(.easeInOut(duration: 0.2), value: viewModel.generalErrorMessage)
     }
     
     private var header: some View {
-        HStack(spacing: LayoutConstants.Authentication.headerSpacing) {
+        HStack(spacing: UI.headerSpacing) {
             Image("GreenTastyLogo")
                 .resizable()
                 .scaledToFit()
                 .frame(
-                    width: LayoutConstants.Authentication.logoSize,
-                    height: LayoutConstants.Authentication.logoSize
+                    width: UI.logoSize,
+                    height: UI.logoSize
                 )
             
             Spacer()
             
             Text("Sign In")
-                .font(.custom("Poppins-Regular", size: LayoutConstants.Authentication.headerTitleFontSize))
+                .font(.custom("Poppins-Regular", size: UI.headerTitleFontSize))
             
             Spacer()
             
             Color.clear
                 .frame(
-                    width: LayoutConstants.Authentication.logoSize,
-                    height: LayoutConstants.Authentication.logoSize
+                    width: UI.logoSize,
+                    height: UI.logoSize
                 )
         }
     }
@@ -101,11 +104,11 @@ struct LoginView: View {
         ConfirmationButton(title: "Sign In") {
             viewModel.signInTapped()
         }
-        .padding(.top, LayoutConstants.Authentication.buttonTopPadding)
+        .padding(.top, UI.buttonTopPadding)
     }
     
     private var footer: some View {
-        HStack(spacing: LayoutConstants.Authentication.accountRowSpacing) {
+        HStack(spacing: UI.accountRowSpacing) {
             Text("Don't have an account?")
                 .foregroundStyle(Color("NeutralNeutral 900"))
             
@@ -114,14 +117,14 @@ struct LoginView: View {
             }
             .foregroundStyle(Color("Blue400"))
         }
-        .font(.custom("Poppins-Regular", size: LayoutConstants.Authentication.captionFontSize))
+        .font(.custom("Poppins-Regular", size: UI.captionFontSize))
     }
     
     private func lockedAccountBanner(text: String) -> some View {
         Text(text)
-            .font(.custom("Poppins-Regular", size: LayoutConstants.Authentication.captionFontSize))
+            .font(.custom("Poppins-Regular", size: UI.captionFontSize))
             .foregroundStyle(Color("Red400"))
-            .padding(LayoutConstants.Authentication.bannerPadding)
+            .padding(UI.bannerPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color("Red100"))
             .cornerRadius(LayoutConstants.buttonCornerRadius)
@@ -133,9 +136,8 @@ struct LoginView: View {
         viewModel: LoginViewModel(
             authManager: MOCK_AuthManager(),
             validator: LoginValidator(),
-            sessionManager: SessionManager(
-                tokenStorage: TokenStorage(service: "preview-login")
-            )
+            sessionManager: MOCK_SessionManager(),
+            coordinator: AppCoordinator()
         )
     )
 }

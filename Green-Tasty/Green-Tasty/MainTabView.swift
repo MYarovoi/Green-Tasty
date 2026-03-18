@@ -5,44 +5,82 @@
 //  Created by Sofiia Shalamai on 13.03.2026.
 //
 
-// temporary tab view
 import SwiftUI
 
 struct MainTabView: View {
     @Binding var selectedTab: MainTab
     let makeBookingViewModel: () -> BookingViewModel
     
+    init(
+        selectedTab: Binding<MainTab>,
+        makeBookingViewModel: @escaping () -> BookingViewModel
+    ) {
+        self._selectedTab = selectedTab
+        self.makeBookingViewModel = makeBookingViewModel
+        
+        let tabBarAppearance = UITabBarAppearance()
+        tabBarAppearance.configureWithOpaqueBackground()
+        tabBarAppearance.backgroundColor = UIColor(named: "NeutralNeutral 0")
+        tabBarAppearance.shadowColor = UIColor(named: "NeutralNeutral 200")
+        
+        UITabBar.appearance().standardAppearance = tabBarAppearance
+        UITabBar.appearance().scrollEdgeAppearance = tabBarAppearance
+        UITabBar.appearance().tintColor = UIColor(named: "Green200")
+        UITabBar.appearance().unselectedItemTintColor = UIColor(named: "Neutral600")
+    }
+    
     var body: some View {
         TabView(selection: $selectedTab) {
             Text("Home View")
                 .tabItem {
-                    Label("Home", systemImage: "house")
+                    Label {
+                       Text("Home")
+                    } icon: {
+                        Image("home-tab")
+                    }
                 }
                 .tag(MainTab.home)
             
             StartBookingScreen(viewModel: makeBookingViewModel())
                 .tabItem {
-                    Label("Book a Table", systemImage: "square.and.pencil")
+                    Label {
+                        Text("Book a Table")
+                    } icon: {
+                        Image("book-a-table-tab")
+                    }
                 }
                 .tag(MainTab.bookTable)
             
             Text("Cart View")
                 .tabItem {
-                    Label("Cart", systemImage: "cart")
+                    Label {
+                        Text("Cart")
+                    } icon: {
+                        Image("cart-tab")
+                    }
                 }
                 .tag(MainTab.cart)
             
             Text("Reservations View")
                 .tabItem {
-                    Label("Reservations", systemImage: "calendar")
+                    Label {
+                        Text("Reservations")
+                    } icon: {
+                        Image("reservation-tab")
+                    }
                 }
                 .tag(MainTab.reservations)
             
             Text("Profile View")
                 .tabItem {
-                    Label("Profile", systemImage: "person")
+                    Label {
+                        Text("Profile")
+                    } icon: {
+                        Image("profile-tab")
+                    }
                 }
                 .tag(MainTab.profile)
         }
+        .tint(Color("Green200"))
     }
 }

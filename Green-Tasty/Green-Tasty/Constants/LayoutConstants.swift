@@ -30,8 +30,6 @@ struct LayoutConstants {
     }
     
     enum InputField {
-        static let titleFontSize: CGFloat = 14
-        static let textFontSize: CGFloat = 14
         static let helperFontSize: CGFloat = 12
         static let verticalSpacing: CGFloat = 6
         static let horizontalPadding: CGFloat = 12

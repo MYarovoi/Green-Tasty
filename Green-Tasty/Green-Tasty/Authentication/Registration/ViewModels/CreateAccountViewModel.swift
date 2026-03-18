@@ -26,18 +26,18 @@ final class CreateAccountViewModel {
     
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
+    private let coordinator: AppCoordinator
     
     init(
         authManager: AuthManagerProtocol,
-        validator: AuthValidationProviding
+        validator: AuthValidationProviding,
+        coordinator: AppCoordinator
     ) {
         self.authManager = authManager
         self.validator = validator
+        self.coordinator = coordinator
     }
-    
-    var onLoginTapped: (() -> Void)?
-    var onRegistrationSuccess: (() -> Void)?
-    
+        
     var firstNameError: String? {
         guard showValidation || !firstName.isEmpty else { return nil }
         return validator.validate(text: firstName, for: .firstName)?.errorDescription
@@ -118,7 +118,7 @@ final class CreateAccountViewModel {
         
         do {
             _ = try await authManager.signUp(request: request)
-            onRegistrationSuccess?()
+            coordinator.setRoot(.login)
         } catch let error as AuthError {
             generalErrorMessage = error.errorDescription
         } catch {
@@ -127,6 +127,6 @@ final class CreateAccountViewModel {
     }
     
     func loginTapped() {
-        onLoginTapped?()
+        coordinator.pop()
     }
 }

@@ -42,7 +42,7 @@ final class MOCK_AuthManager: AuthManagerProtocol {
         return SignInResponse(
             accessToken: "mock_access_token",
             username: "Demo User",
-            role: "custumer"
+            role: "CLIENT"
         )
     }
     
