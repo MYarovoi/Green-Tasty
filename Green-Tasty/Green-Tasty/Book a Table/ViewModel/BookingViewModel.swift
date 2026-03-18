@@ -106,6 +106,8 @@ final class BookingViewModel {
             
             availableTables = request.data
         } catch {
+            availableTables = []
+            
             print("DEBUG: Failed to load table availability: \(error)")
         }
     }
