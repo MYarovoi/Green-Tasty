@@ -11,8 +11,9 @@ struct AvailableTablesCell: View {
     private typealias UI = LayoutConstants.AvailableTablesCell
     
     let viewModel: BookingViewModel
-    let tableNumer: String
-    let tableCapacity: String
+    let tableNumer: Int
+    let tableCapacity: Int
+    let restaurantAdress: String
     
     var body: some View {
         screen
@@ -26,7 +27,7 @@ private extension AvailableTablesCell {
             if let selectedRestaurant = viewModel.selectedRestaurant {
                 imageSection(restaurant: selectedRestaurant)
 
-                infoSection(restaurant: selectedRestaurant)
+                infoSection()
             }
         }
         .background(Color("NeutralNeutral 0"))
@@ -53,7 +54,7 @@ private extension AvailableTablesCell {
         }
     }
     
-    private func infoSection(restaurant: Restaurant) -> some View {
+    private func infoSection() -> some View {
         VStack(alignment: .leading, spacing: UI.topStackSpacing) {
             HStack {
                 Image("Location")
@@ -62,11 +63,11 @@ private extension AvailableTablesCell {
                     .frame(width: UI.pointerSize, height: UI.pointerSize)
                     .foregroundStyle(Color("Green200"))
                 
-                Text(restaurant.address)
+                Text(restaurantAdress)
                 
                 Spacer()
                 
-                Text("Table " + tableNumer)
+                Text("Table \(tableNumer)")
             }
             
             Text("Table seating capacity: \(tableCapacity) people")
@@ -102,6 +103,6 @@ private extension AvailableTablesCell {
 
 #Preview {
     AvailableTablesCell(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()),
-                        tableNumer: "1",
-                        tableCapacity: "4")
+                        tableNumer: 1,
+                        tableCapacity: 4, restaurantAdress: "48 Rustaveli Avenue")
 }

@@ -11,7 +11,7 @@ import SwiftUI
 struct Green_TastyApp: App {
     var body: some Scene {
         WindowGroup {
-            StartBookingScreen(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+            StartBookingScreen(viewModel: BookingViewModel(restaurantManager: LIVE_RestaurantManager()))
         }
     }
 }
