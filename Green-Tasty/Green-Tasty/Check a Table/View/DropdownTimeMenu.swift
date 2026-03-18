@@ -11,7 +11,7 @@ struct DropdownTimeMenu: View {
     private typealias UI = LayoutConstants
     
     @State var selectedOption: String = "Select a Time"
-    @Bindable var viewModel: BookingViewModel
+    @Bindable var viewModel: CheckTablesViewModel
     
     var body: some View {
         screen
@@ -38,33 +38,11 @@ private extension DropdownTimeMenu {
     }
     
     private var button: some View {
-        Button {
+        TimeMenuPlaceholder(lable: viewModel.hasSelectedTime ? viewModel.selectedTime.toString : selectedOption,
+                            isExpanded: viewModel.isExpandedTimeMenu) {
             viewModel.isExpandedTimeMenu.toggle()
             viewModel.isExpandedDateMenu = false
             viewModel.isExpandedAddressMenu = false
-        } label: {
-            HStack {
-                Image("Clock")
-                    .resizable()
-                    .frame(width: UI.cellImageSize, height: UI.cellImageSize)
-                
-                Text(viewModel.hasSelectedTime ? viewModel.selectedTime.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute().locale(Locale(identifier: "en_US"))) : selectedOption)
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.light)
-                
-                Spacer()
-                
-                Image(systemName: viewModel.isExpandedTimeMenu ? "chevron.up" : "chevron.down")
-            }
-            .padding(.horizontal)
-            .frame(height: UI.buttonHeight)
-            .foregroundStyle(Color("NeutralNeutral 900"))
-            .background(Color("NeutralNeutral 0"))
-            .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                    .stroke(viewModel.isExpandedTimeMenu ? Color("Green200") : Color("NeutralNeutral 200"), lineWidth: UI.buttonBorderLineWidth)
-            }
         }
     }
     
@@ -98,6 +76,7 @@ private extension DropdownTimeMenu {
     }
 }
 
+
 #Preview {
-    DropdownTimeMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownTimeMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
 }

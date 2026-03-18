@@ -10,7 +10,7 @@ import SwiftUI
 struct LoadMoreButton: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: BookingViewModel
+    let viewModel: CheckTablesViewModel
     
     var body: some View {
         Button {
@@ -38,5 +38,5 @@ struct LoadMoreButton: View {
 }
 
 #Preview {
-    LoadMoreButton(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    LoadMoreButton(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
 }

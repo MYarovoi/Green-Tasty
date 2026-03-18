@@ -1,22 +1,21 @@
 //
-//  TimeSlotCell.swift
+//  TimeMenuCell.swift
 //  Green-Tasty
 //
-//  Created by Mykyta Yarovoi on 11.03.2026.
+//  Created by Mykyta Yarovoi on 17.03.2026.
 //
 
 import SwiftUI
 
-struct TimeSlotCell: View {
+struct TimeMenuCell: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: BookingViewModel
-    let startTime: String
-    let endTime: String
+    let slotTime: String
+    let action: (String) -> Void
     
     var body: some View {
-        NavigationLink {
-            //TODO: - ADD NAVIGATION
+        Button {
+            action(slotTime)
         } label: {
             HStack {
                 Image("Clock")
@@ -25,9 +24,8 @@ struct TimeSlotCell: View {
                     .frame(width: UI.TimeSlotCell.imageSize, height: UI.TimeSlotCell.imageSize)
                     .foregroundStyle(Color("Green200"))
                 
-                Text("\(viewModel.formatSlot(startTime)) - \(viewModel.formatSlot(endTime))")
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.medium)
+                Text(slotTime)
+                    .font(.custom("Poppins-Medium", size: UI.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
                 
                 Spacer()
@@ -44,7 +42,5 @@ struct TimeSlotCell: View {
 }
 
 #Preview {
-    TimeSlotCell(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()),
-                 startTime: "12:00",
-                 endTime: "13:30")
+    TimeMenuCell(slotTime: "12:00", action: { _ in })
 }

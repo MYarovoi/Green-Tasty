@@ -32,8 +32,16 @@ struct AppFactory {
         case .availableTables:
             Text("Available Tables View")
             
-        case .reservationForm:
-            Text("Reservation Form View")
+        case .reservationForm(let restaurantId, let tableNumber, let date, let guestCount, let timeFrom, let restaurantAdress, let availabeSlots):
+            let parameters = ReservationParameters(restaurantId: restaurantId,
+                                                   tableNumber: tableNumber,
+                                                   date: date,
+                                                   guestCount: guestCount,
+                                                   timeFrom: timeFrom,
+                                                   restaurantAddress: restaurantAdress,
+                                                   availableSlots: availabeSlots)
+            
+            makeReservationView(with: parameters)
             
         case .reservationSuccess:
             Text("Reservation Success View")
@@ -73,17 +81,30 @@ struct AppFactory {
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
             makeBookingViewModel: {
-                BookingViewModel(restaurantManager: MOCK_RestaurantManager())
+                CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(),
+                                     coordinator: coordinator)
             }
         )
     }
+    
+    private func makeReservationView(with parameters: ReservationParameters) -> some View {
+        let viewModel = BookTableViewModel(bookingManager: MOCK_BookingManager(),
+                                           coordinator: coordinator,
+                                           restaurantId: parameters.restaurantId,
+                                           tableNumber: parameters.tableNumber,
+                                           date: parameters.date,
+                                           guestCount: parameters.guestCount,
+                                           timeFrom: parameters.timeFrom)
+        
+        return ReservationScreen(viewModel: viewModel,
+                                 restaurantAdress: parameters.restaurantAddress,
+                                 availabeSlots: parameters.availableSlots)
+    }
 }
-
-
 
 private struct MainTabsContainerView: View {
     @State private var selectedTab: MainTab = .home
-    let makeBookingViewModel: () -> BookingViewModel
+    let makeBookingViewModel: () -> CheckTablesViewModel
     
     var body: some View {
         MainTabView(

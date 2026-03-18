@@ -10,8 +10,8 @@ import SwiftUI
 struct AvailableTablesCell: View {
     private typealias UI = LayoutConstants.AvailableTablesCell
     
-    let viewModel: BookingViewModel
-    let tableNumer: String
+    let viewModel: CheckTablesViewModel
+    let tableNumber: String
     let tableCapacity: String
     
     var body: some View {
@@ -39,15 +39,15 @@ private extension AvailableTablesCell {
             
             if viewModel.isExpandedMoreButton {
                 ForEach(Array(viewModel.slotPairs), id: \.0) { start, end in
-                    TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end)
+                    TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end, tableNumber: tableNumber)
                 }
             } else {
                 ForEach(Array(viewModel.slotPairs.prefix(UI.numberOfRows)), id: \.0) { start, end in
-                    TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end)
+                    TimeSlotCell(viewModel: viewModel, startTime: start, endTime: end, tableNumber: tableNumber)
                 }
             }
             
-            if viewModel.slotPairs.count > 4 {
+            if viewModel.slotPairs.count > UI.numberOfRows {
                 LoadMoreButton(viewModel: viewModel)
             }
         }
@@ -66,7 +66,7 @@ private extension AvailableTablesCell {
                 
                 Spacer()
                 
-                Text("Table " + tableNumer)
+                Text("Table " + tableNumber)
             }
             
             Text("Table seating capacity: \(tableCapacity) people")
@@ -101,7 +101,7 @@ private extension AvailableTablesCell {
 }
 
 #Preview {
-    AvailableTablesCell(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()),
-                        tableNumer: "1",
+    AvailableTablesCell(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()),
+                        tableNumber: "1",
                         tableCapacity: "4")
 }

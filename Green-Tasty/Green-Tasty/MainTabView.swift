@@ -9,11 +9,11 @@ import SwiftUI
 
 struct MainTabView: View {
     @Binding var selectedTab: MainTab
-    let makeBookingViewModel: () -> BookingViewModel
+    let makeBookingViewModel: () -> CheckTablesViewModel
     
     init(
         selectedTab: Binding<MainTab>,
-        makeBookingViewModel: @escaping () -> BookingViewModel
+        makeBookingViewModel: @escaping () -> CheckTablesViewModel
     ) {
         self._selectedTab = selectedTab
         self.makeBookingViewModel = makeBookingViewModel

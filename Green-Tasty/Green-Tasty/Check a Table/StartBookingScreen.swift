@@ -11,7 +11,7 @@ struct StartBookingScreen: View {
     private typealias UI = LayoutConstants.StartBookingScreen
     
     @State private var isExpanded: Bool = false
-    @State var viewModel: BookingViewModel
+    @State var viewModel: CheckTablesViewModel
     
     var body: some View {
         screen
@@ -23,20 +23,21 @@ private extension StartBookingScreen {
     private var screen: some View {
         ScrollView {
             VStack(spacing: 0) {
+                HStack {
+                    Text("Book a Table")
+                        .foregroundStyle(Color("Green200"))
+                        .font(.custom("Poppins-Medium", size: UI.titleFontSize))
+                    
+                    Spacer()
+                }
+                .padding(.horizontal)
+                
                 menu
                     .zIndex(2)
                 
                 if isExpanded {
-                    AvailableTablesVeiw(viewModel: viewModel)
+                    AvailableTablesView(viewModel: viewModel)
                         .zIndex(1)
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("Book a Table")
-                        .foregroundStyle(Color("Green200"))
-                        .font(.custom("Poppins-Regular", size: UI.titleFontSize))
-                        .fontWeight(.medium)
                 }
             }
             .task {
@@ -60,8 +61,8 @@ private extension StartBookingScreen {
             DropdownDateMenu(viewModel: viewModel)
                 .zIndex(2)
             DropdownTimeMenu(viewModel: viewModel)
-                .zIndex(1)
-            GuestsPicker(viewModel: viewModel)
+            .zIndex(1)
+            GuestsPicker(viewModel: viewModel, fieldConfig: .checkTable)
             
             ConfirmationButton(title: "Find a Table") {
                 //TODO: - Integrate API call
@@ -81,6 +82,6 @@ private extension StartBookingScreen {
 
 #Preview {
     NavigationStack {
-        StartBookingScreen(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+        StartBookingScreen(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
     }
 }

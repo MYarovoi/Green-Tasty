@@ -12,7 +12,7 @@ struct DropdownAddressMenu: View {
     
     @State var selectedOption: String = "All Locations"
     
-    var viewModel: BookingViewModel
+    var viewModel: CheckTablesViewModel
     
     var body: some View {
         screen
@@ -48,8 +48,7 @@ private extension DropdownAddressMenu {
                 
                 
                 Text(selectedOption)
-                    .font(.custom("Poppins-Regular", size: UI.fontSize))
-                    .fontWeight(.light)
+                    .font(.custom("Poppins-Light", size: UI.fontSize))
                 
                 Spacer()
                 
@@ -79,8 +78,7 @@ private extension DropdownAddressMenu {
                     HStack {
                         Text(restaurant.address)
                             .foregroundStyle(Color("NeutralNeutral 900"))
-                            .font(.custom("Poppins-Regular", size: UI.fontSize))
-                            .fontWeight(.light)
+                            .font(.custom("Poppins-Light", size: UI.fontSize))
                             .padding(.horizontal)
                         
                         Spacer()
@@ -99,5 +97,5 @@ private extension DropdownAddressMenu {
 }
 
 #Preview {
-    DropdownAddressMenu(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownAddressMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
 }

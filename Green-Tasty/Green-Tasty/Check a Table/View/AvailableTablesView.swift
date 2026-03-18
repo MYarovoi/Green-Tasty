@@ -1,5 +1,5 @@
 //
-//  AvailableTablesVeiw.swift
+//  AvailableTablesView.swift
 //  Green-Tasty
 //
 //  Created by Mykyta Yarovoi on 10.03.2026.
@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-struct AvailableTablesVeiw: View {
-    let viewModel: BookingViewModel
+struct AvailableTablesView: View {
+    let viewModel: CheckTablesViewModel
     
     var body: some View {
             VStack(alignment: .leading) {
@@ -23,7 +23,7 @@ struct AvailableTablesVeiw: View {
 }
 
 //MARK: - Private UI components
-private extension AvailableTablesVeiw {
+private extension AvailableTablesView {
     private var content: some View {
         Group {
             if viewModel.availableTables.isEmpty {
@@ -34,7 +34,7 @@ private extension AvailableTablesVeiw {
                     .padding()
             } else {
                 ForEach(viewModel.availableTables) { table in
-                    AvailableTablesCell(viewModel: viewModel, tableNumer: table.tableNumber, tableCapacity: table.capacity)
+                    AvailableTablesCell(viewModel: viewModel, tableNumber: table.tableNumber, tableCapacity: table.capacity)
                 }
             }
         }
@@ -42,5 +42,5 @@ private extension AvailableTablesVeiw {
 }
 
 #Preview {
-    AvailableTablesVeiw(viewModel: BookingViewModel(restaurantManager: MOCK_RestaurantManager()))
+    AvailableTablesView(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
 }
