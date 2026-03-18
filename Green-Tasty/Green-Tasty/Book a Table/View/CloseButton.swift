@@ -14,7 +14,7 @@ struct CloseButton: View {
     
     var body: some View {
         Button {
-            //TODO: ADD CLOSE ACTION
+            action()
         } label: {
             Image(systemName: "xmark")
                 .font(.custom("Poppins-Medium", size: UI.fontSize))

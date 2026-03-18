@@ -23,19 +23,21 @@ private extension StartBookingScreen {
     private var screen: some View {
         ScrollView {
             VStack(spacing: 0) {
+                HStack {
+                    Text("Book a Table")
+                        .foregroundStyle(Color("Green200"))
+                        .font(.custom("Poppins-Medium", size: UI.titleFontSize))
+                    
+                    Spacer()
+                }
+                .padding(.horizontal)
+                
                 menu
                     .zIndex(2)
                 
                 if isExpanded {
                     AvailableTablesView(viewModel: viewModel)
                         .zIndex(1)
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("Book a Table")
-                        .foregroundStyle(Color("Green200"))
-                        .font(.custom("Poppins-Medium", size: UI.titleFontSize))
                 }
             }
             .task {

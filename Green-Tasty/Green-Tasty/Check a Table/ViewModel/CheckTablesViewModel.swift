@@ -21,7 +21,9 @@ final class CheckTablesViewModel {
     var isExpandedMoreButton: Bool = false
     
     var slotPairs: [(String, String)] {
-        let slots = Set(availableTables.flatMap { $0.availableSlots })
+        let slots = availableTables
+            .flatMap { $0.availableSlots }
+            .sorted()
         
         let result = zip(slots, slots.dropFirst())
             .filter { $0.1 > timeString }

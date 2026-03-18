@@ -9,7 +9,8 @@ import Foundation
 
 @Observable
 final class BookTableViewModel {
-    private var bookingManager: BookingManagerProtocol
+    private let bookingManager: BookingManagerProtocol
+    let coordinator: AppCoordinator
     
     var reservation: BookingResponse? = nil
     
@@ -37,8 +38,9 @@ final class BookTableViewModel {
     var timeToIsExtended: Bool = false
     
     
-    init(bookingManager: BookingManagerProtocol, restaurantId: String, tableNumber: String, date: String, guestCount: Int, timeFrom: String) {
+    init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, restaurantId: String, tableNumber: String, date: String, guestCount: Int, timeFrom: String) {
         self.bookingManager = bookingManager
+        self.coordinator = coordinator
         self.restaurantId = restaurantId
         self.tableNumber = tableNumber
         self.date = date

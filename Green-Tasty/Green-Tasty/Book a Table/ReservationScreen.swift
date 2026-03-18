@@ -24,7 +24,7 @@ struct ReservationScreen: View {
 private extension ReservationScreen {
     private var header: some View {
         Header(title: "Make a Reservation", action: {
-            //TODO: - ADD CLOSE ACTION
+            viewModel.coordinator.dismissSheet()
         })
         .padding(.bottom)
     }
@@ -101,7 +101,7 @@ private extension ReservationScreen {
                 textInfo
                 dropdown
             }
-            .padding(.horizontal)
+            .padding()
         }
         .background(Color("NeutralNeutral 100"))
         .scrollIndicators(.hidden)
@@ -119,14 +119,13 @@ private extension ReservationScreen {
 #Preview {
     NavigationStack {
         ReservationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
+                                                        coordinator: AppCoordinator(),
                                                         restaurantId: "1",
                                                         tableNumber: "2",
                                                         date: "March 14, 2026",
                                                         guestCount: 2,
                                                         timeFrom: "12:00"),
                           restaurantAdress: "48 Rustaveli Avenue",
-//                          tableNumber: "Table 2",
-//                          date: "March 14, 2026",
                           availabeSlots: ["14:00", "15:00", "18:00"])
     }
 }

@@ -9,8 +9,9 @@ import SwiftUI
 
 struct ConfirmationScreen: View {
     private typealias UI = LayoutConstants
+    
+    let viewModel: BookTableViewModel
     let bookingResponse: BookingResponse
-    let tableNumber: String
     
     var bookingInterval: String {
         guard let startDate = bookingResponse.timeSlot.toDate() else {
@@ -43,7 +44,7 @@ private extension ConfirmationScreen {
     
     private var header: some View {
         Header(title: "Reservation Confirmed") {
-            //TODO: - ADD CLOSE ACTION
+            viewModel.coordinator.dismissSheet()
         }
     }
     
@@ -74,7 +75,7 @@ private extension ConfirmationScreen {
             ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
             ConfirmationCell(imageName: "Clock_booking", title: bookingInterval)
             ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
-            ConfirmationCell(imageName: "Table", title: "Table #\(tableNumber)")
+            ConfirmationCell(imageName: "Table", title: "Table #\(viewModel.tableNumber)")
         }
         .padding()
         .frame(maxWidth: .infinity)
@@ -105,13 +106,19 @@ private extension ConfirmationScreen {
 }
 
 #Preview {
-    ConfirmationScreen(bookingResponse: BookingResponse(id: "1",
+    ConfirmationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
+                                                     coordinator: AppCoordinator(),
+                                                     restaurantId: "loc-1",
+                                                     tableNumber: "2",
+                                                     date: "",
+                                                     guestCount: 3,
+                                                     timeFrom: "12:00"),
+                       bookingResponse: BookingResponse(id: "1",
                                                         status: "",
                                                         locationAddress: "48 Rustaveli Avenue",
                                                         date: "Oct 14, 2024",
                                                         timeSlot: "12:15",
                                                         preOrder: "",
                                                         guestsNumber: "2",
-                                                        feedbackId: ""),
-                       tableNumber: "3")
+                                                        feedbackId: ""))
 }
