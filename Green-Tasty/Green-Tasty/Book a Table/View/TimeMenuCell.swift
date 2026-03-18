@@ -11,10 +11,11 @@ struct TimeMenuCell: View {
     private typealias UI = LayoutConstants
     
     let slotTime: String
+    let action: (String) -> Void
     
     var body: some View {
         Button {
-            //TODO: - ADD NAVIGATION
+            action(slotTime)
         } label: {
             HStack {
                 Image("Clock")
@@ -41,5 +42,5 @@ struct TimeMenuCell: View {
 }
 
 #Preview {
-    TimeMenuCell(slotTime: "12:00")
+    TimeMenuCell(slotTime: "12:00", action: { _ in })
 }

@@ -72,7 +72,11 @@ private extension ReservationScreen {
                 }
                 
                 if viewModel.timeFromIsExtended {
-                    TimeMenu(availableTime: availabeSlots)
+                    TimeMenu(availableTime: availabeSlots,
+                             action: { time in
+                        viewModel.timeFrom = time
+                        viewModel.timeFromIsExtended = false
+                    })
                 }
             }
             
