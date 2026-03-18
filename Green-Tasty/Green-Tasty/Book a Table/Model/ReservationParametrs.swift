@@ -9,7 +9,7 @@ import Foundation
 
 struct ReservationParameters {
     let restaurantId: String
-    let tableNumber: String
+    let tableNumber: Int
     let date: String
     let guestCount: Int
     let timeFrom: String

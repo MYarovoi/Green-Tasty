@@ -15,7 +15,7 @@ final class BookTableViewModel {
     var reservation: BookingResponse? = nil
     
     let restaurantId: String
-    let tableNumber: String
+    let tableNumber: Int
     let date: String
     var guestCount: Int
     var timeFrom: String
@@ -38,7 +38,7 @@ final class BookTableViewModel {
     var timeToIsExtended: Bool = false
     
     
-    init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, restaurantId: String, tableNumber: String, date: String, guestCount: Int, timeFrom: String) {
+    init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, restaurantId: String, tableNumber: Int, date: String, guestCount: Int, timeFrom: String) {
         self.bookingManager = bookingManager
         self.coordinator = coordinator
         self.restaurantId = restaurantId

@@ -24,18 +24,18 @@ struct AvailableTablesView: View {
 
 //MARK: - Private UI components
 private extension AvailableTablesView {
-    private var content: some View {
-        Group {
-            if viewModel.availableTables.isEmpty {
-                Image(systemName: "text.page.slash")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(Color("NeutralNeutral 200").opacity(0.7))
-                    .padding()
-            } else {
-                ForEach(viewModel.availableTables) { table in
-                    AvailableTablesCell(viewModel: viewModel, tableNumber: table.tableNumber, tableCapacity: table.capacity)
-                }
+    @ViewBuilder
+    var content: some View {
+        if viewModel.availableTables.isEmpty {
+            Image(systemName: "text.page.slash")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Color("NeutralNeutral 200").opacity(0.7))
+                .padding()
+        } else {
+            ForEach(viewModel.availableTables, id: \.self) { table in
+                AvailableTablesCell(viewModel: viewModel)
+                    .padding(.bottom)
             }
         }
     }

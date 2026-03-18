@@ -13,7 +13,7 @@ struct TimeSlotCell: View {
     let viewModel: CheckTablesViewModel
     let startTime: String
     let endTime: String
-    let tableNumber: String
+    let tableNumber: Int
     
     var body: some View {
         Button {
@@ -57,5 +57,5 @@ struct TimeSlotCell: View {
     TimeSlotCell(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()),
                  startTime: "12:00",
                  endTime: "13:30",
-                 tableNumber: "2")
+                 tableNumber: 2)
 }

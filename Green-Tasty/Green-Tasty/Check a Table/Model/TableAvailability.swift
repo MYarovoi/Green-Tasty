@@ -7,18 +7,16 @@
 
 import Foundation
 
-struct TableAvailability: Codable, Hashable, Identifiable {
-    let id: String
-    let locationAddress: String
-    let tableNumber: String
-    let capacity: String
-    let availableSlots: [String]
+struct TablesResponse: Decodable {
+    let message: String
+    let data: [TableAvailability]
+    let errors: String?
+}
 
-    enum CodingKeys: String, CodingKey {
-        case id = "locationId"
-        case locationAddress
-        case tableNumber
-        case capacity
-        case availableSlots
-    }
+struct TableAvailability: Codable, Hashable {
+    let locationId: String
+    let locationAddress: String
+    let tableNumber: Int
+    let capacity: Int
+    let availableSlots: [String]
 }

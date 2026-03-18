@@ -81,7 +81,7 @@ struct AppFactory {
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
             makeBookingViewModel: {
-                CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(),
+                CheckTablesViewModel(restaurantManager: LIVE_RestaurantManager(),
                                      coordinator: coordinator)
             }
         )

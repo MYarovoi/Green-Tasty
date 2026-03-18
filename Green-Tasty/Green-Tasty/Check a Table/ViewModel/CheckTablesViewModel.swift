@@ -25,11 +25,12 @@ final class CheckTablesViewModel {
             .flatMap { $0.availableSlots }
             .sorted()
         
-        let result = zip(slots, slots.dropFirst())
-            .filter { $0.1 > timeString }
-            .map { ($0.0, $0.1) }
-
-        return result
+        return slots.map { start in
+            let startDate = start.toDate()!
+            let endDate = startDate.addingTimeInterval(90 * 60)
+            
+            return (start, endDate.toString)
+        }
     }
     
     var availableTimeRange: ClosedRange<Date> {
@@ -39,7 +40,7 @@ final class CheckTablesViewModel {
         
         let openTime = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: startOfDay)!
         let closeTime = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: startOfDay)!
-
+        
         if calendar.isDateInToday(selectedDate) {
             return max(Date(), openTime)...closeTime
         } else {
@@ -52,8 +53,8 @@ final class CheckTablesViewModel {
     
     var selectedDate: Date = Date()
     var dateString: String {
-            selectedDate.formatted(.iso8601.year().month().day())
-        }
+        selectedDate.formatted(.iso8601.year().month().day())
+    }
     var hasSelectedDate = false
     
     private let slotInputFormatter: DateFormatter = {
@@ -61,7 +62,7 @@ final class CheckTablesViewModel {
         formatter.dateFormat = "HH:mm"
         return formatter
     }()
-
+    
     private let slotOutputFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "h:mm a"
@@ -82,13 +83,25 @@ final class CheckTablesViewModel {
     }
     
     func fetchRestaurants() async {
-        restaurants = await self.restaurantManager.getRestaurants()
+        do {
+            restaurants = try await self.restaurantManager.getRestaurants()
+        } catch {
+            print("DEBUG: Failed to load restaurants: \(error)")
+        }
     }
     
     func fetchAvailableTables() async {
         guard let locationId = selectedRestaurant?.id else { return }
         
-        availableTables = await restaurantManager.getTableAvailability(locationId: locationId, date: dateString, time: timeString, guests: guestsString)
+        do {
+            let request = try await restaurantManager.getTableAvailability(locationId: locationId, date: dateString, time: timeString, guests: guestsString)
+            
+            availableTables = request.data
+        } catch {
+            availableTables = []
+            
+            print("DEBUG: Failed to load table availability: \(error)")
+        }
     }
     
     func formatSlot(_ slot: String) -> String {

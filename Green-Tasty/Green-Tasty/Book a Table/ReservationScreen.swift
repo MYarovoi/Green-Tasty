@@ -121,7 +121,7 @@ private extension ReservationScreen {
         ReservationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
                                                         coordinator: AppCoordinator(),
                                                         restaurantId: "1",
-                                                        tableNumber: "2",
+                                                        tableNumber: 2,
                                                         date: "March 14, 2026",
                                                         guestCount: 2,
                                                         timeFrom: "12:00"),

@@ -109,7 +109,7 @@ private extension ConfirmationScreen {
     ConfirmationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
                                                      coordinator: AppCoordinator(),
                                                      restaurantId: "loc-1",
-                                                     tableNumber: "2",
+                                                     tableNumber: 2,
                                                      date: "",
                                                      guestCount: 3,
                                                      timeFrom: "12:00"),
