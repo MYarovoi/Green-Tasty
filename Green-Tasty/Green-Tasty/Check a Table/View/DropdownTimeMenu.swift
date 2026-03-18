@@ -1,0 +1,82 @@
+//
+//  TimePicker.swift
+//  Green-Tasty
+//
+//  Created by Mykyta Yarovoi on 10.03.2026.
+//
+
+import SwiftUI
+
+struct DropdownTimeMenu: View {
+    private typealias UI = LayoutConstants
+    
+    @State var selectedOption: String = "Select a Time"
+    @Bindable var viewModel: CheckTablesViewModel
+    
+    var body: some View {
+        screen
+    }
+}
+
+//MARK: - Private UI components
+private extension DropdownTimeMenu {
+    private var screen: some View {
+        button
+            .overlay(alignment: .top) {
+                if viewModel.isExpandedTimeMenu {
+                    VStack(spacing: UI.dropdownSpacing) {
+                        Color.clear
+                            .frame(height: UI.buttonHeight)
+                        
+                        expandedView
+                    }
+                }
+            }
+            .onChange(of: viewModel.selectedDate) { _, _ in
+                viewModel.hasSelectedTime = false
+            }
+    }
+    
+    private var button: some View {
+        TimeMenuPlaceholder(lable: viewModel.hasSelectedTime ? viewModel.selectedTime.toString : selectedOption,
+                            isExpanded: viewModel.isExpandedTimeMenu) {
+            viewModel.isExpandedTimeMenu.toggle()
+            viewModel.isExpandedDateMenu = false
+            viewModel.isExpandedAddressMenu = false
+        }
+    }
+    
+    private var expandedView: some View {
+        VStack {
+            HStack {
+                Spacer()
+                
+                Button("Done") {
+                    viewModel.hasSelectedTime = true
+                    viewModel.isExpandedTimeMenu = false
+                }
+                .frame(width: 80, height: 80)
+                .contentShape(Rectangle())
+            }
+            
+            DatePicker("",
+                       selection: $viewModel.selectedTime,
+                       in: viewModel.availableTimeRange,
+                       displayedComponents: .hourAndMinute)
+            .datePickerStyle(.wheel)
+            .labelsHidden()
+            .frame(height: UI.TimePicker.frameHeight)
+        }
+        .background(Color("NeutralNeutral 0"))
+        .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
+        }
+    }
+}
+
+
+#Preview {
+    DropdownTimeMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
+}

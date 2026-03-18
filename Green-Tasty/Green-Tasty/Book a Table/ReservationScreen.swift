@@ -1,0 +1,131 @@
+//
+//  ReservationScreen.swift
+//  Green-Tasty
+//
+//  Created by Mykyta Yarovoi on 13.03.2026.
+//
+
+import SwiftUI
+
+struct ReservationScreen: View {
+    private typealias UI = LayoutConstants
+    
+    @State var viewModel: BookTableViewModel
+    
+    let restaurantAdress: String
+    let availabeSlots: [String]
+    
+    var body: some View {
+        screen
+    }
+}
+
+//MARK: - Private UI components
+private extension ReservationScreen {
+    private var header: some View {
+        Header(title: "Make a Reservation", action: {
+            viewModel.coordinator.dismissSheet()
+        })
+        .padding(.bottom)
+    }
+    
+    @ViewBuilder
+    private var textInfo: some View {
+        Text("You are making a reservation at \(Text(restaurantAdress).fontWeight(.semibold)), \(Text("Table \(viewModel.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.date).fontWeight(.semibold))")
+            .font(.custom("Poppins-Light", size: UI.fontSize))
+        
+        Text("Guests")
+            .font(.custom("Poppins-Medium", size: UI.bigFontSize))
+            .foregroundStyle(Color("NeutralNeutral 900"))
+            .padding(.top)
+        
+        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+            Text("Please specify the number of guests.")
+            Text("Table seating capacity: 4 people")
+        }
+        .font(.custom("Poppins-Light", size: UI.fontSize))
+        
+        
+        GuestsPicker(viewModel: viewModel, fieldConfig: .bookTable)
+        
+        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+            Text("Time")
+                .font(.custom("Poppins-Medium", size: UI.bigFontSize))
+                .foregroundStyle(Color("NeutralNeutral 900"))
+            
+            Text("Please choose your preferred time from the dropdowns below")
+                .font(.custom("Poppins-Light", size: UI.fontSize))
+        }
+        .padding(.vertical)
+    }
+    
+    private var dropdown: some View {
+        VStack(spacing: UI.ReservationScreen.stackSpacing) {
+            VStack(alignment: .leading, spacing: UI.ReservationScreen.spacing) {
+                Text("From")
+                TimeMenuPlaceholder(lable: viewModel.formattedTimeFrom,
+                                    isExpanded: viewModel.timeFromIsExtended) {
+                    viewModel.timeFromIsExtended.toggle()
+                    viewModel.timeToIsExtended = false
+                }
+                
+                if viewModel.timeFromIsExtended {
+                    TimeMenu(availableTime: availabeSlots,
+                             action: { time in
+                        viewModel.timeFrom = time
+                        viewModel.timeFromIsExtended = false
+                    })
+                }
+            }
+            
+            VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+                Text("To")
+                TimeMenuPlaceholder(lable: viewModel.timeTo,
+                                    isExpanded: viewModel.timeToIsExtended) {
+                    viewModel.timeToIsExtended.toggle()
+                    viewModel.timeFromIsExtended = false
+                }
+                
+                if viewModel.timeToIsExtended {
+                    //TODO: - No requirements here
+                }
+            }
+        }
+    }
+    
+    @ViewBuilder
+    private var screen: some View {
+        ScrollView {
+            VStack(alignment: .leading) {
+                header
+                textInfo
+                dropdown
+            }
+            .padding()
+        }
+        .background(Color("NeutralNeutral 100"))
+        .scrollIndicators(.hidden)
+        
+        Spacer()
+        
+        ConfirmationButton(title: "Make a Reservation") {
+            Task {
+                await viewModel.makeReservation()
+            }
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        ReservationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
+                                                        coordinator: AppCoordinator(),
+                                                        restaurantId: "1",
+                                                        tableNumber: 2,
+                                                        date: "March 14, 2026",
+                                                        guestCount: 2,
+                                                        timeFrom: "12:00"),
+                          restaurantAdress: "48 Rustaveli Avenue",
+                          availabeSlots: ["14:00", "15:00", "18:00"])
+    }
+}
