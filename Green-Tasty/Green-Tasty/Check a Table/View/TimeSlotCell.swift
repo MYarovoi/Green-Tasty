@@ -13,10 +13,21 @@ struct TimeSlotCell: View {
     let viewModel: CheckTablesViewModel
     let startTime: String
     let endTime: String
+    let tableNumber: String
     
     var body: some View {
-        NavigationLink {
-            //TODO: - ADD NAVIGATION
+        Button {
+            guard let restaurant = viewModel.selectedRestaurant else { return }
+            let slots = viewModel.availableTables.flatMap { $0.availableSlots }
+            
+            
+            viewModel.coordinator.presentSheet(.reservationForm(restaurantId: restaurant.id,
+                                                                tableNumber: tableNumber,
+                                                                date: viewModel.dateString,
+                                                                guestCount: viewModel.guestCount,
+                                                                timeFrom: startTime,
+                                                                restaurantAdress: restaurant.address,
+                                                                availabeSlots: slots))
         } label: {
             HStack {
                 Image("Clock")
@@ -43,7 +54,8 @@ struct TimeSlotCell: View {
 }
 
 #Preview {
-    TimeSlotCell(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()),
+    TimeSlotCell(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()),
                  startTime: "12:00",
-                 endTime: "13:30")
+                 endTime: "13:30",
+                 tableNumber: "2")
 }

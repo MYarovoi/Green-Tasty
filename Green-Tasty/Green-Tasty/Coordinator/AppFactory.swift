@@ -32,8 +32,8 @@ struct AppFactory {
         case .availableTables:
             Text("Available Tables View")
             
-        case .reservationForm:
-            Text("Reservation Form View")
+        case .reservationForm(let restaurantId, let tableNumber, let date, let guestCount, let timeFrom, let restaurantAdress, let availabeSlots):
+            makeReservationView(restaurantId: restaurantId, tableNumber: tableNumber, date: date, guestCount: guestCount, timeFrom: timeFrom, restaurantAdress: restaurantAdress, availabeSlots: availabeSlots)
             
         case .reservationSuccess:
             Text("Reservation Success View")
@@ -73,9 +73,21 @@ struct AppFactory {
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
             makeBookingViewModel: {
-                BookingViewModel(restaurantManager: MOCK_RestaurantManager())
+                CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(),
+                                     coordinator: coordinator)
             }
         )
+    }
+    
+    private func makeReservationView(restaurantId: String, tableNumber: String, date: String, guestCount: Int, timeFrom: String, restaurantAdress: String, availabeSlots: [String]) -> some View {
+        ReservationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
+                                                        restaurantId: restaurantId,
+                                                        tableNumber: tableNumber,
+                                                        date: date,
+                                                        guestCount: guestCount,
+                                                        timeFrom: timeFrom),
+                          restaurantAdress: restaurantAdress,
+                          availabeSlots: availabeSlots)
     }
 }
 
@@ -83,7 +95,7 @@ struct AppFactory {
 
 private struct MainTabsContainerView: View {
     @State private var selectedTab: MainTab = .home
-    let makeBookingViewModel: () -> BookingViewModel
+    let makeBookingViewModel: () -> CheckTablesViewModel
     
     var body: some View {
         MainTabView(

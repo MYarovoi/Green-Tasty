@@ -10,7 +10,8 @@ import Foundation
 @MainActor
 @Observable
 final class CheckTablesViewModel {
-    private var restaurantManager: RestaurantManagerProtocol
+    private let restaurantManager: RestaurantManagerProtocol
+    let coordinator: AppCoordinator
     private(set) var restaurants: [Restaurant] = []
     private(set) var availableTables: [TableAvailability] = []
     
@@ -20,7 +21,7 @@ final class CheckTablesViewModel {
     var isExpandedMoreButton: Bool = false
     
     var slotPairs: [(String, String)] {
-        let slots = Set(availableTables.flatMap { $0.availableSlots }).sorted()
+        let slots = Set(availableTables.flatMap { $0.availableSlots })
         
         let result = zip(slots, slots.dropFirst())
             .filter { $0.1 > timeString }
@@ -73,8 +74,9 @@ final class CheckTablesViewModel {
     
     var guestCount: Int = 1
     
-    init(restaurantManager: RestaurantManagerProtocol) {
+    init(restaurantManager: RestaurantManagerProtocol, coordinator: AppCoordinator) {
         self.restaurantManager = restaurantManager
+        self.coordinator = coordinator
     }
     
     func fetchRestaurants() async {

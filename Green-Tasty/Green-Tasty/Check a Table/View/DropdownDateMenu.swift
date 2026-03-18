@@ -92,5 +92,5 @@ private extension DropdownDateMenu {
 }
 
 #Preview {
-    DropdownDateMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownDateMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
 }

@@ -13,8 +13,6 @@ struct ReservationScreen: View {
     @State var viewModel: BookTableViewModel
     
     let restaurantAdress: String
-    let tableNumber: String
-    let date: String
     let availabeSlots: [String]
     
     var body: some View {
@@ -33,7 +31,7 @@ private extension ReservationScreen {
     
     @ViewBuilder
     private var textInfo: some View {
-        Text("You are making a reservation at \(Text(restaurantAdress).fontWeight(.semibold)), \(Text(tableNumber).fontWeight(.semibold)), for \(Text(date).fontWeight(.semibold))")
+        Text("You are making a reservation at \(Text(restaurantAdress).fontWeight(.semibold)), \(Text("Table \(viewModel.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.date).fontWeight(.semibold))")
             .font(.custom("Poppins-Light", size: UI.fontSize))
         
         Text("Guests")
@@ -126,6 +124,9 @@ private extension ReservationScreen {
                                                         date: "March 14, 2026",
                                                         guestCount: 2,
                                                         timeFrom: "12:00"),
-                          restaurantAdress: "48 Rustaveli Avenue", tableNumber: "Table 2", date: "March 14, 2026", availabeSlots: ["14:00", "15:00", "18:00"])
+                          restaurantAdress: "48 Rustaveli Avenue",
+//                          tableNumber: "Table 2",
+//                          date: "March 14, 2026",
+                          availabeSlots: ["14:00", "15:00", "18:00"])
     }
 }

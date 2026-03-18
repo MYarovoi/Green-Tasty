@@ -97,5 +97,5 @@ private extension DropdownAddressMenu {
 }
 
 #Preview {
-    DropdownAddressMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
+    DropdownAddressMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
 }

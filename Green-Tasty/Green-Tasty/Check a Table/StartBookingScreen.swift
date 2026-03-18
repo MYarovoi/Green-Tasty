@@ -27,7 +27,7 @@ private extension StartBookingScreen {
                     .zIndex(2)
                 
                 if isExpanded {
-                    AvailableTablesVeiw(viewModel: viewModel)
+                    AvailableTablesView(viewModel: viewModel)
                         .zIndex(1)
                 }
             }
@@ -80,6 +80,6 @@ private extension StartBookingScreen {
 
 #Preview {
     NavigationStack {
-        StartBookingScreen(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
+        StartBookingScreen(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
     }
 }

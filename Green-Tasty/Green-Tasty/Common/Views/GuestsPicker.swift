@@ -75,7 +75,8 @@ private extension GuestsPicker {
 
 #Preview {
     GuestsPicker(
-        viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()),
-        fieldConfig: .checkTable
+        viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(),
+                                        coordinator: AppCoordinator()),
+                                        fieldConfig: .checkTable
     )
 }

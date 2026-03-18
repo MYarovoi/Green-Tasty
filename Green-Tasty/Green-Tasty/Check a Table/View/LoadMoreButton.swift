@@ -38,5 +38,5 @@ struct LoadMoreButton: View {
 }
 
 #Preview {
-    LoadMoreButton(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager()))
+    LoadMoreButton(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
 }
