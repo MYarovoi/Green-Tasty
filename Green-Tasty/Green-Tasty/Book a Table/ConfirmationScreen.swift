@@ -75,7 +75,7 @@ private extension ConfirmationScreen {
             ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
             ConfirmationCell(imageName: "Clock_booking", title: bookingInterval)
             ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
-            ConfirmationCell(imageName: "Table", title: "Table #\(viewModel.tableNumber)")
+            ConfirmationCell(imageName: "Table", title: "Table #\(viewModel.table.tableNumber)")
         }
         .padding()
         .frame(maxWidth: .infinity)
@@ -108,16 +108,19 @@ private extension ConfirmationScreen {
 #Preview {
     ConfirmationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
                                                      coordinator: AppCoordinator(),
-                                                     restaurantId: "loc-1",
-                                                     tableNumber: 2,
-                                                     date: "",
-                                                     guestCount: 3,
+                                                     table: TableAvailability(locationId: "loc-1",
+                                                                              locationAddress: "48 Rustaveli Avenue",
+                                                                              tableNumber: 2,
+                                                                              capacity: 2,
+                                                                              availableSlots: [""]),
+                                                     date: "Oct 14, 2024",
+                                                     guestCount: 2,
                                                      timeFrom: "12:00"),
-                       bookingResponse: BookingResponse(id: "1",
-                                                        status: "",
+                       bookingResponse: BookingResponse(id: "loca-1",
+                                                        status: "OK",
                                                         locationAddress: "48 Rustaveli Avenue",
                                                         date: "Oct 14, 2024",
-                                                        timeSlot: "12:15",
+                                                        timeSlot: "12:00",
                                                         preOrder: "",
                                                         guestsNumber: "2",
                                                         feedbackId: ""))

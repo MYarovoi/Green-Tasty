@@ -11,13 +11,13 @@ struct AvailableTablesView: View {
     let viewModel: CheckTablesViewModel
     
     var body: some View {
-            VStack(alignment: .leading) {
-                Text("^[\(viewModel.availableTables.count) table](inflect: true) available")
-                
-                content
-            }
-            .frame(maxWidth: .infinity)
-            .padding()
+        VStack(alignment: .leading) {
+            Text("^[\(viewModel.availableTables.count) table](inflect: true) available")
+            
+            content
+        }
+        .frame(maxWidth: .infinity)
+        .padding()
         .background(Color("NeutralNeutral 100"))
     }
 }
@@ -34,7 +34,7 @@ private extension AvailableTablesView {
                 .padding()
         } else {
             ForEach(viewModel.availableTables, id: \.self) { table in
-                AvailableTablesCell(viewModel: viewModel)
+                AvailableTablesCell(viewModel: viewModel, table: table)
                     .padding(.bottom)
             }
         }
