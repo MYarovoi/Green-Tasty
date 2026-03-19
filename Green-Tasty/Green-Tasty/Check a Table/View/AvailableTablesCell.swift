@@ -22,11 +22,8 @@ struct AvailableTablesCell: View {
 private extension AvailableTablesCell {
     var screen: some View {
         VStack {
-            if let selectedRestaurant = viewModel.selectedRestaurant {
-//                imageSection(restaurant: selectedRestaurant)
-                
+                imageSection()
                 infoSection
-            }
         }
         .background(Color("NeutralNeutral 0"))
         .clipShape(RoundedRectangle(cornerRadius: UI.cornerRadius))
@@ -69,8 +66,8 @@ private extension AvailableTablesCell {
         .padding()
     }
     
-    func imageSection(restaurant: Restaurant) -> some View {
-        AsyncImage(url: URL(string: restaurant.imageUrl)) { phase in
+    func imageSection() -> some View {
+        AsyncImage(url: URL(string: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4")) { phase in
             switch phase {
             case .empty:
                 ProgressView()
