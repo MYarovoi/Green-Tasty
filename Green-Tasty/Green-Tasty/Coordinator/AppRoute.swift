@@ -14,8 +14,8 @@ enum AppRoute: Hashable {
     case menu
     case restaurantDetails(id: Int)
     case availableTables
-    case reservationForm(table: TableAvailability, date: String, guestCount: Int, timeFrom: String)
-    case reservationSuccess
+    case reservationForm(reservationParameters: ReservationParameters)
+    case reservationSuccess(bookingResponse: BookingResponse, reservationParameters: ReservationParameters)
     case reservations
     case profile
     case cart

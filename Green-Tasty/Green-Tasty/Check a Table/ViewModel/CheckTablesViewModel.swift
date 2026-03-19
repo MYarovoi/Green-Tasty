@@ -25,12 +25,16 @@ final class CheckTablesViewModel {
             .flatMap { $0.availableSlots }
             .sorted()
         
-        return slots.map { start in
-            let startDate = start.toDate()!
-            let endDate = startDate.addingTimeInterval(90 * 60)
-            
-            return (start, endDate.toString)
-        }
+        let selectedTimeString = timeString
+        
+        return slots
+            .filter { $0 >= selectedTimeString }
+            .map { start in
+                let startDate = start.toDate()!
+                let endDate = startDate.addingTimeInterval(90 * 60)
+                
+                return (start, endDate.toString)
+            }
     }
     
     var availableTimeRange: ClosedRange<Date> {

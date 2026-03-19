@@ -38,7 +38,7 @@ private extension ConfirmationScreen {
             text
             buttons
         }
-        .padding(.horizontal)
+        .padding()
         .background(Color("NeutralNeutral 100"))
     }
     
@@ -75,7 +75,7 @@ private extension ConfirmationScreen {
             ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
             ConfirmationCell(imageName: "Clock_booking", title: bookingInterval)
             ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
-            ConfirmationCell(imageName: "Table", title: "Table #\(viewModel.table.tableNumber)")
+            ConfirmationCell(imageName: "Table_booking", title: "Table #\(viewModel.table.tableNumber)")
         }
         .padding()
         .frame(maxWidth: .infinity)
