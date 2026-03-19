@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct BookingResponse: Codable {
+struct BookingResponse: Codable, Hashable, Identifiable {
     let id: String
     let status: String
     let locationAddress: String

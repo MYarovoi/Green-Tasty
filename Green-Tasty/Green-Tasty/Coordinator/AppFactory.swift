@@ -32,16 +32,11 @@ struct AppFactory {
         case .availableTables:
             Text("Available Tables View")
             
-        case .reservationForm(let table, let date, let guestCount, let timeFrom):
-            let parameters = ReservationParameters(table: table,
-                                                   date: date,
-                                                   guestCount: guestCount,
-                                                   timeFrom: timeFrom)
+        case .reservationForm(let reservationParameters):
+            makeReservationView(with: reservationParameters)
             
-            makeReservationView(with: parameters)
-            
-        case .reservationSuccess:
-            Text("Reservation Success View")
+        case .reservationSuccess(let bookingResponse, let reservationParameters):
+            makeConfirmationView(with: bookingResponse, parameters: reservationParameters)
             
         case .reservations:
             Text("Reservations View")
@@ -93,6 +88,17 @@ struct AppFactory {
                                            timeFrom: parameters.timeFrom)
         
         return ReservationScreen(viewModel: viewModel, table: parameters.table)
+    }
+    
+    private func makeConfirmationView(with bookingResponse: BookingResponse, parameters: ReservationParameters) -> some View {
+        let viewModel = BookTableViewModel(bookingManager: MOCK_BookingManager(),
+                                           coordinator: coordinator,
+                                           table: parameters.table,
+                                           date: parameters.date,
+                                           guestCount: parameters.guestCount,
+                                           timeFrom: parameters.timeFrom)
+        
+        return ConfirmationScreen(viewModel: viewModel, bookingResponse: bookingResponse)
     }
 }
 

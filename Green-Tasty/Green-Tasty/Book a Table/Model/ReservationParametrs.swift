@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ReservationParameters {
+struct ReservationParameters: Hashable {
     let table: TableAvailability
     let date: String
     let guestCount: Int

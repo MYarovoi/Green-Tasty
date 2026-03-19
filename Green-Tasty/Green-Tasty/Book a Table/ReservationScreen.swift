@@ -44,7 +44,6 @@ private extension ReservationScreen {
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
         
-        
         GuestsPicker(viewModel: viewModel, fieldConfig: .bookTable)
         
         VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
@@ -109,7 +108,15 @@ private extension ReservationScreen {
         
         ConfirmationButton(title: "Make a Reservation") {
             Task {
-                await viewModel.makeReservation()
+                let response = try await viewModel.makeReservation()
+                
+                let parameters = ReservationParameters(table: table,
+                                                       date: viewModel.date,
+                                                       guestCount: viewModel.guestCount,
+                                                       timeFrom: viewModel.timeFrom)
+                
+                viewModel.coordinator.presentSheet(.reservationSuccess(bookingResponse: response,
+                                                                       reservationParameters: parameters))
             }
         }
     }

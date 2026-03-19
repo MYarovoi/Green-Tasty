@@ -17,10 +17,11 @@ struct TimeSlotCell: View {
     
     var body: some View {
         Button {
-            viewModel.coordinator.presentSheet(.reservationForm(table: table,
-                                                                date: viewModel.dateString,
-                                                                guestCount: viewModel.guestCount,
-                                                                timeFrom: startTime))
+            viewModel.coordinator.presentSheet(.reservationForm(reservationParameters: ReservationParameters(
+                table: table,
+                date: viewModel.dateString,
+                guestCount: viewModel.guestCount,
+                timeFrom: startTime)))
         } label: {
             HStack {
                 Image("Clock")

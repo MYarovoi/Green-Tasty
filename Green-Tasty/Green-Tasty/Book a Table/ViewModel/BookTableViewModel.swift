@@ -12,8 +12,6 @@ final class BookTableViewModel {
     private let bookingManager: BookingManagerProtocol
     let coordinator: AppCoordinator
     
-    var reservation: BookingResponse? = nil
-    
     let table: TableAvailability
     let date: String
     var guestCount: Int
@@ -46,7 +44,7 @@ final class BookTableViewModel {
         self.timeFrom = timeFrom
     }
     
-    func makeReservation() async {
+    func makeReservation() async throws -> BookingResponse {
         let gests = String(guestCount)
         
         do {
