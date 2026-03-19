@@ -50,7 +50,7 @@ final class BookTableViewModel {
         let gests = String(guestCount)
         
         do {
-            reservation = try await bookingManager.bookTable(locationId: table.locationAddress, tableNumber: table.tableNumber, date: date, guestNumber: gests, timeFrom: timeFrom)
+            reservation = try await bookingManager.bookTable(locationId: table.locationId, tableNumber: table.tableNumber, date: date, guestNumber: gests, timeFrom: timeFrom)
         } catch {
             print("DEBUG: Error booking table: \(error)")
         }
