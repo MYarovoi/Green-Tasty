@@ -71,7 +71,7 @@ struct MainTabView: View {
                 }
                 .tag(MainTab.reservations)
             
-            Text("Profile View")
+            ProfileView()
                 .tabItem {
                     Label {
                         Text("Profile")
