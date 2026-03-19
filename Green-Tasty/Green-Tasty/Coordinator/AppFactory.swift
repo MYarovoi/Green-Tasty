@@ -32,14 +32,11 @@ struct AppFactory {
         case .availableTables:
             Text("Available Tables View")
             
-        case .reservationForm(let restaurantId, let tableNumber, let date, let guestCount, let timeFrom, let restaurantAdress, let availabeSlots):
-            let parameters = ReservationParameters(restaurantId: restaurantId,
-                                                   tableNumber: tableNumber,
+        case .reservationForm(let table, let date, let guestCount, let timeFrom):
+            let parameters = ReservationParameters(table: table,
                                                    date: date,
                                                    guestCount: guestCount,
-                                                   timeFrom: timeFrom,
-                                                   restaurantAddress: restaurantAdress,
-                                                   availableSlots: availabeSlots)
+                                                   timeFrom: timeFrom)
             
             makeReservationView(with: parameters)
             
@@ -90,15 +87,12 @@ struct AppFactory {
     private func makeReservationView(with parameters: ReservationParameters) -> some View {
         let viewModel = BookTableViewModel(bookingManager: MOCK_BookingManager(),
                                            coordinator: coordinator,
-                                           restaurantId: parameters.restaurantId,
-                                           tableNumber: parameters.tableNumber,
+                                           table: parameters.table,
                                            date: parameters.date,
                                            guestCount: parameters.guestCount,
                                            timeFrom: parameters.timeFrom)
         
-        return ReservationScreen(viewModel: viewModel,
-                                 restaurantAdress: parameters.restaurantAddress,
-                                 availabeSlots: parameters.availableSlots)
+        return ReservationScreen(viewModel: viewModel, table: parameters.table)
     }
 }
 

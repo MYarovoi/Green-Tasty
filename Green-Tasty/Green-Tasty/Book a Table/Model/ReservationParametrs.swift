@@ -8,11 +8,8 @@
 import Foundation
 
 struct ReservationParameters {
-    let restaurantId: String
-    let tableNumber: Int
+    let table: TableAvailability
     let date: String
     let guestCount: Int
     let timeFrom: String
-    let restaurantAddress: String
-    let availableSlots: [String]
 }

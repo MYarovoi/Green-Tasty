@@ -12,8 +12,7 @@ struct ReservationScreen: View {
     
     @State var viewModel: BookTableViewModel
     
-    let restaurantAdress: String
-    let availabeSlots: [String]
+    let table: TableAvailability
     
     var body: some View {
         screen
@@ -31,7 +30,7 @@ private extension ReservationScreen {
     
     @ViewBuilder
     private var textInfo: some View {
-        Text("You are making a reservation at \(Text(restaurantAdress).fontWeight(.semibold)), \(Text("Table \(viewModel.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.date).fontWeight(.semibold))")
+        Text("You are making a reservation at \(Text(table.locationAddress).fontWeight(.semibold)), \(Text("Table \(table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.date).fontWeight(.semibold))")
             .font(.custom("Poppins-Light", size: UI.fontSize))
         
         Text("Guests")
@@ -70,7 +69,7 @@ private extension ReservationScreen {
                 }
                 
                 if viewModel.timeFromIsExtended {
-                    TimeMenu(availableTime: availabeSlots,
+                    TimeMenu(availableTime: table.availableSlots,
                              action: { time in
                         viewModel.timeFrom = time
                         viewModel.timeFromIsExtended = false
@@ -119,13 +118,18 @@ private extension ReservationScreen {
 #Preview {
     NavigationStack {
         ReservationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
-                                                        coordinator: AppCoordinator(),
-                                                        restaurantId: "1",
-                                                        tableNumber: 2,
+                                                        coordinator: AppCoordinator(), table: TableAvailability(locationId: "loc-1",
+                                                                                                                locationAddress: "48 Rustaveli Avenue",
+                                                                                                                tableNumber: 2,
+                                                                                                                capacity: 2,
+                                                                                                                availableSlots: [""]),
                                                         date: "March 14, 2026",
                                                         guestCount: 2,
                                                         timeFrom: "12:00"),
-                          restaurantAdress: "48 Rustaveli Avenue",
-                          availabeSlots: ["14:00", "15:00", "18:00"])
+                          table: TableAvailability(locationId: "loc-1",
+                                                   locationAddress: "48 Rustaveli Avenue",
+                                                   tableNumber: 2,
+                                                   capacity: 3,
+                                                   availableSlots: [""]))
     }
 }

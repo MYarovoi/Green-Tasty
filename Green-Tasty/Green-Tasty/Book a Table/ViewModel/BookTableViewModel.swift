@@ -14,8 +14,7 @@ final class BookTableViewModel {
     
     var reservation: BookingResponse? = nil
     
-    let restaurantId: String
-    let tableNumber: Int
+    let table: TableAvailability
     let date: String
     var guestCount: Int
     var timeFrom: String
@@ -38,11 +37,10 @@ final class BookTableViewModel {
     var timeToIsExtended: Bool = false
     
     
-    init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, restaurantId: String, tableNumber: Int, date: String, guestCount: Int, timeFrom: String) {
+    init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, table: TableAvailability, date: String, guestCount: Int, timeFrom: String) {
         self.bookingManager = bookingManager
         self.coordinator = coordinator
-        self.restaurantId = restaurantId
-        self.tableNumber = tableNumber
+        self.table = table
         self.date = date
         self.guestCount = guestCount
         self.timeFrom = timeFrom
@@ -52,7 +50,7 @@ final class BookTableViewModel {
         let gests = String(guestCount)
         
         do {
-            reservation = try await bookingManager.bookTable(locationId: restaurantId, tableNumber: tableNumber, date: date, guestNumber: gests, timeFrom: timeFrom)
+            reservation = try await bookingManager.bookTable(locationId: table.locationAddress, tableNumber: table.tableNumber, date: date, guestNumber: gests, timeFrom: timeFrom)
         } catch {
             print("DEBUG: Error booking table: \(error)")
         }
