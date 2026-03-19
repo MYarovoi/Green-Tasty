@@ -68,7 +68,7 @@ private extension DropdownAddressMenu {
     
     private var expanded: some View {
         VStack(spacing: 0) {
-            ForEach(viewModel.restaurants) { restaurant in
+            ForEach(viewModel.restaurants, id: \.self) { restaurant in
                 Button {
                     selectedOption = restaurant.address
                     viewModel.pendingRestaurant = restaurant

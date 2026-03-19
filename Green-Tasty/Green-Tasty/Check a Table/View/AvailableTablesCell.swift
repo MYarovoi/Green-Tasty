@@ -23,7 +23,7 @@ private extension AvailableTablesCell {
     var screen: some View {
         VStack {
             if let selectedRestaurant = viewModel.selectedRestaurant {
-                imageSection(restaurant: selectedRestaurant)
+//                imageSection(restaurant: selectedRestaurant)
                 
                 infoSection
             }

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct TablesResponse: Decodable {
+struct TablesResponse: Decodable, Hashable {
     let message: String
     let data: [TableAvailability]
     let errors: String?

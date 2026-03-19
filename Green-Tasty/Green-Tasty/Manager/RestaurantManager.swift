@@ -8,20 +8,20 @@
 import Foundation
 
 protocol RestaurantManagerProtocol {
-    func getRestaurants() async throws -> [Restaurant]
+    func getListOfLocations() async throws -> [RestaurantLocation]
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse
 }
 
 final class MOCK_RestaurantManager: RestaurantManagerProtocol {
-    func getRestaurants() -> [Restaurant] {
+    func getListOfLocations() -> [RestaurantLocation] {
         guard let url = Bundle.main.url(forResource: "restaurants_mock", withExtension: "json") else {
             fatalError("JSON file not found")
         }
         
         do {
             let data = try Data(contentsOf: url)
-            let restaurants = try JSONDecoder().decode([Restaurant].self, from: data)
-            return restaurants
+            let response = try JSONDecoder().decode(Locations.self, from: data)
+            return response.data
         } catch {
             print("DEBUG: Decoding error:", error)
             return []
@@ -58,19 +58,36 @@ final class MOCK_RestaurantManager: RestaurantManagerProtocol {
 final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     private let baseURL = "https://6lrgphah4e.execute-api.eu-west-2.amazonaws.com/dev2"
     
-    func getRestaurants() async -> [Restaurant] {
-        //TODO: - Wil be done once is ready on BE
-        guard let url = Bundle.main.url(forResource: "restaurants_mock", withExtension: "json") else {
-            fatalError("JSON file not found")
+    func getListOfLocations() async throws -> [RestaurantLocation] {
+        guard let url = URL(string: "\(baseURL)/locations/select-options") else {
+            throw URLError(.badURL)
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        print("DEBUG: Response status code: \(httpResponse.statusCode)")
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
         }
         
         do {
-            let data = try Data(contentsOf: url)
-            let restaurants = try JSONDecoder().decode([Restaurant].self, from: data)
-            return restaurants
+            let decodedResponse = try JSONDecoder().decode(Locations.self, from: data)
+            return decodedResponse.data
         } catch {
-            print("DEBUG: Decoding error:", error)
-            return []
+            print("DEBUG: Decoding error: \(error)")
+            throw error
         }
     }
     

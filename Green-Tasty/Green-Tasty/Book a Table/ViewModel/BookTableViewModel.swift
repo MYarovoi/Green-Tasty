@@ -17,6 +17,23 @@ final class BookTableViewModel {
     var guestCount: Int
     var timeFrom: String
     
+    var formattedDate: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.timeZone = TimeZone.current
+        
+        guard let date = formatter.date(from: date) else {
+            return date
+        }
+        
+        let displayFormatter = DateFormatter()
+        displayFormatter.dateStyle = .long
+        displayFormatter.timeZone = TimeZone.current
+        displayFormatter.locale = Locale(identifier: "en_US")
+        
+        return displayFormatter.string(from: date)
+    }
+    
     var formattedTimeFrom: String {
         guard let date = timeFrom.toDate() else { return "" }
         return date.toString
@@ -45,12 +62,17 @@ final class BookTableViewModel {
     }
     
     func makeReservation() async throws -> BookingResponse {
-        let gests = String(guestCount)
-        
         do {
-            reservation = try await bookingManager.bookTable(locationId: table.locationId, tableNumber: table.tableNumber, date: date, guestNumber: gests, timeFrom: timeFrom)
+            let parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: timeFrom)
+            let response = try await bookingManager.bookTable(with: parameters)
+            
+            coordinator.presentSheet(.reservationSuccess(bookingResponse: response,
+                                                         reservationParameters: parameters))
+            
+            return response
         } catch {
             print("DEBUG: Error booking table: \(error)")
+            throw error
         }
     }
 }

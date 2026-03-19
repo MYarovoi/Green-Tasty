@@ -7,13 +7,36 @@
 
 import Foundation
 
-struct BookingResponse: Codable, Hashable, Identifiable {
-    let id: String
+struct CreateBookingResponse: Codable {
+    let message: String
+    let data: BookingResponse
+    let errors: String?
+}
+
+struct BookingResponse: Codable, Hashable {
+    let reservationId: String
     let status: String
-    let locationAddress: String
+    let locationId: String
+    let tableNumber: Int
     let date: String
-    let timeSlot: String
-    let preOrder: String
-    let guestsNumber: String
-    let feedbackId: String
+    let timeFrom: String
+    let timeTo: String
+    let guestsNumber: Int
+    let customerId: String
+    let assignedWaiterId: String
+}
+
+struct BookingErrorResponse: Decodable {
+    let message: String
+}
+
+enum BookingError: LocalizedError {
+    case serverMessage(String)
+    
+    var errorDescription: String? {
+        switch self {
+        case .serverMessage(let message):
+            return message
+        }
+    }
 }

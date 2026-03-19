@@ -20,7 +20,7 @@ struct TimeSlotCell: View {
             viewModel.coordinator.presentSheet(.reservationForm(reservationParameters: ReservationParameters(
                 table: table,
                 date: viewModel.dateString,
-                guestCount: viewModel.guestCount,
+                guestsNumber: viewModel.guestCount,
                 timeFrom: startTime)))
         } label: {
             HStack {

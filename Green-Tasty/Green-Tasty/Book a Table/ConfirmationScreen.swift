@@ -13,14 +13,31 @@ struct ConfirmationScreen: View {
     let viewModel: BookTableViewModel
     let bookingResponse: BookingResponse
     
+    var formattedDate: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.timeZone = TimeZone.current
+        
+        guard let date = formatter.date(from: bookingResponse.date) else {
+            return bookingResponse.date
+        }
+        
+        let displayFormatter = DateFormatter()
+        displayFormatter.dateStyle = .long
+        displayFormatter.timeZone = TimeZone.current
+        displayFormatter.locale = Locale(identifier: "en_US")
+        
+        return displayFormatter.string(from: date)
+    }
+    
     var bookingInterval: String {
-        guard let startDate = bookingResponse.timeSlot.toDate() else {
+        guard let startTime = bookingResponse.timeFrom.toDate() else {
             return ""
         }
         
-        let endDate = Calendar.current.date(byAdding: .minute, value: 90, to: startDate) ?? startDate
+        let endTime = Calendar.current.date(byAdding: .minute, value: 90, to: startTime) ?? startTime
         
-        return "\(startDate.toString) - \(endDate.toString)"
+        return "\(startTime.toString) - \(endTime.toString)"
     }
     
     var body: some View {
@@ -66,13 +83,13 @@ private extension ConfirmationScreen {
                 .renderingMode(.template)
                 .foregroundStyle(Color("Green200"))
             
-            Text(bookingResponse.locationAddress)
+            Text(viewModel.table.locationAddress)
                 .font(.custom("Poppins-Medium", size: UI.fontSize))
         }
         .padding(.bottom)
         
         VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
-            ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
+            ConfirmationCell(imageName: "Calendar_booking", title: formattedDate)
             ConfirmationCell(imageName: "Clock_booking", title: bookingInterval)
             ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
             ConfirmationCell(imageName: "Table_booking", title: "Table #\(viewModel.table.tableNumber)")
@@ -116,12 +133,16 @@ private extension ConfirmationScreen {
                                                      date: "Oct 14, 2024",
                                                      guestCount: 2,
                                                      timeFrom: "12:00"),
-                       bookingResponse: BookingResponse(id: "loca-1",
-                                                        status: "OK",
-                                                        locationAddress: "48 Rustaveli Avenue",
-                                                        date: "Oct 14, 2024",
-                                                        timeSlot: "12:00",
-                                                        preOrder: "",
-                                                        guestsNumber: "2",
-                                                        feedbackId: ""))
+                       bookingResponse: BookingResponse(
+                        reservationId: "c5fef434-71f1-4faa-a34b-851e70963d36",
+                        status: "RESERVED",
+                        locationId: "loc-1",
+                        tableNumber: 2,
+                        date: "2026-03-20",
+                        timeFrom: "12:00",
+                        timeTo: "13:30",
+                        guestsNumber: 2,
+                        customerId: "customer-1",
+                        assignedWaiterId: "waiter-1"
+                       ))
 }
