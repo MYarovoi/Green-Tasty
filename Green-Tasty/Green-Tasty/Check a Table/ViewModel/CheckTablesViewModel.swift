@@ -12,7 +12,7 @@ import Foundation
 final class CheckTablesViewModel {
     private let restaurantManager: RestaurantManagerProtocol
     let coordinator: AppCoordinator
-    private(set) var restaurants: [Restaurant] = []
+    private(set) var restaurants: [RestaurantLocation] = []
     private(set) var availableTables: [TableAvailability] = []
     
     var isExpandedAddressMenu: Bool = false
@@ -52,12 +52,15 @@ final class CheckTablesViewModel {
         }
     }
     
-    var selectedRestaurant: Restaurant?
-    var pendingRestaurant: Restaurant?
+    var selectedRestaurant: RestaurantLocation?
+    var pendingRestaurant: RestaurantLocation?
     
     var selectedDate: Date = Date()
     var dateString: String {
-        selectedDate.formatted(.iso8601.year().month().day())
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.timeZone = TimeZone.current
+        return formatter.string(from: selectedDate)
     }
     var hasSelectedDate = false
     
@@ -88,14 +91,14 @@ final class CheckTablesViewModel {
     
     func fetchRestaurants() async {
         do {
-            restaurants = try await self.restaurantManager.getRestaurants()
+            restaurants = try await restaurantManager.getListOfLocations()
         } catch {
             print("DEBUG: Failed to load restaurants: \(error)")
         }
     }
     
     func fetchAvailableTables() async {
-        guard let locationId = selectedRestaurant?.id else { return }
+        guard let locationId = selectedRestaurant?.locationId else { return }
         
         do {
             let request = try await restaurantManager.getTableAvailability(locationId: locationId, date: dateString, time: timeString, guests: guestsString)

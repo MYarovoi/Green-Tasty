@@ -1,47 +1,14 @@
-[
-  {
-    "id": "loc-1",
-    "address": "Kyiv, Khreshchatyk St, 15",
-    "description": "Modern Ukrainian cuisine with seasonal ingredients and a cozy atmosphere.",
-    "totalCapacity": "80",
-    "averageOccupancy": "65",
-    "imageUrl": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4",
-    "rating": "4.7"
-  },
-  {
-    "id": "loc-2",
-    "address": "Kyiv, Saksahanskoho St, 23",
-    "description": "Italian restaurant known for handmade pasta, wood-fired pizza, and a great wine list.",
-    "totalCapacity": "60",
-    "averageOccupancy": "48",
-    "imageUrl": "https://images.unsplash.com/photo-1555992336-03a23c7b20ee",
-    "rating": "4.5"
-  },
-  {
-    "id": "loc-3",
-    "address": "Kyiv, Andriivskyi Descent, 7",
-    "description": "Stylish gastro bar serving craft cocktails and European fusion cuisine.",
-    "totalCapacity": "50",
-    "averageOccupancy": "40",
-    "imageUrl": "https://images.unsplash.com/photo-1559339352-11d035aa65de",
-    "rating": "4.6"
-  },
-  {
-    "id": "loc-4",
-    "address": "Kyiv, Obolonska Naberezhna, 11",
-    "description": "Seafood restaurant with a terrace overlooking the Dnipro river.",
-    "totalCapacity": "100",
-    "averageOccupancy": "72",
-    "imageUrl": "https://images.unsplash.com/photo-1552566626-52f8b828add9",
-    "rating": "4.8"
-  },
-  {
-    "id": "loc-5",
-    "address": "Kyiv, Lva Tolstoho St, 5",
-    "description": "Casual Asian fusion spot offering ramen, sushi, and street food favorites.",
-    "totalCapacity": "45",
-    "averageOccupancy": "35",
-    "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5",
-    "rating": "4.4"
-  }
-]
+{
+  "message": "Location options fetched successfully",
+  "data": [
+    {
+      "locationId": "loc-1",
+      "address": "1 Deribasivska St, Odesa"
+    },
+    {
+        "locationId": "loc-2",
+        "address": "London, Soho Square 12"
+    }
+  ],
+  "errors": null
+}

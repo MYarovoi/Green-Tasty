@@ -30,7 +30,7 @@ private extension ReservationScreen {
     
     @ViewBuilder
     private var textInfo: some View {
-        Text("You are making a reservation at \(Text(table.locationAddress).fontWeight(.semibold)), \(Text("Table \(table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.date).fontWeight(.semibold))")
+        Text("You are making a reservation at \(Text(table.locationAddress).fontWeight(.semibold)), \(Text("Table \(table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.formattedDate).fontWeight(.semibold))")
             .font(.custom("Poppins-Light", size: UI.fontSize))
         
         Text("Guests")
@@ -108,15 +108,7 @@ private extension ReservationScreen {
         
         ConfirmationButton(title: "Make a Reservation") {
             Task {
-                let response = try await viewModel.makeReservation()
-                
-                let parameters = ReservationParameters(table: table,
-                                                       date: viewModel.date,
-                                                       guestCount: viewModel.guestCount,
-                                                       timeFrom: viewModel.timeFrom)
-                
-                viewModel.coordinator.presentSheet(.reservationSuccess(bookingResponse: response,
-                                                                       reservationParameters: parameters))
+                try await viewModel.makeReservation()
             }
         }
     }

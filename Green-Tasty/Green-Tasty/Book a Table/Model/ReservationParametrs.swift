@@ -7,9 +7,17 @@
 
 import Foundation
 
-struct ReservationParameters: Hashable {
+struct ReservationParameters: Hashable, Codable {
     let table: TableAvailability
     let date: String
-    let guestCount: Int
+    let guestsNumber: Int
     let timeFrom: String
+    var timeTo: String {
+        guard let date = timeFrom.toDate() else {
+            return ""
+        }
+        
+        let endDate = date.addingTimeInterval(90 * 60)
+        return endDate.toString
+    }
 }

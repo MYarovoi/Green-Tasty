@@ -9,11 +9,9 @@ import Foundation
 
 extension Date {
     var toString: String {
-        self.formatted(
-            .dateTime
-                .hour(.defaultDigits(amPM: .abbreviated))
-                .minute()
-                .locale(Locale(identifier: "en_US"))
-        )
-    }
+            let formatter = DateFormatter()
+            formatter.dateFormat = "HH:mm"
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            return formatter.string(from: self)
+        }
 }
