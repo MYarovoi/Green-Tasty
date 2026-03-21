@@ -116,7 +116,9 @@ private extension ConfirmationScreen {
             }
             
             CancelButton(title: "Cancel Reservation") {
-                //TODO: - ADD ACTION
+                Task{
+                    try await viewModel.cancelReservation()
+                }
             }
         }
     }
