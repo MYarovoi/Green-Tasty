@@ -80,14 +80,13 @@ struct AppFactory {
     }
     
     private func makeReservationView(with parameters: ReservationParameters) -> some View {
-        let viewModel = BookTableViewModel(bookingManager: LIVE_BookingManager(),
-                                           coordinator: coordinator,
-                                           table: parameters.table,
-                                           date: parameters.date,
-                                           guestCount: parameters.guestsNumber,
-                                           timeFrom: parameters.timeFrom)
+        let viewModel = BookTableViewModel(
+            bookingManager: LIVE_BookingManager(),
+            coordinator: coordinator,
+            parameters: parameters
+        )
         
-        return ReservationScreen(viewModel: viewModel, table: parameters.table)
+        return ReservationScreen(viewModel: viewModel)
     }
     
     private func makeConfirmationView(with bookingResponse: BookingResponse, viewModel: BookTableViewModel) -> some View {

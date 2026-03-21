@@ -116,6 +116,15 @@ final class CheckTablesViewModel {
         return slotOutputFormatter.string(from: date)
     }
     
+    func makeReservationParameters(for table: TableAvailability, timeFrom: String) -> ReservationParameters {
+        ReservationParameters(
+            table: table,
+            date: dateString,
+            guestsNumber: guestCount,
+            timeFrom: timeFrom
+        )
+    }
+    
     func confirmSelection() {
         selectedRestaurant = pendingRestaurant
     }
