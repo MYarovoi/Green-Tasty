@@ -49,6 +49,10 @@ final class CreateAccountViewModel {
     }
     
     var emailError: String? {
+        if let generalErrorMessage, !generalErrorMessage.isEmpty {
+            return generalErrorMessage
+        }
+        
         guard showValidation || !email.isEmpty else { return nil }
         return validator.validate(text: email, for: .email)?.errorDescription
     }
@@ -113,7 +117,8 @@ final class CreateAccountViewModel {
             firstName: firstName,
             lastName: lastName,
             email: email,
-            password: password
+            password: password,
+            confirmPassword: confirmPassword
         )
         
         do {
@@ -123,6 +128,12 @@ final class CreateAccountViewModel {
             generalErrorMessage = error.errorDescription
         } catch {
             generalErrorMessage = error.localizedDescription
+        }
+    }
+    
+    func clearEmailServerErrorIfNeeded() {
+        if generalErrorMessage != nil {
+            generalErrorMessage = nil
         }
     }
     

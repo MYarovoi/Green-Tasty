@@ -12,4 +12,5 @@ struct SignUpRequest: Encodable {
     let lastName: String
     let email: String
     let password: String
+    let confirmPassword: String
 }
