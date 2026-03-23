@@ -17,6 +17,8 @@ final class BookTableViewModel {
     var guestCount: Int
     var timeFrom: String
     
+    private var currentReservationId: String?
+    
     var formattedDate: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
@@ -66,12 +68,29 @@ final class BookTableViewModel {
             let parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: timeFrom)
             let response = try await bookingManager.bookTable(with: parameters)
             
+            currentReservationId = response.reservationId
+            
             coordinator.presentSheet(.reservationSuccess(bookingResponse: response,
-                                                         reservationParameters: parameters))
+                                                         viewModel: self))
             
             return response
         } catch {
             print("DEBUG: Error booking table: \(error)")
+            throw error
+        }
+    }
+    
+    func cancelReservation() async throws {
+        guard let reservationId = currentReservationId else {
+            print("DEBUG: No reservation ID available")
+            throw BookingError.serverMessage("No reservation to cancel")
+        }
+        
+        do {
+            try await bookingManager.cancelReservation(reservationId: reservationId)
+            currentReservationId = nil
+        } catch {
+            print("DEBUG: Failed to cancel reservation: \(error)")
             throw error
         }
     }
@@ -95,5 +114,15 @@ extension BookTableViewModel: GuestsPickerProtocol {
     func decrementGuestCount() {
         guard self.guestCount > 1 else { return }
         self.guestCount -= 1
+    }
+}
+
+extension BookTableViewModel: Hashable {
+    static func == (lhs: BookTableViewModel, rhs: BookTableViewModel) -> Bool {
+        lhs === rhs
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
     }
 }

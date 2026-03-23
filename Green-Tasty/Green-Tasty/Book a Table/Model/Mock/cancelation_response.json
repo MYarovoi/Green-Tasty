@@ -1,0 +1,8 @@
+{
+  "message": "Reservation canceled successfully",
+  "data": {
+    "reservationId": "c5fef434-71f1-4faa-a34b-851e70963d36",
+    "status": "CANCELED"
+  },
+  "errors": null
+}

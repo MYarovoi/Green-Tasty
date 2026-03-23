@@ -35,8 +35,8 @@ struct AppFactory {
         case .reservationForm(let reservationParameters):
             makeReservationView(with: reservationParameters)
             
-        case .reservationSuccess(let bookingResponse, let reservationParameters):
-            makeConfirmationView(with: bookingResponse, parameters: reservationParameters)
+        case .reservationSuccess(let bookingResponse, let viewModel):
+            makeConfirmationView(with: bookingResponse, viewModel: viewModel)
             
         case .reservations:
             Text("Reservations View")
@@ -90,14 +90,7 @@ struct AppFactory {
         return ReservationScreen(viewModel: viewModel, table: parameters.table)
     }
     
-    private func makeConfirmationView(with bookingResponse: BookingResponse, parameters: ReservationParameters) -> some View {
-        let viewModel = BookTableViewModel(bookingManager: LIVE_BookingManager(),
-                                           coordinator: coordinator,
-                                           table: parameters.table,
-                                           date: parameters.date,
-                                           guestCount: parameters.guestsNumber,
-                                           timeFrom: parameters.timeFrom)
-        
+    private func makeConfirmationView(with bookingResponse: BookingResponse, viewModel: BookTableViewModel) -> some View {
         return ConfirmationScreen(viewModel: viewModel, bookingResponse: bookingResponse)
     }
 }
