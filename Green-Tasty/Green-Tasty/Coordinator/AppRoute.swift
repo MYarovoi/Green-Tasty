@@ -8,8 +8,9 @@
 import Foundation
 
 enum AppRoute: Hashable {
-    case login
+    case login(showRegistrationSuccess: Bool = false)
     case registration
+    case verificationCode(context: VerificationContext)
     case mainTabs
     case menu
     case restaurantDetails(id: Int)

@@ -17,12 +17,15 @@ final class CreateAccountViewModel {
     var email = ""
     var password = ""
     var confirmPassword = ""
+    var securityText = ""
+    var captchaText = ""
 
     var showValidation = false
     var isPasswordHidden = true
     var isConfirmPasswordHidden = true
     var isLoading = false
     var generalErrorMessage: String?
+    var captchaErrorMessage: String?
     
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
@@ -36,6 +39,7 @@ final class CreateAccountViewModel {
         self.authManager = authManager
         self.validator = validator
         self.coordinator = coordinator
+        reloadCaptcha()
     }
         
     var firstNameError: String? {
@@ -90,19 +94,36 @@ final class CreateAccountViewModel {
         return confirmPassword == password ? Color("Green200") : Color("Red400")
     }
     
+    var securityTextError: String? {
+        if let captchaErrorMessage, !captchaErrorMessage.isEmpty {
+            return captchaErrorMessage
+        }
+        
+        guard showValidation || !securityText.isEmpty else { return nil }
+        
+        if securityText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Security text is required. Please enter the text from the picture."
+        }
+        
+        return nil
+    }
+    
     var isFormValid: Bool {
         validator.validate(text: firstName, for: .firstName) == nil &&
         validator.validate(text: lastName, for: .lastName) == nil &&
         validator.validate(text: email, for: .email) == nil &&
         validator.validate(text: confirmPassword, for: .confirmPassword(password: password)) == nil &&
-        validator.isPasswordValid(password)
+        validator.isPasswordValid(password) &&
+        !securityText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
     func createAccountTapped() {
         showValidation = true
         generalErrorMessage = nil
+        captchaErrorMessage = nil
         
         guard isFormValid else { return }
+        guard validateCaptcha() else { return }
         
         Task {
             await signUp()
@@ -123,7 +144,7 @@ final class CreateAccountViewModel {
         
         do {
             _ = try await authManager.signUp(request: request)
-            coordinator.setRoot(.login)
+            coordinator.push(.verificationCode(context: VerificationContext(email: email)))
         } catch let error as AuthError {
             generalErrorMessage = error.errorDescription
         } catch {
@@ -135,6 +156,39 @@ final class CreateAccountViewModel {
         if generalErrorMessage != nil {
             generalErrorMessage = nil
         }
+    }
+    
+    func reloadCaptcha() {
+        securityText = ""
+        captchaErrorMessage = nil
+        captchaText = Self.generateCaptcha()
+    }
+
+    func clearCaptchaErrorIfNeeded() {
+        if captchaErrorMessage != nil {
+            captchaErrorMessage = nil
+        }
+    }
+
+    private func validateCaptcha() -> Bool {
+        let normalizedInput = securityText.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        guard !normalizedInput.isEmpty else {
+            captchaErrorMessage = "Security text is required. Please enter the text from the picture."
+            return false
+        }
+        
+        guard normalizedInput == captchaText else {
+            captchaErrorMessage = "CAPTCHA validation failed. Please ensure you've entered the correct characters and try again."
+            return false
+        }
+        
+        return true
+    }
+
+    private static func generateCaptcha(length: Int = 6) -> String {
+        let characters = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789")
+        return String((0..<length).compactMap { _ in characters.randomElement() })
     }
     
     func loginTapped() {

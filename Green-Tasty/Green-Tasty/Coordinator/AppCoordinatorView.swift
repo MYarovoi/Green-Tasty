@@ -17,7 +17,7 @@ struct AppCoordinatorView: View {
         _sessionManager = State(initialValue: sessionManager)
         _coordinator = State(
             initialValue: AppCoordinator(
-                root: sessionManager.isAuthorized ? .mainTabs : .login
+                root: sessionManager.isAuthorized ? .mainTabs : .login()
             )
         )
     }
@@ -51,7 +51,7 @@ struct AppCoordinatorView: View {
             }
         }
         .onChange(of: sessionManager.isAuthorized) { _, isAuthorized in
-            coordinator.setRoot(isAuthorized ? .mainTabs : .login)
+            coordinator.setRoot(isAuthorized ? .mainTabs : .login())
         }
         .environment(coordinator)
         .environment(sessionManager)
