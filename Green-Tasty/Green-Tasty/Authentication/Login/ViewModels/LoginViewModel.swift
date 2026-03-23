@@ -93,6 +93,10 @@ final class LoginViewModel {
                 generalErrorMessage = error.errorDescription
             case .emailAlreadyExists:
                 generalErrorMessage = error.errorDescription
+            case .serverMessage:
+                generalErrorMessage = error.errorDescription
+            case .invalidResponse:
+                generalErrorMessage = error.errorDescription
             }
         } catch {
             generalErrorMessage = error.localizedDescription
