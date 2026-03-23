@@ -90,6 +90,9 @@ struct CreateAccountView: View {
             errorText: viewModel.emailError,
             keyboardType: .emailAddress
         )
+        .onChange(of: viewModel.email) { _, _ in
+            viewModel.clearEmailServerErrorIfNeeded()
+        }
     }
     
     private var passwordField: some View {
@@ -117,7 +120,7 @@ struct CreateAccountView: View {
             hintText: viewModel.confirmPasswordHintText,
             hintColor: viewModel.confirmPasswordHintColor,
             showsErrorBullet: true,
-            textContentType: .none
+            textContentType: .oneTimeCode
         )
     }
     

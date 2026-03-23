@@ -16,6 +16,8 @@ enum AuthError: LocalizedError {
     case invalidCredentials
     case accountLocked
     case emailAlreadyExists
+    case serverMessage(String)
+    case invalidResponse
     
     var errorDescription: String? {
         switch self {
@@ -25,8 +27,25 @@ enum AuthError: LocalizedError {
             return "Your account is temporarily locked due to multiple failed login attempts. Please try again later."
         case .emailAlreadyExists:
             return "A user with this email address already exists."
+        case .serverMessage(let message):
+            return message
+        case .invalidResponse:
+            return "Something went wrong. Please try again later."
         }
     }
+}
+
+private struct MockSignInRequest: Decodable {
+    let email: String
+    let password: String
+}
+
+private struct MockSignUpRequest: Decodable {
+    let firstName: String?
+    let lastName: String?
+    let email: String
+    let password: String?
+    let confirmPassword: String?
 }
 
 final class MOCK_AuthManager: AuthManagerProtocol {
@@ -35,7 +54,15 @@ final class MOCK_AuthManager: AuthManagerProtocol {
             throw AuthError.accountLocked
         }
         
-        if request.email == "wrong@demo.com" || request.password == "wrong" {
+        guard let url = Bundle.main.url(forResource: "sign_in_request", withExtension: "json") else {
+            throw URLError(.fileDoesNotExist)
+        }
+        
+        let data = try Data(contentsOf: url)
+        let mockRequest = try JSONDecoder().decode(MockSignInRequest.self, from: data)
+        
+        guard mockRequest.email == request.email,
+              mockRequest.password == request.password else {
             throw AuthError.invalidCredentials
         }
         
@@ -47,12 +74,20 @@ final class MOCK_AuthManager: AuthManagerProtocol {
     }
     
     func signUp(request: SignUpRequest) async throws -> SignupSuccessResponse {
-        if request.email == "existing@demo.com" {
+        guard let url = Bundle.main.url(forResource: "sign_up_request", withExtension: "json") else {
+            throw URLError(.fileDoesNotExist)
+        }
+        
+        let data = try Data(contentsOf: url)
+        let mockRequest = try JSONDecoder().decode(MockSignUpRequest.self, from: data)
+        
+        if mockRequest.email == request.email {
             throw AuthError.emailAlreadyExists
         }
         
         return SignupSuccessResponse(
-            message: "User registered successfully"
+            message: "User registered successfully",
+            userId: UUID().uuidString
         )
     }
 }
