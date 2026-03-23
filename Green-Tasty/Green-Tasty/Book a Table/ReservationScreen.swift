@@ -28,7 +28,7 @@ private extension ReservationScreen {
     
     @ViewBuilder
     private var textInfo: some View {
-        Text("You are making a reservation at \(Text(viewModel.table.locationAddress).fontWeight(.semibold)), \(Text("Table \(viewModel.table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.formattedDate).fontWeight(.semibold))")
+        Text("You are making a reservation at \(Text(viewModel.table.locationAddress).fontWeight(.semibold)), \(Text("Table \(viewModel.table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.parameters.date).fontWeight(.semibold))")
             .font(.custom("Poppins-Light", size: UI.fontSize))
         
         Text("Guests")
@@ -59,7 +59,7 @@ private extension ReservationScreen {
         VStack(spacing: UI.ReservationScreen.stackSpacing) {
             VStack(alignment: .leading, spacing: UI.ReservationScreen.spacing) {
                 Text("From")
-                TimeMenuPlaceholder(lable: viewModel.formattedTimeFrom,
+                TimeMenuPlaceholder(lable: viewModel.parameters.timeFrom,
                                     isExpanded: viewModel.timeFromIsExtended) {
                     viewModel.timeFromIsExtended.toggle()
                 }
@@ -75,7 +75,7 @@ private extension ReservationScreen {
             
             VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
                 Text("To")
-                TimeMenuPlaceholder(lable: viewModel.timeTo,
+                TimeMenuPlaceholder(lable: viewModel.parameters.timeTo,
                                     isExpanded: false) {
                 }
                                     .overlay {

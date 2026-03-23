@@ -28,10 +28,6 @@ final class BookTableViewModel {
         set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: newValue) }
     }
     
-    var formattedDate: String { parameters.formattedDate }
-    var formattedTimeFrom: String { parameters.formattedTimeFrom }
-    var timeTo: String { parameters.timeTo }
-    
     init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, parameters: ReservationParameters) {
         self.bookingManager = bookingManager
         self.coordinator = coordinator

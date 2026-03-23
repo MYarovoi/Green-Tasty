@@ -62,8 +62,8 @@ private extension ConfirmationScreen {
         .padding(.bottom)
         
         VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
-            ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.formattedDate)
-            ConfirmationCell(imageName: "Clock_booking", title: bookingResponse.bookingInterval)
+            ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
+            ConfirmationCell(imageName: "Clock_booking", title: "\(bookingResponse.timeFrom) - \(bookingResponse.timeTo)")
             ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
             ConfirmationCell(imageName: "Table_booking", title: "Table #\(viewModel.table.tableNumber)")
         }
@@ -117,14 +117,14 @@ private extension ConfirmationScreen {
         ),
         bookingResponse: BookingResponse(
             reservationId: "c5fef434-71f1-4faa-a34b-851e70963d36",
-            status: "RESERVED",
+            customerId: "customer-1", 
             locationId: "loc-1",
             tableNumber: 2,
             date: "2026-03-20",
             timeFrom: "12:00",
             timeTo: "13:30",
             guestsNumber: 2,
-            customerId: "customer-1",
+            status: "RESERVED",
             assignedWaiterId: "waiter-1"
         )
     )

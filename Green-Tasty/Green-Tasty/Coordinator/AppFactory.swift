@@ -81,7 +81,7 @@ struct AppFactory {
     
     private func makeReservationView(with parameters: ReservationParameters) -> some View {
         let viewModel = BookTableViewModel(
-            bookingManager: LIVE_BookingManager(),
+            bookingManager: MOCK_BookingManager(),
             coordinator: coordinator,
             parameters: parameters
         )
