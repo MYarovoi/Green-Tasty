@@ -63,6 +63,8 @@ final class BookTableViewModel {
         do {
             try await bookingManager.cancelReservation(reservationId: reservationId)
             currentReservationId = nil
+            
+            print("DEBUG: reservation cancelled: \(reservationId)")
         } catch {
             print("DEBUG: Failed to cancel reservation: \(error)")
             throw error
