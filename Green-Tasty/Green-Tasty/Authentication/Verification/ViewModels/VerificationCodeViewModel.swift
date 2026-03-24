@@ -24,14 +24,17 @@ final class VerificationCodeViewModel {
     var remainingSeconds = Constants.resendSeconds
     var isCodeExpired = false
     
+    private let authManager: AuthManagerProtocol
     private let coordinator: AppCoordinator
     private var countdownTask: Task<Void, Never>?
     
     init(
         email: String,
+        authManager: AuthManagerProtocol,
         coordinator: AppCoordinator
     ) {
         self.email = email
+        self.authManager = authManager
         self.coordinator = coordinator
     }
     
@@ -69,6 +72,7 @@ final class VerificationCodeViewModel {
     
     func continueTapped() {
         showValidation = true
+        generalErrorMessage = nil
         
         guard codeError == nil else {
             return
@@ -79,7 +83,9 @@ final class VerificationCodeViewModel {
             return
         }
         
-        coordinator.setRoot(.login(showRegistrationSuccess: true))
+        Task {
+            await confirmEmail()
+        }
     }
     
     func resendTapped() {
@@ -101,6 +107,27 @@ final class VerificationCodeViewModel {
             generalErrorMessage = nil
         }
     }
+    
+    private func confirmEmail() async {
+        isLoading = true
+        defer { isLoading = false }
+        
+        do {
+            let request = ConfirmEmailRequest(
+                email: email,
+                code: code.trimmingCharacters(in: .whitespacesAndNewlines)
+            )
+            
+            _ = try await authManager.confirmEmail(request: request)
+            
+            coordinator.setRoot(.login(showRegistrationSuccess: true))
+        } catch let error as AuthError {
+            generalErrorMessage = error.errorDescription
+        } catch {
+            generalErrorMessage = error.localizedDescription
+        }
+    }
+
     
     private func startCountdown() {
         countdownTask?.cancel()

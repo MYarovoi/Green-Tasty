@@ -10,6 +10,7 @@ import Foundation
 protocol AuthManagerProtocol {
     func signIn(request: SignInRequest) async throws -> SignInResponse
     func signUp(request: SignUpRequest) async throws -> SignupSuccessResponse
+    func confirmEmail(request: ConfirmEmailRequest) async throws -> ConfirmEmailResponse
 }
 
 enum AuthError: LocalizedError {
@@ -45,7 +46,10 @@ private struct MockSignUpRequest: Decodable {
     let lastName: String?
     let email: String
     let password: String?
-    let confirmPassword: String?
+}
+
+private struct AuthErrorResponse: Decodable {
+    let message: String?
 }
 
 final class MOCK_AuthManager: AuthManagerProtocol {
@@ -87,7 +91,127 @@ final class MOCK_AuthManager: AuthManagerProtocol {
         
         return SignupSuccessResponse(
             message: "User registered successfully",
-            userId: UUID().uuidString
+            userId: UUID().uuidString,
+            accessToken: "mock_signup_access_token"
         )
+    }
+    
+    func confirmEmail(request: ConfirmEmailRequest) async throws -> ConfirmEmailResponse {
+        guard !request.code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AuthError.serverMessage("Verification code is required")
+        }
+        
+        return ConfirmEmailResponse(message: "Email confirmed successfully")
+    }
+}
+
+final class LIVE_AuthManager: AuthManagerProtocol {
+    private let baseURL = "https://1ohgbb452d.execute-api.eu-west-2.amazonaws.com/api"
+    private let decoder = JSONDecoder()
+    private let encoder = JSONEncoder()
+    
+    func signIn(request: SignInRequest) async throws -> SignInResponse {
+        return try await MOCK_AuthManager().signIn(request: request)
+    }
+    
+    func signUp(request: SignUpRequest) async throws -> SignupSuccessResponse {
+        let url = try makeURL(path: "/auth/signup")
+        print("SIGN UP URL:", url.absoluteString)
+        
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.httpBody = try encoder.encode(request)
+        
+        let body = String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil"
+        print("SIGN UP BODY:", body)
+        
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        return try handleSignUpResponse(data: data, response: response)
+    }
+    
+    func confirmEmail(request: ConfirmEmailRequest) async throws -> ConfirmEmailResponse {
+        let url = try makeURL(path: "/auth/confirm")
+        print("CONFIRM URL:", url.absoluteString)
+        
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.httpBody = try encoder.encode(request)
+        
+        print("CONFIRM BODY:", String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil")
+        
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        return try handleConfirmResponse(data: data, response: response)
+    }
+    
+    private func makeURL(path: String) throws -> URL {
+        guard let url = URL(string: "\(baseURL)\(path)") else {
+            throw URLError(.badURL)
+        }
+        
+        return url
+    }
+    
+    private func handleSignUpResponse(data: Data, response: URLResponse) throws -> SignupSuccessResponse {
+        let httpResponse = try validatedHTTPResponse(response)
+        
+        print("SIGN UP STATUS:", httpResponse.statusCode)
+        print("SIGN UP HEADERS:", httpResponse.allHeaderFields)
+        print("SIGN UP RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
+        
+        switch httpResponse.statusCode {
+        case 200...299:
+            do {
+                return try decoder.decode(SignupSuccessResponse.self, from: data)
+            } catch {
+                print("SIGN UP DECODING ERROR:", error)
+                throw AuthError.invalidResponse
+            }
+        case 409:
+            throw AuthError.emailAlreadyExists
+        default:
+            throw mappedServerError(from: data)
+        }
+    }
+    
+    private func handleConfirmResponse(data: Data, response: URLResponse) throws -> ConfirmEmailResponse {
+        let httpResponse = try validatedHTTPResponse(response)
+        
+        print("CONFIRM STATUS:", httpResponse.statusCode)
+        print("CONFIRM HEADERS:", httpResponse.allHeaderFields)
+        print("CONFIRM RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
+        
+        switch httpResponse.statusCode {
+        case 200...299:
+            if data.isEmpty {
+                return ConfirmEmailResponse(message: nil)
+            }
+            
+            return (try? decoder.decode(ConfirmEmailResponse.self, from: data))
+                ?? ConfirmEmailResponse(message: nil)
+        default:
+            throw mappedServerError(from: data)
+        }
+    }
+    
+    private func validatedHTTPResponse(_ response: URLResponse) throws -> HTTPURLResponse {
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        return httpResponse
+    }
+    
+    private func mappedServerError(from data: Data) -> AuthError {
+        if let errorResponse = try? decoder.decode(AuthErrorResponse.self, from: data),
+           let message = errorResponse.message,
+           !message.isEmpty {
+            return .serverMessage(message)
+        }
+        
+        return .invalidResponse
     }
 }

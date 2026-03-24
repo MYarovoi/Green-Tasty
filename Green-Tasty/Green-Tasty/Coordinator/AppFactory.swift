@@ -65,17 +65,18 @@ struct AppFactory {
     }
     
     private func makeVerificationCodeView(context: VerificationContext) -> some View {
-         let viewModel = VerificationCodeViewModel(
+        let viewModel = VerificationCodeViewModel(
             email: context.email,
+            authManager: LIVE_AuthManager(),
             coordinator: coordinator
-            )
+        )
         
         return VerificationCodeView(viewModel: viewModel)
     }
     
     private func makeRegistrationView() -> some View {
         let viewModel = CreateAccountViewModel(
-            authManager: MOCK_AuthManager(),
+            authManager: LIVE_AuthManager(),
             validator: RegistrationValidator(),
             coordinator: coordinator
         )

@@ -138,13 +138,16 @@ final class CreateAccountViewModel {
             firstName: firstName,
             lastName: lastName,
             email: email,
-            password: password,
-            confirmPassword: confirmPassword
+            password: password
         )
         
         do {
             _ = try await authManager.signUp(request: request)
-            coordinator.push(.verificationCode(context: VerificationContext(email: email)))
+            coordinator.push(
+                .verificationCode(
+                    context: VerificationContext(email: email)
+                )
+            )
         } catch let error as AuthError {
             generalErrorMessage = error.errorDescription
         } catch {
