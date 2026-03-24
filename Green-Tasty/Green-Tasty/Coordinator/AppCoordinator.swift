@@ -12,10 +12,10 @@ import Observation
 @Observable
 final class AppCoordinator {
     var path = NavigationPath()
-    var root: AppRoute = .login
+    var root: AppRoute = .login()
     var sheet: AppRoute?
     
-    init(root: AppRoute = .login) {
+    init(root: AppRoute = .login()) {
         self.root = root
     }
     

@@ -14,8 +14,11 @@ struct AppFactory {
     @ViewBuilder
     func makeView(for route: AppRoute) -> some View {
         switch route {
-        case .login:
-            makeLoginView()
+        case .login(let showRegistrationSuccess):
+            makeLoginView(showRegistrationSuccess: showRegistrationSuccess)
+            
+        case .verificationCode(let context):
+            makeVerificationCodeView(context: context)
             
         case .registration:
             makeRegistrationView()
@@ -49,15 +52,25 @@ struct AppFactory {
         }
     }
     
-    private func makeLoginView() -> some View {
+    private func makeLoginView(showRegistrationSuccess: Bool) -> some View {
         let viewModel = LoginViewModel(
             authManager: MOCK_AuthManager(),
             validator: LoginValidator(),
             sessionManager: sessionManager,
-            coordinator: coordinator
+            coordinator: coordinator,
+            showsRegistrationSuccessBanner: showRegistrationSuccess
         )
         
         return LoginView(viewModel: viewModel)
+    }
+    
+    private func makeVerificationCodeView(context: VerificationContext) -> some View {
+         let viewModel = VerificationCodeViewModel(
+            email: context.email,
+            coordinator: coordinator
+            )
+        
+        return VerificationCodeView(viewModel: viewModel)
     }
     
     private func makeRegistrationView() -> some View {
