@@ -10,7 +10,7 @@ import SwiftUI
 struct CreateAccountView: View {
     private typealias UI = LayoutConstants.Authentication
     
-    @Bindable var viewModel: CreateAccountViewModel
+    @State var viewModel: CreateAccountViewModel
     
     var body: some View {
         ScrollView {

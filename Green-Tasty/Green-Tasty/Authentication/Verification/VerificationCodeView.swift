@@ -10,7 +10,7 @@ import SwiftUI
 struct VerificationCodeView: View {
     private typealias UI = LayoutConstants.Authentication
     
-    @Bindable var viewModel: VerificationCodeViewModel
+    @State var viewModel: VerificationCodeViewModel
     
     var body: some View {
         ScrollView {
