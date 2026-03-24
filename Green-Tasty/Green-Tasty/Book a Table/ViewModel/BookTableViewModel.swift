@@ -14,6 +14,8 @@ final class BookTableViewModel {
     
     var parameters: ReservationParameters
     
+    var alert: AppAlert?
+    
     private var currentReservationId: String?
     var timeFromIsExtended: Bool = false
     
@@ -52,19 +54,34 @@ final class BookTableViewModel {
     
     func cancelReservation() async throws {
         guard let reservationId = currentReservationId else {
-            print("DEBUG: No reservation ID available")
-            throw BookingError.serverMessage("No reservation to cancel")
-        }
-        
-        do {
-            try await bookingManager.cancelReservation(reservationId: reservationId)
-            currentReservationId = nil
-            
-            print("DEBUG: reservation cancelled: \(reservationId)")
-        } catch {
-            print("DEBUG: Failed to cancel reservation: \(error)")
-            throw error
-        }
+                    alert = AppAlert(
+                        title: "Error",
+                        message: "No reservation to cancel"
+                    )
+                    return
+                }
+                
+                do {
+                    try await bookingManager.cancelReservation(reservationId: reservationId)
+                    currentReservationId = nil
+                    
+                    alert = AppAlert(
+                        title: "Reservation Canceled",
+                        message: "Your reservation has been canceled successfully."
+                    )
+                    
+                    coordinator.dismissSheet()
+                    coordinator.popToRoot()
+                    
+                    print("DEBUG: reservation cancelled: \(reservationId)")
+                } catch {
+                    alert = AppAlert(
+                        title: "Cancellation Failed",
+                        message: error.localizedDescription
+                    )
+                    
+                    print("DEBUG: Failed to cancel reservation: \(error)")
+                }
     }
 }
 

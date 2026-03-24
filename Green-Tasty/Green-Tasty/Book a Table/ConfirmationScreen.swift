@@ -10,7 +10,7 @@ import SwiftUI
 struct ConfirmationScreen: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: BookTableViewModel
+    @Bindable var viewModel: BookTableViewModel
     let bookingResponse: BookingResponse
     
     var body: some View {
@@ -27,6 +27,13 @@ private extension ConfirmationScreen {
             bookingInfo
             text
             buttons
+        }
+        .alert(item: $viewModel.alert) { alert in
+            Alert(
+                    title: Text(alert.title),
+                    message: Text(alert.message),
+                    dismissButton: .default(Text("OK"))
+                )
         }
         .padding()
         .background(Color("NeutralNeutral 100"))
