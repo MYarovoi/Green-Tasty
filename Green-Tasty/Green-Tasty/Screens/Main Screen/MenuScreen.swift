@@ -1,0 +1,64 @@
+//
+//  MenuScreen.swift
+//  Green-Tasty
+//
+//  Created by Mykyta Yarovoi on 25.03.2026.
+//
+
+import SwiftUI
+
+struct MenuScreen: View {
+    private typealias UI = LayoutConstants
+    
+    let viewModel: MainScreenViewModel
+    
+    var body: some View {
+        screen
+    }
+}
+
+private extension MenuScreen {
+    @ViewBuilder
+    private var header: some View {
+        ZStack {
+            Image("bookingScreenBackground")
+                .resizable()
+                .scaledToFill()
+                .frame(height: UI.Menu.imageHeight)
+                .frame(maxWidth: .infinity)
+                .overlay(Color("BookingBackground").opacity(0.7))
+                .clipped()
+                .ignoresSafeArea(edges: .top)
+            
+            VStack(spacing: UI.Menu.spacing) {
+                Button {
+                    viewModel.coordinator.pop()
+                } label: {
+                    Image("Leading")
+                    Spacer()
+                }
+                HStack {
+                    Text("Menu")
+                        .font(.custom("Poppins-Medium", size: UI.titleFontSize))
+                        .foregroundStyle(Color("Green200"))
+                    Spacer()
+                }
+            }
+            .padding()
+            .safeAreaPadding(.top)
+        }
+    }
+    
+    private var screen: some View {
+        ScrollView {
+            header
+            MostPopularDishes(viewModel: viewModel)
+        }
+        .scrollIndicators(.hidden)
+        .ignoresSafeArea(edges: .top)
+    }
+}
+
+#Preview {
+    MenuScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+}
