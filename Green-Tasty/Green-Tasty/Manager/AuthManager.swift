@@ -90,9 +90,7 @@ final class MOCK_AuthManager: AuthManagerProtocol {
         }
         
         return SignupSuccessResponse(
-            message: "User registered successfully",
-            userId: UUID().uuidString,
-            accessToken: "mock_signup_access_token"
+            message: "User registered successfully"
         )
     }
     
