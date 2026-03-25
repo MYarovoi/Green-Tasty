@@ -10,7 +10,7 @@ import SwiftUI
 struct LoginView: View {
     private typealias UI = LayoutConstants.Authentication
     
-    @State var viewModel: LoginViewModel
+    @Bindable var viewModel: LoginViewModel
     
     var body: some View {
         ScrollView {
@@ -24,6 +24,7 @@ struct LoginView: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: UI.contentSpacing) {
             header
+            successBanner
             lockedBanner
             emailField
             passwordField
@@ -34,6 +35,7 @@ struct LoginView: View {
         .padding(.vertical, UI.verticalPadding)
         .animation(.easeInOut(duration: 0.2), value: viewModel.isAccountLocked)
         .animation(.easeInOut(duration: 0.2), value: viewModel.generalErrorMessage)
+        .animation(.easeInOut(duration: 0.2), value: viewModel.showsRegistrationSuccessBanner)
     }
     
     private var header: some View {
@@ -58,6 +60,19 @@ struct LoginView: View {
                     width: UI.logoSize,
                     height: UI.logoSize
                 )
+        }
+    }
+    
+    @ViewBuilder
+    private var successBanner: some View {
+        if viewModel.showsRegistrationSuccessBanner {
+            AuthNotificationBanner(
+                title: "Success",
+                message: "Your account has been created successfully.\nPlease sign in with your details."
+            ) {
+                viewModel.dismissRegistrationSuccessBanner()
+            }
+            .transition(.opacity.combined(with: .move(edge: .top)))
         }
     }
     

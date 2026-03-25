@@ -56,8 +56,10 @@ final class BookTableViewModel {
         guard let reservationId = currentReservationId else {
                     alert = AppAlert(
                         title: "Error",
-                        message: "No reservation to cancel"
-                    )
+                        message: "No reservation to cancel", onConfirm: { [weak coordinator] in
+                            coordinator?.dismissSheet()
+                            coordinator?.popToRoot()
+                        })
                     return
                 }
                 
@@ -67,19 +69,20 @@ final class BookTableViewModel {
                     
                     alert = AppAlert(
                         title: "Reservation Canceled",
-                        message: "Your reservation has been canceled successfully."
-                    )
-                    
-                    coordinator.dismissSheet()
-                    coordinator.popToRoot()
-                    
+                        message: "Your reservation has been canceled successfully.", onConfirm: { [weak coordinator] in
+                            coordinator?.dismissSheet()
+                            coordinator?.popToRoot()
+                        })
+
                     print("DEBUG: reservation cancelled: \(reservationId)")
                 } catch {
                     alert = AppAlert(
                         title: "Cancellation Failed",
-                        message: error.localizedDescription
-                    )
-                    
+                        message: error.localizedDescription, onConfirm: { [weak coordinator] in
+                            coordinator?.dismissSheet()
+                            coordinator?.popToRoot()
+                        })
+
                     print("DEBUG: Failed to cancel reservation: \(error)")
                 }
     }

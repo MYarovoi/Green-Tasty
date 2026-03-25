@@ -32,7 +32,9 @@ private extension ConfirmationScreen {
             Alert(
                     title: Text(alert.title),
                     message: Text(alert.message),
-                    dismissButton: .default(Text("OK"))
+                    dismissButton: .default(Text("OK")) {
+                        alert.onConfirm()
+                    }
                 )
         }
         .padding()

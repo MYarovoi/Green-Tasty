@@ -42,6 +42,43 @@ struct LayoutConstants {
         static let rowSpacing: CGFloat = 4
     }
     
+    enum Verification {
+        static let descriptionSpacing: CGFloat = 8
+        static let footerTopSpacing: CGFloat = 4
+        static let resendRowSpacing: CGFloat = 4
+    }
+
+    enum Banner {
+        static let cornerRadius: CGFloat = 8
+        static let iconSize: CGFloat = 20
+        static let closeIconSize: CGFloat = 16
+        static let contentSpacing: CGFloat = 8
+    }
+    
+    enum Captcha {
+        static let cornerRadius: CGFloat = 8
+        static let imageHeight: CGFloat = 80
+        static let maxWidth: CGFloat = 190
+        
+        static let titleFontSize: CGFloat = 34
+        static let letterSpacing: CGFloat = 2
+        static let textRotation: Double = -4
+        
+        static let lineHeight: CGFloat = 4
+        static let firstLineWidth: CGFloat = 120
+        static let secondLineWidth: CGFloat = 95
+        
+        static let firstLineRotation: Double = -18
+        static let secondLineRotation: Double = 14
+        
+        static let firstLineOffsetX: CGFloat = -8
+        static let firstLineOffsetY: CGFloat = 2
+        static let secondLineOffsetX: CGFloat = 14
+        static let secondLineOffsetY: CGFloat = -6
+        
+        static let linesOpacity: CGFloat = 0.85
+    }
+    
     enum ConfirmationButton {
         static let buttonWidth: CGFloat = 370
     }

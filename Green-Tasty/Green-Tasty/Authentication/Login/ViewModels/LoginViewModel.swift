@@ -20,6 +20,7 @@ final class LoginViewModel {
     var generalErrorMessage: String?
     var isAccountLocked = false
     var isLoading = false
+    var showsRegistrationSuccessBanner: Bool
         
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
@@ -30,12 +31,18 @@ final class LoginViewModel {
         authManager: AuthManagerProtocol,
         validator: AuthValidationProviding,
         sessionManager: SessionManagerProtocol,
-        coordinator: AppCoordinator
+        coordinator: AppCoordinator,
+        showsRegistrationSuccessBanner: Bool = false
     ) {
         self.authManager = authManager
         self.validator = validator
         self.sessionManager = sessionManager
         self.coordinator = coordinator
+        self.showsRegistrationSuccessBanner = showsRegistrationSuccessBanner
+    }
+    
+    func dismissRegistrationSuccessBanner() {
+        showsRegistrationSuccessBanner = false
     }
     
     var emailError: String? {
