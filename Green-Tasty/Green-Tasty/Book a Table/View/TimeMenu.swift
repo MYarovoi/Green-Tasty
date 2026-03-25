@@ -14,12 +14,14 @@ struct TimeMenu: View {
     let action: (String) -> Void
     
     var body: some View {
-        VStack {
-            ForEach(availableTime, id: \.self) { time in
-                TimeMenuCell(slotTime: time, action: action)
+        ScrollView {
+            LazyVStack {
+                ForEach(availableTime, id: \.self) { time in
+                    TimeMenuCell(slotTime: time, action: action)
+                }
             }
+            .padding()
         }
-        .padding()
         .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
         .overlay {
             RoundedRectangle(cornerRadius: UI.buttonCornerRadius)

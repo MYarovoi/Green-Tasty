@@ -20,7 +20,7 @@ final class CheckTablesViewModel {
     var isExpandedTimeMenu: Bool = false
     var isExpandedMoreButton: Bool = false
     
-    var slotPairs: [(String, String)] {
+    var slotPairs: [TimeSlot] {
         let slots = availableTables
             .flatMap { $0.availableSlots }
             .sorted()
@@ -33,7 +33,7 @@ final class CheckTablesViewModel {
                 let startDate = start.toDate()!
                 let endDate = startDate.addingTimeInterval(90 * 60)
                 
-                return (start, endDate.toString)
+                return TimeSlot(startTime: start, endTime: endDate.toString)
             }
     }
     
@@ -114,6 +114,15 @@ final class CheckTablesViewModel {
     func formatSlot(_ slot: String) -> String {
         guard let date = slotInputFormatter.date(from: slot) else { return slot }
         return slotOutputFormatter.string(from: date)
+    }
+    
+    func makeReservationParameters(for table: TableAvailability, timeFrom: String) -> ReservationParameters {
+        ReservationParameters(
+            table: table,
+            date: dateString,
+            guestsNumber: guestCount,
+            timeFrom: timeFrom
+        )
     }
     
     func confirmSelection() {

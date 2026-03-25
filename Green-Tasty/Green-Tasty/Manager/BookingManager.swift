@@ -19,9 +19,9 @@ final class MOCK_BookingManager: BookingManagerProtocol {
         }
         
         let data = try Data(contentsOf: url)
-        let reservation = try JSONDecoder().decode(BookingResponse.self, from: data)
+        let reservation = try JSONDecoder().decode(CreateBookingResponse.self, from: data)
         
-        return reservation
+        return reservation.data
     }
     
     func cancelReservation(reservationId: String) async throws {

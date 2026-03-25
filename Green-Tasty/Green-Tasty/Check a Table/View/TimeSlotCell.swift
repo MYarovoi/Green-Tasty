@@ -17,11 +17,7 @@ struct TimeSlotCell: View {
     
     var body: some View {
         Button {
-            viewModel.coordinator.presentSheet(.reservationForm(reservationParameters: ReservationParameters(
-                table: table,
-                date: viewModel.dateString,
-                guestsNumber: viewModel.guestCount,
-                timeFrom: startTime)))
+            presentReservationForm()
         } label: {
             HStack {
                 Image("Clock")
@@ -44,6 +40,13 @@ struct TimeSlotCell: View {
                     .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
             }
         }
+    }
+    
+    // MARK: - Private Methods
+    
+    private func presentReservationForm() {
+        let parameters = viewModel.makeReservationParameters(for: table, timeFrom: startTime)
+        viewModel.coordinator.presentSheet(.reservationForm(reservationParameters: parameters))
     }
 }
 

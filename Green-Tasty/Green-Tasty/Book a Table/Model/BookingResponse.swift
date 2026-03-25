@@ -15,14 +15,14 @@ struct CreateBookingResponse: Codable {
 
 struct BookingResponse: Codable, Hashable {
     let reservationId: String
-    let status: String
+    let customerId: String
     let locationId: String
     let tableNumber: Int
     let date: String
     let timeFrom: String
     let timeTo: String
     let guestsNumber: Int
-    let customerId: String
+    let status: String
     let assignedWaiterId: String
 }
 
