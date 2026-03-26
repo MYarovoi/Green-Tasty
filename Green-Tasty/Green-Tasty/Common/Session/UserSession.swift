@@ -9,4 +9,5 @@ import Foundation
 
 struct UserSession {
     let accessToken: String
+    let user: AuthorizedUser
 }

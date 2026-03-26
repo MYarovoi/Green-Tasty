@@ -12,7 +12,7 @@ protocol SessionManagerProtocol: AnyObject {
     var session: UserSession? { get }
     var isAuthorized: Bool { get }
     
-    func startSession(accessToken: String)
+    func startSession(accessToken: String, idToken: String?, user: AuthorizedUser)
     func endSession()
 }
 
@@ -29,18 +29,40 @@ final class SessionManager: SessionManagerProtocol {
     init(tokenStorage: TokenStorageProtocol) {
         self.tokenStorage = tokenStorage
         
-        if let token = tokenStorage.loadAccessToken() {
-            session = UserSession(accessToken: token)
+        if let accessToken = tokenStorage.loadAccessToken() {
+            let idToken = tokenStorage.loadIDToken()
+            let payload = JWTDecoder.decodePayload(idToken ?? accessToken)
+            let groups = payload?["cognito:groups"] as? [String]
+
+            let role: UserRole?
+            if let groups, groups.contains(UserRole.customer.rawValue) {
+                role = .customer
+            } else {
+                role = nil
+            }
+
+            session = UserSession(
+                accessToken: accessToken,
+                user: AuthorizedUser(role: role)
+            )
         }
     }
     
-    func startSession(accessToken: String) {
+    func startSession(accessToken: String, idToken: String?, user: AuthorizedUser) {
         tokenStorage.saveAccessToken(accessToken)
-        session = UserSession(accessToken: accessToken)
+        
+        if let idToken {
+            tokenStorage.saveIDToken(idToken)
+        } else {
+            tokenStorage.clearIDToken()
+        }
+        
+        session = UserSession(accessToken: accessToken, user: user)
     }
     
     func endSession() {
         tokenStorage.clearAccessToken()
+        tokenStorage.clearIDToken()
         session = nil
     }
 }
@@ -52,8 +74,8 @@ final class MOCK_SessionManager: SessionManagerProtocol {
         session != nil
     }
     
-    func startSession(accessToken: String) {
-        session = UserSession(accessToken: accessToken)
+    func startSession(accessToken: String, idToken: String?, user: AuthorizedUser) {
+        session = UserSession(accessToken: accessToken, user: user)
     }
     
     func endSession() {

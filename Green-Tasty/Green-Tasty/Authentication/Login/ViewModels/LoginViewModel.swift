@@ -89,7 +89,26 @@ final class LoginViewModel {
             let request = SignInRequest(email: email, password: password)
             let response = try await authManager.signIn(request: request)
             
-            sessionManager.startSession(accessToken: response.accessToken)
+            let tokenForRole = response.idToken ?? response.accessToken
+            let payload = JWTDecoder.decodePayload(tokenForRole)
+            let groups = payload?["cognito:groups"] as? [String]
+            
+            let role: UserRole?
+            if let groups, groups.contains(UserRole.customer.rawValue) {
+                role = .customer
+            } else {
+                role = nil
+            }
+            
+            let user = AuthorizedUser(role: role)
+            
+            sessionManager.startSession(
+                accessToken: response.accessToken,
+                idToken: response.idToken,
+                user: user
+            )
+            print("LOGIN ROLE:", user.role?.rawValue ?? "nil")
+            
             coordinator.setRoot(.mainTabs)
         } catch let error as AuthError {
             switch error {

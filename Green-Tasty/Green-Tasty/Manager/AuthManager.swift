@@ -72,8 +72,8 @@ final class MOCK_AuthManager: AuthManagerProtocol {
         
         return SignInResponse(
             accessToken: "mock_access_token",
-            username: "Demo User",
-            role: "CLIENT"
+            idToken: "mock_id_token",
+            refreshToken: "mock_refresh_token"
         )
     }
     
@@ -109,7 +109,17 @@ final class LIVE_AuthManager: AuthManagerProtocol {
     private let encoder = JSONEncoder()
     
     func signIn(request: SignInRequest) async throws -> SignInResponse {
-        return try await MOCK_AuthManager().signIn(request: request)
+        let url = try makeURL(path: "/auth/signin")
+        print("SIGN IN URL:", url.absoluteString)
+        
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.httpBody = try encoder.encode(request)
+        
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        return try handleSignInResponse(data: data, response: response)
     }
     
     func signUp(request: SignUpRequest) async throws -> SignupSuccessResponse {
@@ -190,6 +200,28 @@ final class LIVE_AuthManager: AuthManagerProtocol {
             
             return (try? decoder.decode(ConfirmEmailResponse.self, from: data))
                 ?? ConfirmEmailResponse(message: nil)
+        default:
+            throw mappedServerError(from: data)
+        }
+    }
+    
+    private func handleSignInResponse(data: Data, response: URLResponse) throws -> SignInResponse {
+        let httpResponse = try validatedHTTPResponse(response)
+        
+        print("SIGN IN STATUS:", httpResponse.statusCode)
+        
+        switch httpResponse.statusCode {
+        case 200...299:
+            do {
+                return try decoder.decode(SignInResponse.self, from: data)
+            } catch {
+                print("SIGN IN DECODING ERROR:", error)
+                throw AuthError.invalidResponse
+            }
+        case 401:
+            throw AuthError.invalidCredentials
+        case 423:
+            throw AuthError.accountLocked
         default:
             throw mappedServerError(from: data)
         }

@@ -54,7 +54,7 @@ struct AppFactory {
     
     private func makeLoginView(showRegistrationSuccess: Bool) -> some View {
         let viewModel = LoginViewModel(
-            authManager: MOCK_AuthManager(),
+            authManager: LIVE_AuthManager(),
             validator: LoginValidator(),
             sessionManager: sessionManager,
             coordinator: coordinator,
