@@ -8,5 +8,7 @@
 import Foundation
 
 struct AuthorizedUser {
+    let id: String?
+    let email: String?
     let role: UserRole?
 }

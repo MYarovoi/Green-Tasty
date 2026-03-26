@@ -32,7 +32,10 @@ final class SessionManager: SessionManagerProtocol {
         if let accessToken = tokenStorage.loadAccessToken() {
             let idToken = tokenStorage.loadIDToken()
             let payload = JWTDecoder.decodePayload(idToken ?? accessToken)
+            
             let groups = payload?["cognito:groups"] as? [String]
+            let email = payload?["email"] as? String
+            let id = payload?["sub"] as? String
 
             let role: UserRole?
             if let groups, groups.contains(UserRole.customer.rawValue) {
@@ -40,10 +43,17 @@ final class SessionManager: SessionManagerProtocol {
             } else {
                 role = nil
             }
+            
+            let user = AuthorizedUser(
+                id: id,
+                email: email,
+                role: role
+            )
 
             session = UserSession(
                 accessToken: accessToken,
-                user: AuthorizedUser(role: role)
+                idToken: idToken,
+                user: user
             )
         }
     }
@@ -57,7 +67,11 @@ final class SessionManager: SessionManagerProtocol {
             tokenStorage.clearIDToken()
         }
         
-        session = UserSession(accessToken: accessToken, user: user)
+        session = UserSession(
+            accessToken: accessToken,
+            idToken: idToken,
+            user: user
+        )
     }
     
     func endSession() {
@@ -75,7 +89,11 @@ final class MOCK_SessionManager: SessionManagerProtocol {
     }
     
     func startSession(accessToken: String, idToken: String?, user: AuthorizedUser) {
-        session = UserSession(accessToken: accessToken, user: user)
+        session = UserSession(
+            accessToken: accessToken,
+            idToken: idToken,
+            user: user
+        )
     }
     
     func endSession() {

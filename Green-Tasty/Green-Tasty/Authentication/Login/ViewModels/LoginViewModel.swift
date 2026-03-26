@@ -89,9 +89,12 @@ final class LoginViewModel {
             let request = SignInRequest(email: email, password: password)
             let response = try await authManager.signIn(request: request)
             
-            let tokenForRole = response.idToken ?? response.accessToken
-            let payload = JWTDecoder.decodePayload(tokenForRole)
+            let tokenForUserInfo = response.idToken ?? response.accessToken
+            let payload = JWTDecoder.decodePayload(tokenForUserInfo)
+            
             let groups = payload?["cognito:groups"] as? [String]
+            let email = payload?["email"] as? String
+            let id = payload?["sub"] as? String
             
             let role: UserRole?
             if let groups, groups.contains(UserRole.customer.rawValue) {
@@ -100,7 +103,11 @@ final class LoginViewModel {
                 role = nil
             }
             
-            let user = AuthorizedUser(role: role)
+            let user = AuthorizedUser(
+                id: id,
+                email: email,
+                role: role
+            )
             
             sessionManager.startSession(
                 accessToken: response.accessToken,
