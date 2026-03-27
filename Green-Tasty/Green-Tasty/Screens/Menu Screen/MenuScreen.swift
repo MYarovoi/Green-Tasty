@@ -7,6 +7,19 @@
 
 import SwiftUI
 
+enum Courses: String, CaseIterable {
+    case appetizers = "Appetizers"
+    case mains = "Main Cources"
+    case desserts = "Desserts"
+}
+
+enum SortByDish: String, CaseIterable {
+    case dietary = "Dietary Preferences"
+    case price = "Price"
+    case popularity = "Popularity"
+
+}
+
 struct MenuScreen: View {
     private typealias UI = LayoutConstants
     
@@ -52,7 +65,7 @@ private extension MenuScreen {
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(dishes: viewModel.dishes)
+            MostPopularDishes(dishes: viewModel.dishes, headerType: .menuPage)
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)

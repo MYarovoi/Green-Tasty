@@ -7,10 +7,17 @@
 
 import SwiftUI
 
+enum HeaderType {
+    case location
+    case mainPage
+    case menuPage
+}
+
 struct MostPopularDishes: View {
     private typealias UI = LayoutConstants
     
     let dishes: [Dish]
+    let headerType: HeaderType
     
     private let columns = [
         GridItem(.flexible(), spacing: 3),
@@ -23,11 +30,16 @@ struct MostPopularDishes: View {
 }
 
 private extension MostPopularDishes {
+    @ViewBuilder
     private var title: some View {
-        Text("Most Popular Dishes")
-            .font(.custom("Poppins-Medium", size: UI.mainScreenTitle))
-            .foregroundStyle(Color("NeutralNeutral 900"))
-            .padding()
+        switch headerType {
+        case .location:
+            titleText("Specialty Dishes")
+        case .mainPage:
+            titleText("Most Popular Dishes")
+        case .menuPage:
+            SelectionSection(sortCriteria: <#Binding<SortByDish>#>, selectedCourse: <#Binding<Courses>#>)
+        }
     }
     
     private var dishesView: some View {
@@ -45,6 +57,13 @@ private extension MostPopularDishes {
         }
         .background(Color("NeutralNeutral 100"))
     }
+    
+    private func titleText(_ text: String) -> some View {
+        Text(text)
+            .font(.custom("Poppins-Medium", size: UI.mainScreenTitle))
+            .foregroundStyle(Color("NeutralNeutral 900"))
+            .padding()
+    }
 }
 
 #Preview {
@@ -57,5 +76,5 @@ private extension MostPopularDishes {
         .init(name: "Fresh Stra9789wb5435erry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
         .init(name: "Fresh Str354awb345erry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
         .init(name: "Fresh Straw123be567rry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c")
-    ])
+    ], headerType: .location)
 }

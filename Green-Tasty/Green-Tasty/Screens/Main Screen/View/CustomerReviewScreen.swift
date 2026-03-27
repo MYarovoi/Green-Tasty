@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum SortBy: String, CaseIterable {
+enum SortByComments: String, CaseIterable {
     case topRatedFirst = "Top Rated First"
     case lowRatedFirst = "Low Rated First"
     case newestFirst = "Newest First"
@@ -17,7 +17,7 @@ enum SortBy: String, CaseIterable {
 struct CustomerReviewScreen: View {
     private typealias UI = LayoutConstants
     
-    @State private var sortCriteria: SortBy = .topRatedFirst
+    @State private var sortCriteria: SortByComments = .topRatedFirst
     @State private var isExpanded: Bool = false
     
     let viewModel: LocationScreenViewModel
@@ -35,45 +35,6 @@ private extension CustomerReviewScreen {
             .padding(.vertical)
     }
     
-    private var filter: some View {
-        HStack {
-            Text("Sort by:")
-                .font(.custom("Poppins-Medium", size: UI.fontSize))
-                .foregroundStyle(Color("NeutralNeutral 900"))
-            
-            Menu {
-                ForEach(SortBy.allCases, id: \.self) { option in
-                    Button {
-                        sortCriteria = option
-                    } label: {
-                        if sortCriteria == option {
-                            Label(option.rawValue, systemImage: "checkmark")
-                        } else {
-                            Text(option.rawValue)
-                        }
-                    }
-                }
-            } label: {
-                HStack {
-                    Text(sortCriteria.rawValue)
-                        .font(.custom("Poppins-SemiBold", size: UI.fontSize))
-                        .foregroundStyle(Color("Green200"))
-                    
-                    Spacer()
-                    
-                    Image(systemName: "chevron.down")
-                        .foregroundStyle(Color("Green200"))
-                }
-                .padding(UI.CustomerReview.filterPadding)
-                .overlay {
-                    RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                        .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
-                }
-            }
-        }
-        .padding(.bottom)
-    }
-    
     private var comments: some View {
         ForEach(viewModel.feedbacks) { review in
             ReviewCell(review: review)
@@ -85,7 +46,8 @@ private extension CustomerReviewScreen {
             title
             ServiceSegmentedControl()
                 .padding(.bottom)
-            filter
+            SortMenuView(selectedOption: $sortCriteria)
+                .padding(.bottom)
             comments
         }
         .background(Color("NeutralNeutral 100"))

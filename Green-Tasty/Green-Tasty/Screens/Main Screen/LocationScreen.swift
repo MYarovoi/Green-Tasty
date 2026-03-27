@@ -93,7 +93,7 @@ private extension LocationScreen {
                     .padding(.vertical)
                 info
                 image
-                MostPopularDishes(dishes: viewModel.specialDishes)
+                MostPopularDishes(dishes: viewModel.specialDishes, headerType: .location)
                 CustomerReviewScreen(viewModel: viewModel)
             }
         }
