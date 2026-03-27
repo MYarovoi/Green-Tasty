@@ -10,8 +10,8 @@ import SwiftUI
 struct LocationScreen: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: MainScreenViewModel
-    let restaurant: Restaurant
+    let viewModel: LocationScreenViewModel
+    let restaurant: Location
     
     var body: some View {
         screen
@@ -93,7 +93,7 @@ private extension LocationScreen {
                     .padding(.vertical)
                 info
                 image
-                MostPopularDishes(viewModel: viewModel)
+                MostPopularDishes(dishes: viewModel.specialDishes)
                 CustomerReviewScreen(viewModel: viewModel)
             }
         }
@@ -107,12 +107,14 @@ private extension LocationScreen {
 }
 
 #Preview {
-    LocationScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator()),
-                   restaurant: Restaurant(id: "loc-1",
-                                          address: "48 Rustaveli Avenue",
-                                          description: "Located on bustling Rustaveli Avenue, this branch offers a perfect mix of city energy and a cozy atmosphere. Known for our fresh, locally sourced dishes, we focus on health and sustainability, featuring Georgian cuisine with a modern twist. The menu includes vegetarian and vegan options, along with exclusive seasonal specials. With its spacious outdoor terrace, this location is ideal for both casual lunches and intimate dinners.",
-                                          totalCapacity: "30",
-                                          averageOccupancy: "70%",
-                                          imageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800",
-                                          rating: "4.5"))
+    LocationScreen(viewModel: LocationScreenViewModel(restaurantId: "loc-1", coordinator: AppCoordinator()),
+                   restaurant: Location(id: "loc-1",
+                                        name: "Avi Place",
+                                        address: "48 Rustaveli Avenue",
+                                        description: "Located on bustling Rustaveli Avenue, this branch offers a perfect mix of city energy and a cozy atmosphere. Known for our fresh, locally sourced dishes, we focus on health and sustainability, featuring Georgian cuisine with a modern twist. The menu includes vegetarian and vegan options, along with exclusive seasonal specials. With its spacious outdoor terrace, this location is ideal for both casual lunches and intimate dinners.",
+                                        photos: [""],
+                                        totalCapacity: "30",
+                                        averageOccupancy: "50%",
+                                        imageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800",
+                                        rating: "5"))
 }

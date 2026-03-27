@@ -27,10 +27,8 @@ private extension LocationsView {
     
     private var location: some View {
         ForEach(viewModel.locations) { location in
-            let id = location.id
-            
             Button {
-                viewModel.presentRestaurantDetails(restaurantId: id)
+                viewModel.presentRestaurantDetails(location)
             } label: {
                 LocationCell(location: location)
             }

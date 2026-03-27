@@ -10,7 +10,7 @@ import SwiftUI
 struct MostPopularDishes: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: MainScreenViewModel
+    let dishes: [Dish]
     
     private let columns = [
         GridItem(.flexible(), spacing: 3),
@@ -30,9 +30,9 @@ private extension MostPopularDishes {
             .padding()
     }
     
-    private var dishes: some View {
+    private var dishesView: some View {
         LazyVGrid(columns: columns, spacing: UI.MostPopularDishes.spacing) {
-            ForEach(viewModel.dishes, id: \.self) { dish in
+            ForEach(dishes, id: \.self) { dish in
                 DishCell(dish: dish)
             }
         }
@@ -41,12 +41,21 @@ private extension MostPopularDishes {
     private var screen: some View {
         VStack(alignment: .leading) {
             title
-            dishes
+            dishesView
         }
         .background(Color("NeutralNeutral 100"))
     }
 }
 
 #Preview {
-    MostPopularDishes(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+    MostPopularDishes(dishes: [
+        .init(name: "Fresh 123 Mi4nt Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
+        .init(name: "Fresh Straw43b5435erry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
+        .init(name: "Fresh Stra5wb345erry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
+        .init(name: "Fresh Strawbe567rry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
+        .init(name: "Fresh 123 M09int Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
+        .init(name: "Fresh Stra9789wb5435erry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
+        .init(name: "Fresh Str354awb345erry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
+        .init(name: "Fresh Straw123be567rry Mint Salad", price: "17 $", weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c")
+    ])
 }

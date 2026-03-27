@@ -10,7 +10,7 @@ import SwiftUI
 struct MenuScreen: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: MainScreenViewModel
+    let viewModel: MenuViewModel
     
     var body: some View {
         screen
@@ -52,7 +52,7 @@ private extension MenuScreen {
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(viewModel: viewModel)
+            MostPopularDishes(dishes: viewModel.dishes)
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
@@ -60,5 +60,5 @@ private extension MenuScreen {
 }
 
 #Preview {
-    MenuScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+    MenuScreen(viewModel: MenuViewModel(coordinator: AppCoordinator()))
 }

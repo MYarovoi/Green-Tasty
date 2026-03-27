@@ -56,7 +56,7 @@ private extension MainScreen {
                 MainHeader(title: "Green & Tasty")
                     .padding(.horizontal)
                 info
-                MostPopularDishes(viewModel: viewModel)
+                MostPopularDishes(dishes: viewModel.dishes)
                 LocationsView(viewModel: viewModel)
             }
         }

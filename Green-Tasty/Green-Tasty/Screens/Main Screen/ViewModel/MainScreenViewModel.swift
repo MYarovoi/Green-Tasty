@@ -20,8 +20,8 @@ final class MainScreenViewModel {
         coordinator.push(.menu)
     }
     
-    func presentRestaurantDetails(restaurantId: String) {
-        coordinator.push(.restaurantDetails(id: restaurantId))
+    func presentRestaurantDetails(_ location: Location) {
+        coordinator.push(.restaurantDetails(location: location))
     }
     
     var dishes: [Dish] = [

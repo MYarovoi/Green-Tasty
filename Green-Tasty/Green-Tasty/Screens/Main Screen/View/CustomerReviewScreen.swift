@@ -20,7 +20,7 @@ struct CustomerReviewScreen: View {
     @State private var sortCriteria: SortBy = .topRatedFirst
     @State private var isExpanded: Bool = false
     
-    let viewModel: MainScreenViewModel
+    let viewModel: LocationScreenViewModel
     
     var body: some View {
         screen
@@ -75,7 +75,7 @@ private extension CustomerReviewScreen {
     }
     
     private var comments: some View {
-        ForEach(viewModel.reviews) { review in
+        ForEach(viewModel.feedbacks) { review in
             ReviewCell(review: review)
         }
     }
@@ -93,5 +93,5 @@ private extension CustomerReviewScreen {
 }
 
 #Preview {
-    CustomerReviewScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+    CustomerReviewScreen(viewModel: LocationScreenViewModel(restaurantId: "loc-1", coordinator: AppCoordinator()))
 }

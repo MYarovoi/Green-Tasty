@@ -29,8 +29,8 @@ struct AppFactory {
         case .menu:
             makeMenuView()
             
-        case .restaurantDetails(let id):
-            Text("Restaurant details: \(id)")
+        case .restaurantDetails(let location):
+            makeRestaurantDetailsView(location)
             
         case .availableTables:
             Text("Available Tables View")
@@ -115,8 +115,13 @@ struct AppFactory {
     }
     
     private func makeMenuView() -> some View {
-        let vm = MainScreenViewModel(coordinator: AppCoordinator())
+        let vm = MenuViewModel(coordinator: AppCoordinator())
         return MenuScreen(viewModel: vm)
+    }
+    
+    private func makeRestaurantDetailsView(_ location: Location) -> some View {
+        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator)
+        return LocationScreen(viewModel: vm, restaurant: location)
     }
 }
 
