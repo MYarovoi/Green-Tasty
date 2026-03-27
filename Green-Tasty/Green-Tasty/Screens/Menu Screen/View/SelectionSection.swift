@@ -10,8 +10,8 @@ import SwiftUI
 struct SelectionSection: View {
     private typealias UI = LayoutConstants
     
-    @Binding var sortCriteria: SortByDish
-    @Binding var selectedCourse: Courses
+    @Binding var sortCriteria: SortByDish?
+    @Binding var selectedCourse: Courses?
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -37,13 +37,16 @@ struct SelectionSection: View {
                 }
             }
             
-            SortMenuView(selectedOption: $sortCriteria)
-                .padding(.top)
+            if let sortBinding = Binding($sortCriteria) {
+                SortMenuView(selectedOption: sortBinding)
+                    .padding(.top)
+            }
         }
+        .padding()
     }
 }
 
 #Preview {
-    SelectionSection(sortCriteria: .constant(.dietary),
-                     selectedCourse: .constant(.appetizers))
+    SelectionSection(sortCriteria: .constant(.dietary as SortByDish?),
+                     selectedCourse: .constant(.appetizers as Courses?))
 }

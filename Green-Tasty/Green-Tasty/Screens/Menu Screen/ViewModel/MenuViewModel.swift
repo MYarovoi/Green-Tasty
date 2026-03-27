@@ -10,6 +10,9 @@ import Foundation
 @Observable
 @MainActor
 final class MenuViewModel {
+    var sortCriteria: SortByDish? = .popularity
+    var selectedCourse: Courses? = .appetizers
+    
     let coordinator: AppCoordinator
     var dishes: [Dish] = []
     

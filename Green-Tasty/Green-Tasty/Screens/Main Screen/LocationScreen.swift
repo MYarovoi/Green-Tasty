@@ -10,7 +10,7 @@ import SwiftUI
 struct LocationScreen: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: LocationScreenViewModel
+    @State var viewModel: LocationScreenViewModel
     let restaurant: Location
     
     var body: some View {

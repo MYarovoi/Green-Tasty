@@ -39,7 +39,6 @@ private extension MainScreen {
             .padding(.top, UI.MainScreen.topPadding)
             .background(Color("NeutralNeutral 900"))
             .zIndex(1)
-
             
             Image("bookingScreenBackground")
                 .resizable()

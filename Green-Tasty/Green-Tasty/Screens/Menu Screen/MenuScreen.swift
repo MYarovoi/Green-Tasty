@@ -17,13 +17,13 @@ enum SortByDish: String, CaseIterable {
     case dietary = "Dietary Preferences"
     case price = "Price"
     case popularity = "Popularity"
-
+    
 }
 
 struct MenuScreen: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: MenuViewModel
+    @State var viewModel: MenuViewModel
     
     var body: some View {
         screen
@@ -65,7 +65,8 @@ private extension MenuScreen {
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(dishes: viewModel.dishes, headerType: .menuPage)
+            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, dishes: viewModel.dishes, headerType: .menuPage)
+            
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
@@ -73,5 +74,6 @@ private extension MenuScreen {
 }
 
 #Preview {
-    MenuScreen(viewModel: MenuViewModel(coordinator: AppCoordinator()))
+    let vm = MenuViewModel(coordinator: AppCoordinator())
+    MenuScreen(viewModel: vm)
 }
