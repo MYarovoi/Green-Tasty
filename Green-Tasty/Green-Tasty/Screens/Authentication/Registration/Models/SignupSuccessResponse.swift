@@ -8,6 +8,5 @@
 import Foundation
 
 struct SignupSuccessResponse: Decodable {
-    let message: String
-    let userId: String
+    let message: String?
 }

@@ -10,35 +10,8 @@ import SwiftUI
 struct ConfirmationScreen: View {
     private typealias UI = LayoutConstants
     
-    let viewModel: BookTableViewModel
+    @Bindable var viewModel: BookTableViewModel
     let bookingResponse: BookingResponse
-    
-    var formattedDate: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.timeZone = TimeZone.current
-        
-        guard let date = formatter.date(from: bookingResponse.date) else {
-            return bookingResponse.date
-        }
-        
-        let displayFormatter = DateFormatter()
-        displayFormatter.dateStyle = .long
-        displayFormatter.timeZone = TimeZone.current
-        displayFormatter.locale = Locale(identifier: "en_US")
-        
-        return displayFormatter.string(from: date)
-    }
-    
-    var bookingInterval: String {
-        guard let startTime = bookingResponse.timeFrom.toDate() else {
-            return ""
-        }
-        
-        let endTime = Calendar.current.date(byAdding: .minute, value: 90, to: startTime) ?? startTime
-        
-        return "\(startTime.toString) - \(endTime.toString)"
-    }
     
     var body: some View {
         screen
@@ -54,6 +27,15 @@ private extension ConfirmationScreen {
             bookingInfo
             text
             buttons
+        }
+        .alert(item: $viewModel.alert) { alert in
+            Alert(
+                    title: Text(alert.title),
+                    message: Text(alert.message),
+                    dismissButton: .default(Text("OK")) {
+                        alert.onConfirm()
+                    }
+                )
         }
         .padding()
         .background(Color("NeutralNeutral 100"))
@@ -88,9 +70,9 @@ private extension ConfirmationScreen {
         }
         .padding(.bottom)
         
-        VStack(alignment: .leading, spacing: UI.elementSpacing) {
-            ConfirmationCell(imageName: "Calendar_booking", title: formattedDate)
-            ConfirmationCell(imageName: "Clock_booking", title: bookingInterval)
+        VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
+            ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
+            ConfirmationCell(imageName: "Clock_booking", title: "\(bookingResponse.timeFrom) - \(bookingResponse.timeTo)")
             ConfirmationCell(imageName: "People_booking", title: "\(bookingResponse.guestsNumber) people")
             ConfirmationCell(imageName: "Table_booking", title: "Table #\(viewModel.table.tableNumber)")
         }
@@ -116,33 +98,43 @@ private extension ConfirmationScreen {
             }
             
             CancelButton(title: "Cancel Reservation") {
-                //TODO: - ADD ACTION
+                Task{
+                    try await viewModel.cancelReservation()
+                }
             }
         }
     }
 }
 
 #Preview {
-    ConfirmationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
-                                                     coordinator: AppCoordinator(),
-                                                     table: TableAvailability(locationId: "loc-1",
-                                                                              locationAddress: "48 Rustaveli Avenue",
-                                                                              tableNumber: 2,
-                                                                              capacity: 2,
-                                                                              availableSlots: [""]),
-                                                     date: "Oct 14, 2024",
-                                                     guestCount: 2,
-                                                     timeFrom: "12:00"),
-                       bookingResponse: BookingResponse(
-                        reservationId: "c5fef434-71f1-4faa-a34b-851e70963d36",
-                        status: "RESERVED",
-                        locationId: "loc-1",
-                        tableNumber: 2,
-                        date: "2026-03-20",
-                        timeFrom: "12:00",
-                        timeTo: "13:30",
-                        guestsNumber: 2,
-                        customerId: "customer-1",
-                        assignedWaiterId: "waiter-1"
-                       ))
+    ConfirmationScreen(
+        viewModel: BookTableViewModel(
+            bookingManager: MOCK_BookingManager(),
+            coordinator: AppCoordinator(),
+            parameters: ReservationParameters(
+                table: TableAvailability(
+                    locationId: "loc-1",
+                    locationAddress: "48 Rustaveli Avenue",
+                    tableNumber: 2,
+                    capacity: 2,
+                    availableSlots: ["12:00"]
+                ),
+                date: "2024-10-14",
+                guestsNumber: 2,
+                timeFrom: "12:00"
+            )
+        ),
+        bookingResponse: BookingResponse(
+            reservationId: "c5fef434-71f1-4faa-a34b-851e70963d36",
+            customerId: "customer-1", 
+            locationId: "loc-1",
+            tableNumber: 2,
+            date: "2026-03-20",
+            timeFrom: "12:00",
+            timeTo: "13:30",
+            guestsNumber: 2,
+            status: "RESERVED",
+            assignedWaiterId: "waiter-1"
+        )
+    )
 }

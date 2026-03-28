@@ -12,8 +12,6 @@ struct ReservationScreen: View {
     
     @State var viewModel: BookTableViewModel
     
-    let table: TableAvailability
-    
     var body: some View {
         screen
     }
@@ -30,7 +28,7 @@ private extension ReservationScreen {
     
     @ViewBuilder
     private var textInfo: some View {
-        Text("You are making a reservation at \(Text(table.locationAddress).fontWeight(.semibold)), \(Text("Table \(table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.formattedDate).fontWeight(.semibold))")
+        Text("You are making a reservation at \(Text(viewModel.table.locationAddress).fontWeight(.semibold)), \(Text("Table \(viewModel.table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.parameters.date).fontWeight(.semibold))")
             .font(.custom("Poppins-Light", size: UI.fontSize))
         
         Text("Guests")
@@ -40,7 +38,7 @@ private extension ReservationScreen {
         
         VStack(alignment: .leading, spacing: UI.elementSpacing) {
             Text("Please specify the number of guests.")
-            Text("Table seating capacity: 4 people")
+            Text("Table seating capacity: \(viewModel.table.capacity) people")
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
         
@@ -61,14 +59,13 @@ private extension ReservationScreen {
         VStack(spacing: UI.ReservationScreen.stackSpacing) {
             VStack(alignment: .leading, spacing: UI.ReservationScreen.spacing) {
                 Text("From")
-                TimeMenuPlaceholder(lable: viewModel.formattedTimeFrom,
+                TimeMenuPlaceholder(lable: viewModel.parameters.timeFrom,
                                     isExpanded: viewModel.timeFromIsExtended) {
                     viewModel.timeFromIsExtended.toggle()
-                    viewModel.timeToIsExtended = false
                 }
                 
                 if viewModel.timeFromIsExtended {
-                    TimeMenu(availableTime: table.availableSlots,
+                    TimeMenu(availableTime: viewModel.table.availableSlots,
                              action: { time in
                         viewModel.timeFrom = time
                         viewModel.timeFromIsExtended = false
@@ -78,15 +75,13 @@ private extension ReservationScreen {
             
             VStack(alignment: .leading, spacing: UI.elementSpacing) {
                 Text("To")
-                TimeMenuPlaceholder(lable: viewModel.timeTo,
-                                    isExpanded: viewModel.timeToIsExtended) {
-                    viewModel.timeToIsExtended.toggle()
-                    viewModel.timeFromIsExtended = false
+                TimeMenuPlaceholder(lable: viewModel.parameters.timeTo,
+                                    isExpanded: false) {
                 }
-                
-                if viewModel.timeToIsExtended {
-                    //TODO: - No requirements here
-                }
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                                            .fill(Color("NeutralNeutral 400").opacity(0.2)) // ✅
+                                    }
             }
         }
     }
@@ -116,19 +111,21 @@ private extension ReservationScreen {
 
 #Preview {
     NavigationStack {
-        ReservationScreen(viewModel: BookTableViewModel(bookingManager: MOCK_BookingManager(),
-                                                        coordinator: AppCoordinator(), table: TableAvailability(locationId: "loc-1",
-                                                                                                                locationAddress: "48 Rustaveli Avenue",
-                                                                                                                tableNumber: 2,
-                                                                                                                capacity: 2,
-                                                                                                                availableSlots: [""]),
-                                                        date: "March 14, 2026",
-                                                        guestCount: 2,
-                                                        timeFrom: "12:00"),
-                          table: TableAvailability(locationId: "loc-1",
-                                                   locationAddress: "48 Rustaveli Avenue",
-                                                   tableNumber: 2,
-                                                   capacity: 3,
-                                                   availableSlots: [""]))
+        ReservationScreen(viewModel: BookTableViewModel(
+            bookingManager: MOCK_BookingManager(),
+            coordinator: AppCoordinator(),
+            parameters: ReservationParameters(
+                table: TableAvailability(
+                    locationId: "loc-1",
+                    locationAddress: "48 Rustaveli Avenue",
+                    tableNumber: 2,
+                    capacity: 4,
+                    availableSlots: ["12:00", "13:00", "14:00"]
+                ),
+                date: "2026-03-14",
+                guestsNumber: 2,
+                timeFrom: "12:00"
+            )
+        ))
     }
 }

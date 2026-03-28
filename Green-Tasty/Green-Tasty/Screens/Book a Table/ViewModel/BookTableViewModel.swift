@@ -12,68 +12,79 @@ final class BookTableViewModel {
     private let bookingManager: BookingManagerProtocol
     let coordinator: AppCoordinator
     
-    let table: TableAvailability
-    let date: String
-    var guestCount: Int
-    var timeFrom: String
+    var parameters: ReservationParameters
     
-    var formattedDate: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.timeZone = TimeZone.current
-        
-        guard let date = formatter.date(from: date) else {
-            return date
-        }
-        
-        let displayFormatter = DateFormatter()
-        displayFormatter.dateStyle = .long
-        displayFormatter.timeZone = TimeZone.current
-        displayFormatter.locale = Locale(identifier: "en_US")
-        
-        return displayFormatter.string(from: date)
-    }
+    var alert: AppAlert?
     
-    var formattedTimeFrom: String {
-        guard let date = timeFrom.toDate() else { return "" }
-        return date.toString
-    }
-    
-    var timeTo: String {
-        guard let date = timeFrom.toDate() else {
-            return ""
-        }
-        
-        let endDate = date.addingTimeInterval(90 * 60)
-        return endDate.toString
-    }
-    
+    private var currentReservationId: String?
     var timeFromIsExtended: Bool = false
-    var timeToIsExtended: Bool = false
     
+    var table: TableAvailability { parameters.table }
+    var date: String { parameters.date }
+    var guestCount: Int {
+        get { parameters.guestsNumber }
+        set { parameters = ReservationParameters(table: table, date: date, guestsNumber: newValue, timeFrom: timeFrom) }
+    }
+    var timeFrom: String {
+        get { parameters.timeFrom }
+        set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: newValue) }
+    }
     
-    init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, table: TableAvailability, date: String, guestCount: Int, timeFrom: String) {
+    init(bookingManager: BookingManagerProtocol, coordinator: AppCoordinator, parameters: ReservationParameters) {
         self.bookingManager = bookingManager
         self.coordinator = coordinator
-        self.table = table
-        self.date = date
-        self.guestCount = guestCount
-        self.timeFrom = timeFrom
+        self.parameters = parameters
     }
     
     func makeReservation() async throws -> BookingResponse {
         do {
-            let parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: timeFrom)
             let response = try await bookingManager.bookTable(with: parameters)
             
+            currentReservationId = response.reservationId
+            
             coordinator.presentSheet(.reservationSuccess(bookingResponse: response,
-                                                         reservationParameters: parameters))
+                                                         viewModel: self))
             
             return response
         } catch {
             print("DEBUG: Error booking table: \(error)")
             throw error
         }
+    }
+    
+    func cancelReservation() async throws {
+        guard let reservationId = currentReservationId else {
+                    alert = AppAlert(
+                        title: "Error",
+                        message: "No reservation to cancel", onConfirm: { [weak coordinator] in
+                            coordinator?.dismissSheet()
+                            coordinator?.popToRoot()
+                        })
+                    return
+                }
+                
+                do {
+                    try await bookingManager.cancelReservation(reservationId: reservationId)
+                    currentReservationId = nil
+                    
+                    alert = AppAlert(
+                        title: "Reservation Canceled",
+                        message: "Your reservation has been canceled successfully.", onConfirm: { [weak coordinator] in
+                            coordinator?.dismissSheet()
+                            coordinator?.popToRoot()
+                        })
+
+                    print("DEBUG: reservation cancelled: \(reservationId)")
+                } catch {
+                    alert = AppAlert(
+                        title: "Cancellation Failed",
+                        message: error.localizedDescription, onConfirm: { [weak coordinator] in
+                            coordinator?.dismissSheet()
+                            coordinator?.popToRoot()
+                        })
+
+                    print("DEBUG: Failed to cancel reservation: \(error)")
+                }
     }
 }
 
@@ -95,5 +106,15 @@ extension BookTableViewModel: GuestsPickerProtocol {
     func decrementGuestCount() {
         guard self.guestCount > 1 else { return }
         self.guestCount -= 1
+    }
+}
+
+extension BookTableViewModel: Hashable {
+    static func == (lhs: BookTableViewModel, rhs: BookTableViewModel) -> Bool {
+        lhs === rhs
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
     }
 }

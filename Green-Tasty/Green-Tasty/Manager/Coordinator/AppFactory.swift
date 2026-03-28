@@ -38,8 +38,8 @@ struct AppFactory {
         case .reservationForm(let reservationParameters):
             makeReservationView(with: reservationParameters)
             
-        case .reservationSuccess(let bookingResponse, let reservationParameters):
-            makeConfirmationView(with: bookingResponse, parameters: reservationParameters)
+        case .reservationSuccess(let bookingResponse, let viewModel):
+            makeConfirmationView(with: bookingResponse, viewModel: viewModel)
             
         case .reservations:
             Text("Reservations View")
@@ -65,17 +65,18 @@ struct AppFactory {
     }
     
     private func makeVerificationCodeView(context: VerificationContext) -> some View {
-         let viewModel = VerificationCodeViewModel(
+        let viewModel = VerificationCodeViewModel(
             email: context.email,
+            authManager: LIVE_AuthManager(),
             coordinator: coordinator
-            )
+        )
         
         return VerificationCodeView(viewModel: viewModel)
     }
     
     private func makeRegistrationView() -> some View {
         let viewModel = CreateAccountViewModel(
-            authManager: MOCK_AuthManager(),
+            authManager: LIVE_AuthManager(),
             validator: RegistrationValidator(),
             coordinator: coordinator
         )
@@ -93,24 +94,16 @@ struct AppFactory {
     }
     
     private func makeReservationView(with parameters: ReservationParameters) -> some View {
-        let viewModel = BookTableViewModel(bookingManager: LIVE_BookingManager(),
-                                           coordinator: coordinator,
-                                           table: parameters.table,
-                                           date: parameters.date,
-                                           guestCount: parameters.guestsNumber,
-                                           timeFrom: parameters.timeFrom)
+        let viewModel = BookTableViewModel(
+            bookingManager: MOCK_BookingManager(),
+            coordinator: coordinator,
+            parameters: parameters
+        )
         
-        return ReservationScreen(viewModel: viewModel, table: parameters.table)
+        return ReservationScreen(viewModel: viewModel)
     }
     
-    private func makeConfirmationView(with bookingResponse: BookingResponse, parameters: ReservationParameters) -> some View {
-        let viewModel = BookTableViewModel(bookingManager: LIVE_BookingManager(),
-                                           coordinator: coordinator,
-                                           table: parameters.table,
-                                           date: parameters.date,
-                                           guestCount: parameters.guestsNumber,
-                                           timeFrom: parameters.timeFrom)
-        
+    private func makeConfirmationView(with bookingResponse: BookingResponse, viewModel: BookTableViewModel) -> some View {
         return ConfirmationScreen(viewModel: viewModel, bookingResponse: bookingResponse)
     }
     

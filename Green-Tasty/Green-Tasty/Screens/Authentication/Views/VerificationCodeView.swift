@@ -133,6 +133,7 @@ struct VerificationCodeView: View {
     VerificationCodeView(
         viewModel: VerificationCodeViewModel(
             email: "username@domain.com",
+            authManager: MOCK_AuthManager(),
             coordinator: AppCoordinator()
         )
     )
@@ -141,6 +142,7 @@ struct VerificationCodeView: View {
 #Preview("Expired") {
     let viewModel = VerificationCodeViewModel(
         email: "username@domain.com",
+        authManager: MOCK_AuthManager(),
         coordinator: AppCoordinator()
     )
     viewModel.code = "5LFrgbT6dP89"

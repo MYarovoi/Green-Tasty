@@ -9,6 +9,7 @@ import Foundation
 
 protocol BookingManagerProtocol {
     func bookTable(with parameter: ReservationParameters) async throws -> BookingResponse
+    func cancelReservation(reservationId: String) async throws
 }
 
 final class MOCK_BookingManager: BookingManagerProtocol {
@@ -18,10 +19,19 @@ final class MOCK_BookingManager: BookingManagerProtocol {
         }
         
         let data = try Data(contentsOf: url)
-        let reservation = try JSONDecoder().decode(BookingResponse.self, from: data)
+        let reservation = try JSONDecoder().decode(CreateBookingResponse.self, from: data)
         
-        return reservation
+        return reservation.data
     }
+    
+    func cancelReservation(reservationId: String) async throws {
+           guard let url = Bundle.main.url(forResource: "cancelation_response", withExtension: "json") else {
+               throw URLError(.fileDoesNotExist)
+           }
+           
+           let data = try Data(contentsOf: url)
+           _ = try JSONDecoder().decode(CancelationResponse.self, from: data)
+       }
 }
 
 final class LIVE_BookingManager: BookingManagerProtocol {
@@ -68,4 +78,29 @@ final class LIVE_BookingManager: BookingManagerProtocol {
             throw BookingError.serverMessage(errorResponse?.message ?? "Unknown server error")
         }
     }
+    
+    func cancelReservation(reservationId: String) async throws {
+            guard let url = URL(string: "\(baseURL)/reservations/\(reservationId)") else {
+                throw URLError(.badURL)
+            }
+            
+            var request = URLRequest(url: url)
+            request.httpMethod = "DELETE"
+            
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue("a6f212e4-50d1-704d-5181-db949cf92f04", forHTTPHeaderField: "x-mock-user-id")
+            
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw URLError(.badServerResponse)
+            }
+            
+            print("DEBUG: cancelReservation statusCode:", httpResponse.statusCode)
+            print("DEBUG: cancelReservation response body:", String(data: data, encoding: .utf8) ?? "nil")
+            
+            guard 200...299 ~= httpResponse.statusCode else {
+                throw URLError(.badServerResponse)
+            }
+        }
 }

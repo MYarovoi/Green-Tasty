@@ -1,10 +1,16 @@
 {
-  "id": "1",
-  "status": "confirmed",
-  "locationAddress": "48 Rustaveli Avenue",
-  "date": "2026-03-14",
-  "timeSlot": "18:15",
-  "preOrder": "2x Caesar Salad, 1x Steak Medium",
-  "guestsNumber": "3",
-  "feedbackId": "fb_567890"
+  "message": "Reservation created successfully",
+  "data": {
+    "reservationId": "a20e9cea-b44d-486b-9d62-9198f49a650c",
+    "customerId": "a6f212e4-50d1-704d-5181-db949cf92f04",
+    "locationId": "loc-1",
+    "tableNumber": 2,
+    "date": "2026-03-28",
+    "timeFrom": "12:30",
+    "timeTo": "14:00",
+    "guestsNumber": 4,
+    "status": "RESERVED",
+    "assignedWaiterId": "waiter-1"
+  },
+  "errors": null
 }
