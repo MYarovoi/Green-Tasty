@@ -1,5 +1,5 @@
 {
-  "accessToken": "mock_access_token",
-  "username": "Demo User",
-  "role": "CLIENT"
+  "accessToken": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0LXVzZXIiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS50ZXN0IiwiY29nbml0bzpncm91cHMiOlsiQ3VzdG9tZXIiXSwidG9rZW5UeXBlIjoibW9jayJ9.",
+  "idToken": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0LXVzZXIiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS50ZXN0IiwiY29nbml0bzpncm91cHMiOlsiQ3VzdG9tZXIiXSwidG9rZW5UeXBlIjoibW9jayJ9.",
+  "refreshToken": "mock_refresh_token"
 }

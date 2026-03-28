@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum JWTDecoder {
+struct JWTDecoder {
     static func decodePayload(_ token: String) -> [String: Any]? {
         let segments = token.split(separator: ".")
         guard segments.count >= 2 else { return nil }

@@ -58,23 +58,24 @@ final class MOCK_AuthManager: AuthManagerProtocol {
             throw AuthError.accountLocked
         }
         
-        guard let url = Bundle.main.url(forResource: "sign_in_request", withExtension: "json") else {
+        guard let requestURL = Bundle.main.url(forResource: "sign_in_request", withExtension: "json") else {
             throw URLError(.fileDoesNotExist)
         }
         
-        let data = try Data(contentsOf: url)
-        let mockRequest = try JSONDecoder().decode(MockSignInRequest.self, from: data)
+        let requestData = try Data(contentsOf: requestURL)
+        let mockRequest = try JSONDecoder().decode(MockSignInRequest.self, from: requestData)
         
         guard mockRequest.email == request.email,
               mockRequest.password == request.password else {
             throw AuthError.invalidCredentials
         }
         
-        return SignInResponse(
-            accessToken: "mock_access_token",
-            idToken: "mock_id_token",
-            refreshToken: "mock_refresh_token"
-        )
+        guard let responseURL = Bundle.main.url(forResource: "sign_in_success", withExtension: "json") else {
+            throw URLError(.fileDoesNotExist)
+        }
+        
+        let responseData = try Data(contentsOf: responseURL)
+        return try JSONDecoder().decode(SignInResponse.self, from: responseData)
     }
     
     func signUp(request: SignUpRequest) async throws -> SignupSuccessResponse {

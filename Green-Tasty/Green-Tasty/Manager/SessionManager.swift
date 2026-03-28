@@ -36,14 +36,8 @@ final class SessionManager: SessionManagerProtocol {
             let groups = payload?["cognito:groups"] as? [String]
             let email = payload?["email"] as? String
             let id = payload?["sub"] as? String
+            let role = UserRole.resolve(from: groups)
 
-            let role: UserRole?
-            if let groups, groups.contains(UserRole.customer.rawValue) {
-                role = .customer
-            } else {
-                role = nil
-            }
-            
             let user = AuthorizedUser(
                 id: id,
                 email: email,
