@@ -2,7 +2,15 @@
 //  VisitorFeedbackResponse.swift
 //  Green-Tasty
 //
-//  Created by Софія Шаламай on 29.03.2026.
+//  Created by Sofiia Shalamai on 29.03.2026.
 //
 
 import Foundation
+
+struct VisitorFeedbackResponse: Codable, Hashable {
+    let accessToken: String
+    let reservationId: String
+    let serviceRating: String
+    let waiterImageName: String
+    let waiterName: String
+}

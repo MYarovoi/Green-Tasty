@@ -41,6 +41,9 @@ struct AppFactory {
         case .reservationSuccess(let bookingResponse, let viewModel):
             makeConfirmationView(with: bookingResponse, viewModel: viewModel)
             
+        case .giveFeedback(let reservationId, let secretCode):
+            makeGiveFeedbackView(reservationId: reservationId, secretCode: secretCode)
+            
         case .reservations:
             Text("Reservations View")
             
@@ -115,6 +118,17 @@ struct AppFactory {
     private func makeRestaurantDetailsView(_ location: Location) -> some View {
         let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator)
         return LocationScreen(viewModel: vm, restaurant: location)
+    }
+    
+    private func makeGiveFeedbackView(reservationId: String, secretCode: String) -> some View {
+        let viewModel = FeedbackViewModel(
+            feedbackManager: MOCK_FeedbackManager(),
+            coordinator: coordinator,
+            reservationId: reservationId,
+            secretCode: secretCode
+        )
+        
+        return GiveFeedbackView(viewModel: viewModel)
     }
 }
 
