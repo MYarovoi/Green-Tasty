@@ -39,11 +39,9 @@ private extension LocationScreen {
             
             Text (restaurant.address)
             
-            
             Spacer()
             
-            Text(restaurant.rating)
-            
+            Text(String(format: "%.1f", restaurant.rating))
             
             Image(systemName: "star.fill")
                 .font(.system(size: 20))
@@ -94,7 +92,9 @@ private extension LocationScreen {
                 info
                 image
                 MostPopularDishes(dishes: viewModel.specialDishes, headerType: .location)
-                CustomerReviewScreen(viewModel: viewModel)
+                CustomerReviewScreen(sortCriteria: $viewModel.sortCriteria,
+                                     selectedTab: $viewModel.selectedTab,
+                                     viewModel: viewModel)
             }
         }
         .padding(.horizontal)
@@ -103,18 +103,27 @@ private extension LocationScreen {
             Color("NeutralNeutral 100")
                 .ignoresSafeArea()
         )
+        .onAppear {
+            Task {
+                await viewModel.fetchData()
+            }
+        }
     }
 }
 
 #Preview {
-    LocationScreen(viewModel: LocationScreenViewModel(restaurantId: "loc-1", coordinator: AppCoordinator()),
+    LocationScreen(viewModel: LocationScreenViewModel(restaurantId: "loc-1",
+                                                      coordinator: AppCoordinator(),
+                                                      restaurantManager: LIVE_RestaurantManager()),
                    restaurant: Location(id: "loc-1",
                                         name: "Avi Place",
                                         address: "48 Rustaveli Avenue",
                                         description: "Located on bustling Rustaveli Avenue, this branch offers a perfect mix of city energy and a cozy atmosphere. Known for our fresh, locally sourced dishes, we focus on health and sustainability, featuring Georgian cuisine with a modern twist. The menu includes vegetarian and vegan options, along with exclusive seasonal specials. With its spacious outdoor terrace, this location is ideal for both casual lunches and intimate dinners.",
                                         photos: [""],
-                                        totalCapacity: "30",
-                                        averageOccupancy: "50%",
+                                        totalCapacity: 30,
+                                        averageOccupancy: 50,
                                         imageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800",
-                                        rating: "5"))
+                                        rating: 5,
+                                        timeFrom: "10:00",
+                                        timeTo: "18:00"))
 }

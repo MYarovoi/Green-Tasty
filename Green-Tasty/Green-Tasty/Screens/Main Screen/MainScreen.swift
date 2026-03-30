@@ -61,9 +61,15 @@ private extension MainScreen {
         }
         .scrollIndicators(.hidden)
         .background(Color("NeutralNeutral 900"))
+        .onAppear {
+            Task {
+                await viewModel.fetchData()
+            }
+        }
     }
 }
 
 #Preview {
-    MainScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+    MainScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator(),
+                                              restaurantManager: LIVE_RestaurantManager()))
 }

@@ -7,16 +7,24 @@
 
 import SwiftUI
 
-//TODO: - Align with API //IDK//
-enum Tab: String, CaseIterable {
+enum Tab: String, CaseIterable, Codable {
     case service = "Service"
     case cuisine = "Cuisine experience"
+    
+    var requestParameter: String {
+        switch self {
+        case .service:
+            return "SERVICE"
+        case .cuisine:
+            return "CUISINE"
+        }
+    }
 }
 
 struct ServiceSegmentedControl: View {
     private typealias UI = LayoutConstants
     
-    @State var selectedTab: Tab = .service
+    @Binding var selectedTab: Tab
     
     var body: some View {
         HStack(spacing: UI.ServiceSegmentedControl.spacing) {
@@ -49,5 +57,5 @@ struct ServiceSegmentedControl: View {
 }
 
 #Preview {
-    ServiceSegmentedControl()
+    ServiceSegmentedControl(selectedTab: .constant(.cuisine))
 }

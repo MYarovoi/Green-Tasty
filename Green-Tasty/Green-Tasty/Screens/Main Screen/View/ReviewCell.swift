@@ -10,7 +10,7 @@ import SwiftUI
 struct ReviewCell: View {
     private typealias UI = LayoutConstants
     
-    let review: Review
+    let review: Feedback
     private var formatedDate: String {
         let inputFormatter = ISO8601DateFormatter()
         guard let date = inputFormatter.date(from: review.date) else { return "" }
@@ -23,7 +23,7 @@ struct ReviewCell: View {
     }
     
     private var formattedRating: Int {
-        Int(review.rate) ?? 0
+        Int(review.rate)
     }
     
     var body: some View {
@@ -105,16 +105,13 @@ private extension ReviewCell {
 }
 
 #Preview {
-    ReviewCell(review:
-                Review(
-                    id: "1",
-                    rate: "5",
-                    comment: "Amazing service and very tasty food!",
-                    userName: "John Doe",
-                    userAvatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e",
-                    date: "2026-03-18T11:20:00Z",
-                    type: .serviceQuality,
-                    locationId: "loc-1"
-                )
+    ReviewCell(review: Feedback(id: "1",
+                                rate: 5,
+                                comment: "Amazing service and very tasty food!",
+                                userName: "John Doe",
+                                userAvatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e",
+                                date: "2026-03-18T11:20:00Z",
+                                type: "",
+                                locationId: "loc-1")
     )
 }

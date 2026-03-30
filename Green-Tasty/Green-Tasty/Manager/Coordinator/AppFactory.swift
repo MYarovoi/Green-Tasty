@@ -113,7 +113,7 @@ struct AppFactory {
     }
     
     private func makeRestaurantDetailsView(_ location: Location) -> some View {
-        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator)
+        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator, restaurantManager: LIVE_RestaurantManager())
         return LocationScreen(viewModel: vm, restaurant: location)
     }
 }

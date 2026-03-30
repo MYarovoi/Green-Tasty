@@ -48,5 +48,6 @@ private extension LocationsView {
 }
 
 #Preview {
-    LocationsView(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+    LocationsView(viewModel: MainScreenViewModel(coordinator: AppCoordinator(),
+                                                 restaurantManager: MOCK_RestaurantManager()))
 }

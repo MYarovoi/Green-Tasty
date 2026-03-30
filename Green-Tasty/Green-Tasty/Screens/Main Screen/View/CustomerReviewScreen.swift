@@ -12,13 +12,26 @@ enum SortByComments: String, CaseIterable {
     case lowRatedFirst = "Low Rated First"
     case newestFirst = "Newest First"
     case oldestFirst = "Oldest First"
+    
+    var requestParameter: String {
+        switch self {
+        case .topRatedFirst:
+            return "TOP_RATED"
+        case .lowRatedFirst:
+            return "LOW_RATED"
+        case .newestFirst:
+            return "NEWEST"
+        case .oldestFirst:
+            return "OLDEST"
+        }
+    }
 }
 
 struct CustomerReviewScreen: View {
     private typealias UI = LayoutConstants
     
-    @State private var sortCriteria: SortByComments = .topRatedFirst
-    @State private var isExpanded: Bool = false
+    @Binding var sortCriteria: SortByComments
+    @Binding var selectedTab: Tab
     
     let viewModel: LocationScreenViewModel
     
@@ -44,7 +57,7 @@ private extension CustomerReviewScreen {
     private var screen: some View {
         VStack(alignment: .leading) {
             title
-            ServiceSegmentedControl()
+            ServiceSegmentedControl(selectedTab: $selectedTab)
                 .padding(.bottom)
             SortMenuView(selectedOption: $sortCriteria)
                 .padding(.bottom)
@@ -55,5 +68,5 @@ private extension CustomerReviewScreen {
 }
 
 #Preview {
-    CustomerReviewScreen(viewModel: LocationScreenViewModel(restaurantId: "loc-1", coordinator: AppCoordinator()))
+    CustomerReviewScreen(sortCriteria: .constant(.topRatedFirst), selectedTab: .constant(.cuisine), viewModel: LocationScreenViewModel(restaurantId: "loc-1", coordinator: AppCoordinator(), restaurantManager: LIVE_RestaurantManager()))
 }
