@@ -29,10 +29,10 @@ struct GiveFeedbackView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: UI.contentSpacing) {
                     Text("Please rate your experience below")
-                        .font(.custom("Poppins-Regular", size: 14))
+                        .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                         .foregroundStyle(Color("Neutral600"))
                     
-                    FeedbackTabBar(selectedTab: $viewModel.selectedTab)
+                    ServiceSegmentedControl(selectedTab: $viewModel.selectedTab)
                     
                     tabContent
                 }
@@ -66,34 +66,36 @@ struct GiveFeedbackView: View {
     
     private var serviceContent: some View {
         VStack(alignment: .leading, spacing: UI.sectionSpacing) {
-            HStack(spacing: UI.profileSpacing) {
-                Image(viewModel.visitorFeedback?.waiterImageName ?? "WaiterMock")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(
-                        width: UI.avatarSize,
-                        height: UI.avatarSize
-                    )
-                    .clipShape(Circle())
-                
-                VStack(alignment: .leading, spacing: UI.smallSpacing) {
-                    Text(viewModel.visitorFeedback?.waiterName ?? "Mario Jast")
-                        .font(.custom("Poppins-Medium", size: 16))
-                        .foregroundStyle(Color("NeutralNeutral 900"))
+            if let feedback = viewModel.visitorFeedback {
+                HStack(spacing: UI.profileSpacing) {
+                    Image(feedback.waiterImageName)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(
+                            width: UI.avatarSize,
+                            height: UI.avatarSize
+                        )
+                        .clipShape(Circle())
                     
-                    Text("Waiter")
-                        .font(.custom("Poppins-Regular", size: 14))
-                        .foregroundStyle(Color("Neutral600"))
-                    
-                    HStack(spacing: UI.smallSpacing) {
-                        Text(viewModel.visitorFeedback?.serviceRating ?? "4.96")
-                            .font(.custom("Poppins-Regular", size: 14))
+                    VStack(alignment: .leading, spacing: UI.smallSpacing) {
+                        Text(feedback.waiterName)
+                            .font(.custom("Poppins-Medium", size: LayoutConstants.bigFontSize))
                             .foregroundStyle(Color("NeutralNeutral 900"))
                         
-                        Image("StarFill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: UI.smallStar, height: UI.smallStar)
+                        Text("Waiter")
+                            .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                            .foregroundStyle(Color("Neutral600"))
+                        
+                        HStack(spacing: UI.smallSpacing) {
+                            Text(feedback.serviceRating)
+                                .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                                .foregroundStyle(Color("NeutralNeutral 900"))
+                            
+                            Image("StarFill")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: UI.smallStar, height: UI.smallStar)
+                        }
                     }
                 }
             }
@@ -106,7 +108,7 @@ struct GiveFeedbackView: View {
                 Spacer()
                 
                 Text("\(viewModel.serviceRating)/5 stars")
-                    .font(.custom("Poppins-Medium", size: 14))
+                    .font(.custom("Poppins-Medium", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
             }
             
@@ -127,7 +129,7 @@ struct GiveFeedbackView: View {
                 Spacer()
                 
                 Text("\(viewModel.cuisineRating)/5 stars")
-                    .font(.custom("Poppins-Medium", size: 14))
+                    .font(.custom("Poppins-Medium", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
             }
             
@@ -139,6 +141,33 @@ struct GiveFeedbackView: View {
     }
 }
 
+private struct GiveFeedbackViewPreviewContainer: View {
+    @State private var viewModel: FeedbackViewModel = {
+        let viewModel = FeedbackViewModel(
+            feedbackManager: MOCK_FeedbackManager(),
+            coordinator: AppCoordinator(),
+            reservationId: "672846d5c951184d705b65d7",
+            secretCode: "preview_secret_code"
+        )
+        
+        viewModel.visitorFeedback = VisitorFeedbackResponse(
+            accessToken: "mock_access_token",
+            reservationId: "672846d5c951184d705b65d7",
+            serviceRating: "4.96",
+            waiterImageName: "WaiterMock",
+            waiterName: "Mario Jast"
+        )
+        viewModel.serviceRating = 4
+        viewModel.cuisineRating = 4
+        
+        return viewModel
+    }()
+    
+    var body: some View {
+        GiveFeedbackView(viewModel: viewModel)
+    }
+}
+
 #Preview {
-    GiveFeedbackView(viewModel: .preview)
+    GiveFeedbackViewPreviewContainer()
 }

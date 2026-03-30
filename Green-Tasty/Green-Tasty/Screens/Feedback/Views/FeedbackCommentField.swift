@@ -16,7 +16,7 @@ struct FeedbackCommentField: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: UI.commentCornerRadius)
-                .stroke(Color("NeutralNeutral 200"), lineWidth: 1)
+                .stroke(Color("NeutralNeutral 200"), lineWidth: LayoutConstants.buttonBorderLineWidth)
                 .background(
                     RoundedRectangle(cornerRadius: UI.commentCornerRadius)
                         .fill(Color("NeutralNeutral 0"))
@@ -24,14 +24,14 @@ struct FeedbackCommentField: View {
             
             if text.isEmpty {
                 Text(placeholder)
-                    .font(.custom("Poppins-Regular", size: 14))
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 400"))
                     .padding(.horizontal, UI.placeholderHorizontalPadding)
                     .padding(.vertical, UI.placeholderVerticalPadding)
             }
             
             TextEditor(text: $text)
-                .font(.custom("Poppins-Regular", size: 14))
+                .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                 .scrollContentBackground(.hidden)
                 .background(Color.clear)
                 .padding(.horizontal, UI.textEditorHorizontalPadding)

@@ -17,7 +17,7 @@ final class FeedbackViewModel {
     let reservationId: String
     let secretCode: String
     
-    var selectedTab: FeedbackTab = .service
+    var selectedTab: Tab = .service
     
     var visitorFeedback: VisitorFeedbackResponse?
     
@@ -59,7 +59,7 @@ final class FeedbackViewModel {
         }
     }
     
-    func updateRating(_ value: Int, for tab: FeedbackTab) {
+    func updateRating(_ value: Int, for tab: Tab) {
         switch tab {
         case .service:
             serviceRating = value
@@ -89,29 +89,5 @@ final class FeedbackViewModel {
 private extension String {
     var nilIfBlank: String? {
         trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : self
-    }
-}
-
-extension FeedbackViewModel {
-    @MainActor
-    static var preview: FeedbackViewModel {
-        let viewModel = FeedbackViewModel(
-            feedbackManager: MOCK_FeedbackManager(),
-            coordinator: AppCoordinator(),
-            reservationId: "672846d5c951184d705b65d7",
-            secretCode: "preview_secret_code"
-        )
-        
-        viewModel.visitorFeedback = VisitorFeedbackResponse(
-            accessToken: "mock_access_token",
-            reservationId: "672846d5c951184d705b65d7",
-            serviceRating: "4.96",
-            waiterImageName: "WaiterMock",
-            waiterName: "Mario Jast"
-        )
-        viewModel.serviceRating = 4
-        viewModel.cuisineRating = 4
-        
-        return viewModel
     }
 }
