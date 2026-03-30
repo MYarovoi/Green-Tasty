@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "id": "loc-1",
+      "name": "Green & Tasty - Vake",
+      "address": "23 Chavchavadze Ave, Tbilisi",
+      "description": "Our flagship restaurant in the heart of Vake district, offering a cozy atmosphere and a full menu of Georgian vegetarian delights.",
+      "photos": [
+        "https://example.com/vake1.jpg",
+        "https://example.com/vake2.jpg",
+        "https://example.com/vake3.jpg"
+      ],
+      "totalCapacity": 60,
+      "averageOccupancy": 0.75,
+      "imageUrl": "https://example.com/vake_main.jpg",
+      "rating": 4.7,
+      "timeFrom": "10:00",
+      "timeTo": "22:00"
+    },
+    {
+      "id": "loc-2",
+      "name": "Green & Tasty - Saburtalo",
+      "address": "45 Vazha-Pshavela Ave, Tbilisi",
+      "description": "Modern and spacious location near universities, perfect for students and young professionals looking for healthy food options.",
+      "photos": [
+        "https://example.com/saburtalo1.jpg",
+        "https://example.com/saburtalo2.jpg"
+      ],
+      "totalCapacity": 80,
+      "averageOccupancy": 0.68,
+      "imageUrl": "https://example.com/saburtalo_main.jpg",
+      "rating": 4.5,
+      "timeFrom": "09:00",
+      "timeTo": "23:00"
+    },
+    {
+      "id": "loc-3",
+      "name": "Green & Tasty - Old Town",
+      "address": "12 Shardeni Street, Tbilisi",
+      "description": "Experience Georgian vegetarian cuisine in our historic Old Town location, combining tradition with modern culinary techniques.",
+      "photos": [
+        "https://example.com/oldtown1.jpg",
+        "https://example.com/oldtown2.jpg",
+        "https://example.com/oldtown3.jpg"
+      ],
+      "totalCapacity": 50,
+      "averageOccupancy": 0.85,
+      "imageUrl": "https://example.com/oldtown_main.jpg",
+      "rating": 4.8,
+      "timeFrom": "11:00",
+      "timeTo": "23:00"
+    }
+  ]
+}

@@ -31,7 +31,7 @@ struct CustomerReviewScreen: View {
     private typealias UI = LayoutConstants
     
     @Binding var sortCriteria: SortByComments
-    @Binding var selectedTab: Tab
+    @Binding var selectedTab: CommentSelection
     
     let viewModel: LocationScreenViewModel
     

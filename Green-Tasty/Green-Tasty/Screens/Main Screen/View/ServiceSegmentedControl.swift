@@ -7,32 +7,36 @@
 
 import SwiftUI
 
-enum Tab: String, CaseIterable, Codable {
-    case service = "Service"
-    case cuisine = "Cuisine experience"
+enum CommentSelection: String, CaseIterable, Codable {
+    case service = "SERVICE"
+    case cuisine = "CUISINE"
     
-    var requestParameter: String {
+    var title: String {
         switch self {
         case .service:
-            return "SERVICE"
+            return "Service"
         case .cuisine:
-            return "CUISINE"
+            return "Cuisine experience"
         }
+    }
+    
+    var requestParameter: String {
+        return self.rawValue
     }
 }
 
 struct ServiceSegmentedControl: View {
     private typealias UI = LayoutConstants
     
-    @Binding var selectedTab: Tab
+    @Binding var selectedTab: CommentSelection
     
     var body: some View {
         HStack(spacing: UI.ServiceSegmentedControl.spacing) {
-            ForEach(Tab.allCases, id: \.self) { tab in
+            ForEach(CommentSelection.allCases, id: \.self) { tab in
                 Button {
                     selectedTab = tab
                 } label: {
-                    Text(tab.rawValue)
+                    Text(tab.title)
                         .font(.custom("Poppins-Medium", size: UI.bigFontSize))
                         .foregroundStyle(selectedTab == tab ? Color("Green200") : Color("NeutralNeutral 900"))
                         .overlay(alignment: .bottom) {

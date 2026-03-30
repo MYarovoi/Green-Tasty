@@ -12,8 +12,13 @@ struct ReviewCell: View {
     
     let review: Feedback
     private var formatedDate: String {
-        let inputFormatter = ISO8601DateFormatter()
-        guard let date = inputFormatter.date(from: review.date) else { return "" }
+        let inputFormatter = DateFormatter()
+        inputFormatter.dateFormat = "yyyy-MM-dd"
+        inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let date = inputFormatter.date(from: review.date) else { 
+            return review.date 
+        }
         
         let outputFormatter = DateFormatter()
         outputFormatter.dateFormat = "MMM d, yyyy"

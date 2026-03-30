@@ -15,10 +15,29 @@ final class LocationScreenViewModel {
     
     let restaurantId: String
     var sortCriteria: SortByComments = .topRatedFirst
-    var selectedTab: Tab = .cuisine
+    var selectedTab: CommentSelection = .cuisine
     
     private(set) var specialDishes: [Dish] = []
-    private(set) var feedbacks: [Feedback] = []
+    private var allFeedbacks: [Feedback] = []
+    
+    var feedbacks: [Feedback] {
+        let filtered = allFeedbacks.filter { feedback in
+            feedback.type == selectedTab.rawValue
+        }
+        
+        return filtered.sorted { (feedback1: Feedback, feedback2: Feedback) in
+            switch sortCriteria {
+            case .topRatedFirst:
+                return feedback1.rate > feedback2.rate
+            case .lowRatedFirst:
+                return feedback1.rate < feedback2.rate
+            case .newestFirst:
+                return feedback1.date > feedback2.date
+            case .oldestFirst:
+                return feedback1.date < feedback2.date
+            }
+        }
+    }
     
     init(restaurantId: String, coordinator: AppCoordinator, restaurantManager: RestaurantManagerProtocol) {
         self.restaurantId = restaurantId
@@ -28,15 +47,15 @@ final class LocationScreenViewModel {
     
     func fetchData() async {
         async let dishesTask = restaurantManager.getListOfSpecialDishes(locationId: restaurantId)
-        async let feedbacksTask = restaurantManager.getFeedbacks(locationId: restaurantId, sort: sortCriteria.requestParameter, type: selectedTab.requestParameter)
+        async let feedbacksTask = restaurantManager.getFeedbacks(locationId: restaurantId)
 
         do {
             let (dishes, feedbacks) = try await (dishesTask, feedbacksTask)
             self.specialDishes = dishes
-            self.feedbacks = feedbacks
+            self.allFeedbacks = feedbacks
         } catch {
             self.specialDishes = []
-            self.feedbacks = []
+            self.allFeedbacks = []
         }
     }
 }

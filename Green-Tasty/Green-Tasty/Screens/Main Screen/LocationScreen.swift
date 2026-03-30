@@ -103,10 +103,8 @@ private extension LocationScreen {
             Color("NeutralNeutral 100")
                 .ignoresSafeArea()
         )
-        .onAppear {
-            Task {
+        .task {
                 await viewModel.fetchData()
-            }
         }
     }
 }
