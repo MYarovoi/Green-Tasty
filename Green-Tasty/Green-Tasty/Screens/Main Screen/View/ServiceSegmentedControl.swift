@@ -16,7 +16,7 @@ enum Tab: String, CaseIterable {
 struct ServiceSegmentedControl: View {
     private typealias UI = LayoutConstants
     
-    @State var selectedTab: Tab = .service
+    @Binding var selectedTab: Tab
     
     var body: some View {
         HStack(spacing: UI.ServiceSegmentedControl.spacing) {
@@ -48,6 +48,14 @@ struct ServiceSegmentedControl: View {
     }
 }
 
+private struct ServiceSegmentedControlPreviewContainer: View {
+    @State private var selectedTab: Tab = .service
+    
+    var body: some View {
+        ServiceSegmentedControl(selectedTab: $selectedTab)
+    }
+}
+
 #Preview {
-    ServiceSegmentedControl()
+    ServiceSegmentedControlPreviewContainer()
 }

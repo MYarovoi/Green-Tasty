@@ -19,6 +19,7 @@ struct CustomerReviewScreen: View {
     
     @State private var sortCriteria: SortByComments = .topRatedFirst
     @State private var isExpanded: Bool = false
+    @State private var selectedTab: Tab = .service
     
     let viewModel: LocationScreenViewModel
     
@@ -44,7 +45,7 @@ private extension CustomerReviewScreen {
     private var screen: some View {
         VStack(alignment: .leading) {
             title
-            ServiceSegmentedControl()
+            ServiceSegmentedControl(selectedTab: $selectedTab)
                 .padding(.bottom)
             SortMenuView(selectedOption: $sortCriteria)
                 .padding(.bottom)
