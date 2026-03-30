@@ -105,7 +105,7 @@ final class MOCK_AuthManager: AuthManagerProtocol {
 }
 
 final class LIVE_AuthManager: AuthManagerProtocol {
-    private let baseURL = "https://1ohgbb452d.execute-api.eu-west-2.amazonaws.com/api"
+    private let baseURL = "https://z2nyxet878.execute-api.eu-west-2.amazonaws.com/api11"
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
     
