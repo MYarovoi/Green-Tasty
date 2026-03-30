@@ -51,7 +51,7 @@ struct LayoutConstants {
         static let footerTopSpacing: CGFloat = 4
         static let resendRowSpacing: CGFloat = 4
     }
-
+    
     enum Banner {
         static let cornerRadius: CGFloat = 8
         static let iconSize: CGFloat = 20
@@ -178,5 +178,39 @@ struct LayoutConstants {
     enum Menu {
         static let imageHeight: CGFloat = 165
         static let spacing: CGFloat = 16
+    }
+    
+    enum Feedback {
+        static let dragIndicatorWidth: CGFloat = 64
+        static let dragIndicatorHeight: CGFloat = 6
+        
+        static let topSpacing: CGFloat = 8
+        static let headerBottomSpacing: CGFloat = 24
+        static let horizontalPadding: CGFloat = 16
+        static let bottomPadding: CGFloat = 24
+        
+        static let avatarSize: CGFloat = 76
+        static let commentFieldHeight: CGFloat = 128
+        static let commentCornerRadius: CGFloat = 12
+        
+        static let starSize: CGFloat = 30
+        static let starsSpacing: CGFloat = 12
+        static let smallStar: CGFloat = 16
+        
+        static let tabIndicatorHeight: CGFloat = 1.5
+        static let tabSpacing: CGFloat = 10
+        
+        static let contentSpacing: CGFloat = 20
+        static let sectionSpacing: CGFloat = 16
+        static let profileSpacing: CGFloat = 12
+        static let smallSpacing: CGFloat = 4
+        
+        static let placeholderHorizontalPadding: CGFloat = 16
+        static let placeholderVerticalPadding: CGFloat = 14
+        
+        static let textEditorHorizontalPadding: CGFloat = 12
+        static let textEditorVerticalPadding: CGFloat = 8
+        
+        static let bottomButtonPadding: CGFloat = 16
     }
 }
