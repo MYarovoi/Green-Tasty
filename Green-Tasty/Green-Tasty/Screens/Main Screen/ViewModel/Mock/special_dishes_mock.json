@@ -1,86 +1,66 @@
 {
-  "loc-1": {
-    "message": "Special dishes retrieved successfully",
-    "data": [
-      {
-        "name": "Vake Special Khinkali",
-        "price": 15.00,
-        "weight": "400g",
-        "imageUrl": "https://example.com/khinkali_vake.jpg"
-      },
-      {
-        "name": "Truffle Pkhali",
-        "price": 12.50,
-        "weight": "180g",
-        "imageUrl": "https://example.com/truffle_pkhali.jpg"
-      },
-      {
-        "name": "Walnut Satsivi",
-        "price": 13.90,
-        "weight": "300g",
-        "imageUrl": "https://example.com/satsivi.jpg"
-      }
-    ],
-    "error": null
-  },
-  "loc-2": {
-    "message": "Special dishes retrieved successfully",
-    "data": [
-      {
-        "name": "Student Special Bowl",
-        "price": 11.00,
-        "weight": "450g",
-        "imageUrl": "https://example.com/student_bowl.jpg"
-      },
-      {
-        "name": "Spinach Kuchmachi",
-        "price": 9.50,
-        "weight": "250g",
-        "imageUrl": "https://example.com/kuchmachi.jpg"
-      },
-      {
-        "name": "Beetroot Pkhali",
-        "price": 8.50,
-        "weight": "200g",
-        "imageUrl": "https://example.com/beet_pkhali.jpg"
-      }
-    ],
-    "error": null
-  },
-  "loc-3": {
-    "message": "Special dishes retrieved successfully",
-    "data": [
-      {
-        "name": "Heritage Chakapuli",
-        "price": 16.50,
-        "weight": "350g",
-        "imageUrl": "https://example.com/chakapuli.jpg"
-      },
-      {
-        "name": "Old Town Mchadi",
-        "price": 6.50,
-        "weight": "200g",
-        "imageUrl": "https://example.com/mchadi.jpg"
-      },
-      {
-        "name": "Traditional Ajapsandali",
-        "price": 10.00,
-        "weight": "280g",
-        "imageUrl": "https://example.com/ajapsandali.jpg"
-      }
-    ],
-    "error": null
-  },
-  "default": {
-    "message": "Special dishes retrieved successfully",
-    "data": [
-      {
-        "name": "Chef's Special Khachapuri",
-        "price": 14.00,
-        "weight": "300g",
-        "imageUrl": "https://example.com/special_khachapuri.jpg"
-      }
-    ],
-    "error": null
-  }
+  "message": "Special dishes retrieved successfully",
+  "data": [
+    {
+      "name": "Vake Special Khinkali",
+      "price": 15.00,
+      "weight": "400g",
+      "imageUrl": "https://example.com/khinkali_vake.jpg"
+    },
+    {
+      "name": "Truffle Pkhali",
+      "price": 12.50,
+      "weight": "180g",
+      "imageUrl": "https://example.com/truffle_pkhali.jpg"
+    },
+    {
+      "name": "Walnut Satsivi",
+      "price": 13.90,
+      "weight": "300g",
+      "imageUrl": "https://example.com/satsivi.jpg"
+    },
+    {
+      "name": "Student Special Bowl",
+      "price": 11.00,
+      "weight": "450g",
+      "imageUrl": "https://example.com/student_bowl.jpg"
+    },
+    {
+      "name": "Spinach Kuchmachi",
+      "price": 9.50,
+      "weight": "250g",
+      "imageUrl": "https://example.com/kuchmachi.jpg"
+    },
+    {
+      "name": "Beetroot Pkhali",
+      "price": 8.50,
+      "weight": "200g",
+      "imageUrl": "https://example.com/beet_pkhali.jpg"
+    },
+    {
+      "name": "Heritage Chakapuli",
+      "price": 16.50,
+      "weight": "350g",
+      "imageUrl": "https://example.com/chakapuli.jpg"
+    },
+    {
+      "name": "Old Town Mchadi",
+      "price": 6.50,
+      "weight": "200g",
+      "imageUrl": "https://example.com/mchadi.jpg"
+    },
+    {
+      "name": "Traditional Ajapsandali",
+      "price": 10.00,
+      "weight": "280g",
+      "imageUrl": "https://example.com/ajapsandali.jpg"
+    },
+    {
+      "name": "Chef's Special Khachapuri",
+      "price": 14.00,
+      "weight": "300g",
+      "imageUrl": "https://example.com/special_khachapuri.jpg"
+    }
+  ],
+  "error": null
 }

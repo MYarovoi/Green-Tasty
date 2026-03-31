@@ -18,7 +18,7 @@ final class LocationScreenViewModel {
     var selectedTab: CommentSelection = .cuisine
     
     private(set) var specialDishes: [Dish] = []
-    private var allFeedbacks: [Feedback] = []
+    private(set) var allFeedbacks: [Feedback] = []
     
     var feedbacks: [Feedback] {
         let filtered = allFeedbacks.filter { feedback in

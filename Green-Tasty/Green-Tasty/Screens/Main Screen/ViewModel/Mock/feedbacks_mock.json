@@ -9,7 +9,7 @@
         "userName": "John Smith",
         "userAvatarUrl": "https://example.com/avatar1.jpg",
         "date": "2026-03-25",
-        "type": "REVIEW",
+        "type": "SERVICE",
         "locationId": "loc-1"
       },
       {
@@ -19,7 +19,7 @@
         "userName": "Emma Johnson",
         "userAvatarUrl": "https://example.com/avatar2.jpg",
         "date": "2026-03-24",
-        "type": "REVIEW",
+        "type": "CUISINE",
         "locationId": "loc-1"
       },
       {
@@ -29,7 +29,7 @@
         "userName": "Michael Brown",
         "userAvatarUrl": "https://example.com/avatar3.jpg",
         "date": "2026-03-26",
-        "type": "REVIEW",
+        "type": "CUISINE",
         "locationId": "loc-2"
       },
       {
@@ -39,7 +39,7 @@
         "userName": "Sarah Davis",
         "userAvatarUrl": "https://example.com/avatar4.jpg",
         "date": "2026-03-23",
-        "type": "REVIEW",
+        "type": "SERVICE",
         "locationId": "loc-2"
       },
       {
@@ -49,7 +49,7 @@
         "userName": "David Wilson",
         "userAvatarUrl": "https://example.com/avatar5.jpg",
         "date": "2026-03-22",
-        "type": "REVIEW",
+        "type": "SERVICE",
         "locationId": "loc-3"
       },
       {
@@ -59,7 +59,7 @@
         "userName": "Lisa Anderson",
         "userAvatarUrl": "https://example.com/avatar6.jpg",
         "date": "2026-03-27",
-        "type": "REVIEW",
+        "type": "CUISINE",
         "locationId": "loc-3"
       },
       {
@@ -69,7 +69,7 @@
         "userName": "Robert Taylor",
         "userAvatarUrl": "https://example.com/avatar7.jpg",
         "date": "2026-03-21",
-        "type": "REVIEW",
+        "type": "CUISINE",
         "locationId": "loc-1"
       }
     ],

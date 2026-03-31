@@ -1,5 +1,5 @@
 //
-//  ReviewsResponse.swift
+//  FeedbacksResponse.swift
 //  Green-Tasty
 //
 //  Created by Mykyta Yarovoi on 25.03.2026.

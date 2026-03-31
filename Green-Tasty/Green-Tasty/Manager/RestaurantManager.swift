@@ -110,14 +110,12 @@ final class MOCK_RestaurantManager: RestaurantManagerProtocol {
         
         do {
             let data = try Data(contentsOf: url)
-            let allDishes = try JSONDecoder().decode([String: DishList].self, from: data)
             
-            if let dishList = allDishes[locationId] {
-                return dishList.data
-            } else if let defaultList = allDishes["default"] {
-                return defaultList.data
+            if let response = try? JSONDecoder().decode(DishList.self, from: data) {
+                return response.data
             }
             
+            print("DEBUG: Unable to decode special dishes")
             return []
         } catch {
             print("DEBUG: Decoding error:", error)

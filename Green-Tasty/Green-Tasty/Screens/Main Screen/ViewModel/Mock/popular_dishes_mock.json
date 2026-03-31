@@ -1,34 +1,36 @@
 {
-  "data": [
-    {
-      "name": "Khachapuri Imeruli",
-      "price": 12.50,
-      "weight": "350g",
-      "imageUrl": "https://example.com/khachapuri.jpg"
-    },
-    {
-      "name": "Pkhali Trio",
-      "price": 8.90,
-      "weight": "200g",
-      "imageUrl": "https://example.com/pkhali.jpg"
-    },
-    {
-      "name": "Mushroom Lobio",
-      "price": 10.50,
-      "weight": "300g",
-      "imageUrl": "https://example.com/lobio.jpg"
-    },
-    {
-      "name": "Badrijani Nigvzit",
-      "price": 9.50,
-      "weight": "220g",
-      "imageUrl": "https://example.com/badrijani.jpg"
-    },
-    {
-      "name": "Green Bean Salad",
-      "price": 7.50,
-      "weight": "250g",
-      "imageUrl": "https://example.com/salad.jpg"
-    }
-  ]
+    "message": "Popular dishes retrieved successfully",
+    "data": [
+        {
+            "name": "Khachapuri Imeruli",
+            "price": 12.50,
+            "weight": "350g",
+            "imageUrl": "https://example.com/khachapuri.jpg"
+        },
+        {
+            "name": "Pkhali Trio",
+            "price": 8.90,
+            "weight": "200g",
+            "imageUrl": "https://example.com/pkhali.jpg"
+        },
+        {
+            "name": "Mushroom Lobio",
+            "price": 10.50,
+            "weight": "300g",
+            "imageUrl": "https://example.com/lobio.jpg"
+        },
+        {
+            "name": "Badrijani Nigvzit",
+            "price": 9.50,
+            "weight": "220g",
+            "imageUrl": "https://example.com/badrijani.jpg"
+        },
+        {
+            "name": "Green Bean Salad",
+            "price": 7.50,
+            "weight": "250g",
+            "imageUrl": "https://example.com/salad.jpg"
+        }
+    ],
+    "errors": null
 }
