@@ -143,7 +143,7 @@ final class CreateAccountViewModel {
         
         do {
             _ = try await authManager.signUp(request: request)
-            coordinator.push(
+            coordinator.pushAuth(
                 .verificationCode(
                     context: VerificationContext(email: email)
                 )
@@ -195,6 +195,6 @@ final class CreateAccountViewModel {
     }
     
     func loginTapped() {
-        coordinator.pop()
+        coordinator.popAuth()
     }
 }

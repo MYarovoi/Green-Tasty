@@ -10,6 +10,7 @@ import SwiftUI
 struct ReservationScreen: View {
     private typealias UI = LayoutConstants
     
+    @Environment(SessionManager.self) private var sessionManager
     @State var viewModel: BookTableViewModel
     
     var body: some View {
@@ -21,6 +22,7 @@ struct ReservationScreen: View {
 private extension ReservationScreen {
     private var header: some View {
         Header(title: "Make a Reservation", action: {
+            viewModel.dismissLoginRequiredBanner()
             viewModel.coordinator.dismissSheet()
         })
         .padding(.bottom)
@@ -91,6 +93,25 @@ private extension ReservationScreen {
         ScrollView {
             VStack(alignment: .leading) {
                 header
+                
+                if viewModel.showsLoginRequiredBanner {
+                    AuthNotificationBanner(
+                        title: "Login required",
+                        message: "To book a table, please log in to your account.",
+                        backgroundColor: Color("Orange100"),
+                        borderColor: Color("Orange400"),
+                        showsIcon: false,
+                        actionTitle: "Log in",
+                        onAction: {
+                            viewModel.loginFromBannerTapped()
+                        },
+                        onClose: {
+                            viewModel.dismissLoginRequiredBanner()
+                        }
+                    )
+                    .padding(.bottom)
+                }
+                
                 textInfo
                 dropdown
             }
@@ -102,6 +123,11 @@ private extension ReservationScreen {
         Spacer()
         
         ConfirmationButton(title: "Make a Reservation") {
+            guard sessionManager.isAuthorized else {
+                viewModel.showLoginRequiredBanner()
+                return
+            }
+            
             Task {
                 try await viewModel.makeReservation()
             }
@@ -128,4 +154,5 @@ private extension ReservationScreen {
             )
         ))
     }
+    .environment(SessionManager(tokenStorage: TokenStorage()))
 }

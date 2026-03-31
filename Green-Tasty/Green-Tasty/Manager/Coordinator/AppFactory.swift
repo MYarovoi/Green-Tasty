@@ -89,10 +89,11 @@ struct AppFactory {
     
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
-            makeBookingViewModel: {
-                CheckTablesViewModel(restaurantManager: LIVE_RestaurantManager(),
-                                     coordinator: coordinator)
-            }
+            homeViewModel: MainScreenViewModel(coordinator: coordinator),
+            bookingViewModel: CheckTablesViewModel(
+                restaurantManager: LIVE_RestaurantManager(),
+                coordinator: coordinator
+            )
         )
     }
     
@@ -111,7 +112,7 @@ struct AppFactory {
     }
     
     private func makeMenuView() -> some View {
-        let vm = MenuViewModel(coordinator: AppCoordinator())
+        let vm = MenuViewModel(coordinator: coordinator)
         return MenuScreen(viewModel: vm)
     }
     
@@ -134,12 +135,14 @@ struct AppFactory {
 
 private struct MainTabsContainerView: View {
     @State private var selectedTab: MainTab = .home
-    let makeBookingViewModel: () -> CheckTablesViewModel
+    let homeViewModel: MainScreenViewModel
+    let bookingViewModel: CheckTablesViewModel
     
     var body: some View {
         MainTabView(
             selectedTab: $selectedTab,
-            makeBookingViewModel: makeBookingViewModel
+            homeViewModel: homeViewModel,
+            bookingViewModel: bookingViewModel
         )
     }
 }

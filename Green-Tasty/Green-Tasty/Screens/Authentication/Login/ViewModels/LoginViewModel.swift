@@ -110,7 +110,7 @@ final class LoginViewModel {
             )
             print("LOGIN ROLE:", user.role?.rawValue ?? "nil")
             
-            coordinator.setRoot(.mainTabs)
+            coordinator.completeAuthorizationFlow()
         } catch let error as AuthError {
             switch error {
             case .accountLocked:
@@ -131,7 +131,7 @@ final class LoginViewModel {
     }
     
     func createAccountTapped() {
-        coordinator.push(.registration)
+        coordinator.pushAuth(.registration)
     }
     
     func clearServerErrorIfNeeded() {

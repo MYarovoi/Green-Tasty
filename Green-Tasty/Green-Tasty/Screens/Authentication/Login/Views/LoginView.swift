@@ -68,10 +68,12 @@ struct LoginView: View {
         if viewModel.showsRegistrationSuccessBanner {
             AuthNotificationBanner(
                 title: "Success",
-                message: "Your account has been created successfully.\nPlease sign in with your details."
-            ) {
-                viewModel.dismissRegistrationSuccessBanner()
-            }
+                message: "Your account has been created successfully.\nPlease sign in with your details.",
+                showsIcon: true,
+                onClose: {
+                    viewModel.dismissRegistrationSuccessBanner()
+                }
+            )
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
     }

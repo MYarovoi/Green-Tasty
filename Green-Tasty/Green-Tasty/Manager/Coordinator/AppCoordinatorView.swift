@@ -16,9 +16,7 @@ struct AppCoordinatorView: View {
         
         _sessionManager = State(initialValue: sessionManager)
         _coordinator = State(
-            initialValue: AppCoordinator(
-                root: sessionManager.isAuthorized ? .mainTabs : .login()
-            )
+            initialValue: AppCoordinator(root: .mainTabs)
         )
     }
     
@@ -50,8 +48,24 @@ struct AppCoordinatorView: View {
                 factory.makeView(for: sheetRoute)
             }
         }
-        .onChange(of: sessionManager.isAuthorized) { _, isAuthorized in
-            coordinator.setRoot(isAuthorized ? .mainTabs : .login())
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { coordinator.authRoute != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        coordinator.dismissAuth()
+                    }
+                }
+            )
+        ) {
+            if let authRoute = coordinator.authRoute {
+                NavigationStack(path: $coordinator.authPath) {
+                    factory.makeView(for: authRoute)
+                        .navigationDestination(for: AppRoute.self) { route in
+                            factory.makeView(for: route)
+                        }
+                }
+            }
         }
         .environment(coordinator)
         .environment(sessionManager)

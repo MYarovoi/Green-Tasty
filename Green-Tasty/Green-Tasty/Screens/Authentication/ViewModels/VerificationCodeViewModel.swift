@@ -99,7 +99,7 @@ final class VerificationCodeViewModel {
     }
     
     func loginTapped() {
-        coordinator.setRoot(.login())
+        coordinator.setAuthRoot(.login())
     }
     
     func clearErrorIfNeeded() {
@@ -120,7 +120,7 @@ final class VerificationCodeViewModel {
             
             _ = try await authManager.confirmEmail(request: request)
             
-            coordinator.setRoot(.login(showRegistrationSuccess: true))
+            coordinator.setAuthRoot(.login(showRegistrationSuccess: true))
         } catch let error as AuthError {
             generalErrorMessage = error.errorDescription
         } catch {

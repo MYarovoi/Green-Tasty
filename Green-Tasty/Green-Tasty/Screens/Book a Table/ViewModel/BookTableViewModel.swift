@@ -15,6 +15,7 @@ final class BookTableViewModel {
     var parameters: ReservationParameters
     
     var alert: AppAlert?
+    var showsLoginRequiredBanner: Bool = false
     
     private var currentReservationId: String?
     var timeFromIsExtended: Bool = false
@@ -34,6 +35,19 @@ final class BookTableViewModel {
         self.bookingManager = bookingManager
         self.coordinator = coordinator
         self.parameters = parameters
+    }
+    
+    func showLoginRequiredBanner() {
+        showsLoginRequiredBanner = true
+    }
+
+    func dismissLoginRequiredBanner() {
+        showsLoginRequiredBanner = false
+    }
+
+    func loginFromBannerTapped() {
+        showsLoginRequiredBanner = false
+        coordinator.presentAuth(.login())
     }
     
     func makeReservation() async throws -> BookingResponse {
