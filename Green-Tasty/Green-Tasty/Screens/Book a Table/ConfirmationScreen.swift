@@ -111,6 +111,8 @@ private extension ConfirmationScreen {
         viewModel: BookTableViewModel(
             bookingManager: MOCK_BookingManager(),
             coordinator: AppCoordinator(),
+            authCoordinator: AuthCoordinator(),
+            sessionManager: SessionManager(tokenStorage: TokenStorage()),
             parameters: ReservationParameters(
                 table: TableAvailability(
                     locationId: "loc-1",

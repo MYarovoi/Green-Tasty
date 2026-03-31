@@ -10,6 +10,7 @@ import SwiftUI
 struct AppCoordinatorView: View {
     @State private var sessionManager: SessionManager
     @State private var coordinator: AppCoordinator
+    @State private var authCoordinator: AuthCoordinator
     
     init() {
         let sessionManager = SessionManager(tokenStorage: TokenStorage())
@@ -18,11 +19,13 @@ struct AppCoordinatorView: View {
         _coordinator = State(
             initialValue: AppCoordinator(root: .mainTabs)
         )
+        _authCoordinator = State(initialValue: AuthCoordinator())
     }
     
     private var factory: AppFactory {
         AppFactory(
             coordinator: coordinator,
+            authCoordinator: authCoordinator,
             sessionManager: sessionManager
         )
     }
@@ -50,16 +53,16 @@ struct AppCoordinatorView: View {
         }
         .fullScreenCover(
             isPresented: Binding(
-                get: { coordinator.authRoute != nil },
+                get: { authCoordinator.root != nil },
                 set: { isPresented in
                     if !isPresented {
-                        coordinator.dismissAuth()
+                        authCoordinator.dismiss()
                     }
                 }
             )
         ) {
-            if let authRoute = coordinator.authRoute {
-                NavigationStack(path: $coordinator.authPath) {
+            if let authRoute = authCoordinator.root {
+                NavigationStack(path: $authCoordinator.path) {
                     factory.makeView(for: authRoute)
                         .navigationDestination(for: AppRoute.self) { route in
                             factory.makeView(for: route)
@@ -67,7 +70,5 @@ struct AppCoordinatorView: View {
                 }
             }
         }
-        .environment(coordinator)
-        .environment(sessionManager)
     }
 }

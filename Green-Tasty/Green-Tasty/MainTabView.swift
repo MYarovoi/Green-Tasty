@@ -11,6 +11,7 @@ struct MainTabView: View {
     @Binding var selectedTab: MainTab
     let homeViewModel: MainScreenViewModel
     let bookingViewModel: CheckTablesViewModel
+    let sessionManager: SessionManager
     
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -54,7 +55,7 @@ struct MainTabView: View {
                 }
                 .tag(MainTab.reservations)
             
-            ProfileView()
+            ProfileView(sessionManager: sessionManager)
                 .tabItem {
                     Label {
                         Text("Profile")

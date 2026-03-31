@@ -154,7 +154,7 @@ struct LoginView: View {
             authManager: MOCK_AuthManager(),
             validator: LoginValidator(),
             sessionManager: MOCK_SessionManager(),
-            coordinator: AppCoordinator()
+            authCoordinator: AuthCoordinator()
         )
     )
 }

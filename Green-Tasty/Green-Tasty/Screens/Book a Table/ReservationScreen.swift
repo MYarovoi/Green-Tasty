@@ -10,7 +10,6 @@ import SwiftUI
 struct ReservationScreen: View {
     private typealias UI = LayoutConstants
     
-    @Environment(SessionManager.self) private var sessionManager
     @State var viewModel: BookTableViewModel
     
     var body: some View {
@@ -123,7 +122,7 @@ private extension ReservationScreen {
         Spacer()
         
         ConfirmationButton(title: "Make a Reservation") {
-            guard sessionManager.isAuthorized else {
+            guard viewModel.isAuthorized else {
                 viewModel.showLoginRequiredBanner()
                 return
             }
@@ -140,6 +139,8 @@ private extension ReservationScreen {
         ReservationScreen(viewModel: BookTableViewModel(
             bookingManager: MOCK_BookingManager(),
             coordinator: AppCoordinator(),
+            authCoordinator: AuthCoordinator(),
+            sessionManager: SessionManager(tokenStorage: TokenStorage()),
             parameters: ReservationParameters(
                 table: TableAvailability(
                     locationId: "loc-1",
@@ -154,5 +155,4 @@ private extension ReservationScreen {
             )
         ))
     }
-    .environment(SessionManager(tokenStorage: TokenStorage()))
 }
