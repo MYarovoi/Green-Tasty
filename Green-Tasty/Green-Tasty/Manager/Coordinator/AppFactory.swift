@@ -90,7 +90,7 @@ struct AppFactory {
     
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
-            homeViewModel: MainScreenViewModel(coordinator: coordinator),
+            homeViewModel: MainScreenViewModel(coordinator: coordinator, restaurantManager: LIVE_RestaurantManager()),
             bookingViewModel: CheckTablesViewModel(
                 restaurantManager: LIVE_RestaurantManager(),
                 coordinator: coordinator
