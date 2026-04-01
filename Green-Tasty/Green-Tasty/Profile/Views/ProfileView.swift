@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @Environment(SessionManager.self) private var sessionManager
+    let sessionManager: SessionManagerProtocol
 
     var body: some View {
         VStack {
@@ -25,6 +25,5 @@ struct ProfileView: View {
 }
 
 #Preview {
-    ProfileView()
-        .environment(SessionManager(tokenStorage: TokenStorage()))
+    ProfileView(sessionManager: SessionManager(tokenStorage: TokenStorage()))
 }

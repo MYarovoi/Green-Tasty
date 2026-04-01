@@ -8,14 +8,13 @@
 import SwiftUI
 import Observation
 
-@MainActor
 @Observable
 final class AppCoordinator {
     var path = NavigationPath()
-    var root: AppRoute = .login()
+    var root: AppRoute = .mainTabs
     var sheet: AppRoute?
     
-    init(root: AppRoute = .login()) {
+    init(root: AppRoute = .mainTabs) {
         self.root = root
     }
     

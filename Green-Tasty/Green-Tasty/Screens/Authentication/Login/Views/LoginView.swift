@@ -68,10 +68,12 @@ struct LoginView: View {
         if viewModel.showsRegistrationSuccessBanner {
             AuthNotificationBanner(
                 title: "Success",
-                message: "Your account has been created successfully.\nPlease sign in with your details."
-            ) {
-                viewModel.dismissRegistrationSuccessBanner()
-            }
+                message: "Your account has been created successfully.\nPlease sign in with your details.",
+                showsIcon: true,
+                onClose: {
+                    viewModel.dismissRegistrationSuccessBanner()
+                }
+            )
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
     }
@@ -152,7 +154,7 @@ struct LoginView: View {
             authManager: MOCK_AuthManager(),
             validator: LoginValidator(),
             sessionManager: MOCK_SessionManager(),
-            coordinator: AppCoordinator()
+            authCoordinator: AuthCoordinator()
         )
     )
 }
