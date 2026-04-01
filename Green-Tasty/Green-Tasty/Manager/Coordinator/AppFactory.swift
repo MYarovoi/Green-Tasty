@@ -9,6 +9,7 @@ import SwiftUI
 
 struct AppFactory {
     let coordinator: AppCoordinator
+    let authCoordinator: AuthCoordinator
     let sessionManager: SessionManager
     
     @ViewBuilder
@@ -60,7 +61,7 @@ struct AppFactory {
             authManager: LIVE_AuthManager(),
             validator: LoginValidator(),
             sessionManager: sessionManager,
-            coordinator: coordinator,
+            authCoordinator: authCoordinator,
             showsRegistrationSuccessBanner: showRegistrationSuccess
         )
         
@@ -71,7 +72,7 @@ struct AppFactory {
         let viewModel = VerificationCodeViewModel(
             email: context.email,
             authManager: LIVE_AuthManager(),
-            coordinator: coordinator
+            authCoordinator: authCoordinator
         )
         
         return VerificationCodeView(viewModel: viewModel)
@@ -81,7 +82,7 @@ struct AppFactory {
         let viewModel = CreateAccountViewModel(
             authManager: LIVE_AuthManager(),
             validator: RegistrationValidator(),
-            coordinator: coordinator
+            authCoordinator: authCoordinator
         )
         
         return CreateAccountView(viewModel: viewModel)
@@ -89,10 +90,12 @@ struct AppFactory {
     
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
-            makeBookingViewModel: {
-                CheckTablesViewModel(restaurantManager: LIVE_RestaurantManager(),
-                                     coordinator: coordinator)
-            }
+            homeViewModel: MainScreenViewModel(coordinator: coordinator),
+            bookingViewModel: CheckTablesViewModel(
+                restaurantManager: LIVE_RestaurantManager(),
+                coordinator: coordinator
+            ),
+            sessionManager: sessionManager
         )
     }
     
@@ -100,6 +103,8 @@ struct AppFactory {
         let viewModel = BookTableViewModel(
             bookingManager: MOCK_BookingManager(),
             coordinator: coordinator,
+            authCoordinator: authCoordinator,
+            sessionManager: sessionManager,
             parameters: parameters
         )
         
@@ -111,7 +116,7 @@ struct AppFactory {
     }
     
     private func makeMenuView() -> some View {
-        let vm = MenuViewModel(coordinator: AppCoordinator())
+        let vm = MenuViewModel(coordinator: coordinator)
         return MenuScreen(viewModel: vm)
     }
     
@@ -134,12 +139,26 @@ struct AppFactory {
 
 private struct MainTabsContainerView: View {
     @State private var selectedTab: MainTab = .home
-    let makeBookingViewModel: () -> CheckTablesViewModel
+    @State private var homeViewModel: MainScreenViewModel
+    @State private var bookingViewModel: CheckTablesViewModel
+    let sessionManager: SessionManager
+    
+    init(
+        homeViewModel: MainScreenViewModel,
+        bookingViewModel: CheckTablesViewModel,
+        sessionManager: SessionManager
+    ) {
+        _homeViewModel = State(initialValue: homeViewModel)
+        _bookingViewModel = State(initialValue: bookingViewModel)
+        self.sessionManager = sessionManager
+    }
     
     var body: some View {
         MainTabView(
             selectedTab: $selectedTab,
-            makeBookingViewModel: makeBookingViewModel
+            homeViewModel: homeViewModel,
+            bookingViewModel: bookingViewModel,
+            sessionManager: sessionManager
         )
     }
 }

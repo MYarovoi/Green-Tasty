@@ -10,21 +10,22 @@ import SwiftUI
 struct AppCoordinatorView: View {
     @State private var sessionManager: SessionManager
     @State private var coordinator: AppCoordinator
+    @State private var authCoordinator: AuthCoordinator
     
     init() {
         let sessionManager = SessionManager(tokenStorage: TokenStorage())
         
         _sessionManager = State(initialValue: sessionManager)
         _coordinator = State(
-            initialValue: AppCoordinator(
-                root: sessionManager.isAuthorized ? .mainTabs : .login()
-            )
+            initialValue: AppCoordinator(root: .mainTabs)
         )
+        _authCoordinator = State(initialValue: AuthCoordinator())
     }
     
     private var factory: AppFactory {
         AppFactory(
             coordinator: coordinator,
+            authCoordinator: authCoordinator,
             sessionManager: sessionManager
         )
     }
@@ -50,10 +51,24 @@ struct AppCoordinatorView: View {
                 factory.makeView(for: sheetRoute)
             }
         }
-        .onChange(of: sessionManager.isAuthorized) { _, isAuthorized in
-            coordinator.setRoot(isAuthorized ? .mainTabs : .login())
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { authCoordinator.root != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        authCoordinator.dismiss()
+                    }
+                }
+            )
+        ) {
+            if let authRoute = authCoordinator.root {
+                NavigationStack(path: $authCoordinator.path) {
+                    factory.makeView(for: authRoute)
+                        .navigationDestination(for: AppRoute.self) { route in
+                            factory.makeView(for: route)
+                        }
+                }
+            }
         }
-        .environment(coordinator)
-        .environment(sessionManager)
     }
 }

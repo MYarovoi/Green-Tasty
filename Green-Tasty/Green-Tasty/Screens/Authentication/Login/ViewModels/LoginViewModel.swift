@@ -25,19 +25,19 @@ final class LoginViewModel {
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
     private let sessionManager: SessionManagerProtocol
-    private let coordinator: AppCoordinator
+    private let authCoordinator: AuthCoordinator
     
     init(
         authManager: AuthManagerProtocol,
         validator: AuthValidationProviding,
         sessionManager: SessionManagerProtocol,
-        coordinator: AppCoordinator,
+        authCoordinator: AuthCoordinator,
         showsRegistrationSuccessBanner: Bool = false
     ) {
         self.authManager = authManager
         self.validator = validator
         self.sessionManager = sessionManager
-        self.coordinator = coordinator
+        self.authCoordinator = authCoordinator
         self.showsRegistrationSuccessBanner = showsRegistrationSuccessBanner
     }
     
@@ -110,7 +110,7 @@ final class LoginViewModel {
             )
             print("LOGIN ROLE:", user.role?.rawValue ?? "nil")
             
-            coordinator.setRoot(.mainTabs)
+            authCoordinator.dismiss()
         } catch let error as AuthError {
             switch error {
             case .accountLocked:
@@ -131,7 +131,7 @@ final class LoginViewModel {
     }
     
     func createAccountTapped() {
-        coordinator.push(.registration)
+        authCoordinator.push(.registration)
     }
     
     func clearServerErrorIfNeeded() {

@@ -25,17 +25,17 @@ final class VerificationCodeViewModel {
     var isCodeExpired = false
     
     private let authManager: AuthManagerProtocol
-    private let coordinator: AppCoordinator
+    private let authCoordinator: AuthCoordinator
     private var countdownTask: Task<Void, Never>?
     
     init(
         email: String,
         authManager: AuthManagerProtocol,
-        coordinator: AppCoordinator
+        authCoordinator: AuthCoordinator
     ) {
         self.email = email
         self.authManager = authManager
-        self.coordinator = coordinator
+        self.authCoordinator = authCoordinator
     }
     
     var codeError: String? {
@@ -99,7 +99,7 @@ final class VerificationCodeViewModel {
     }
     
     func loginTapped() {
-        coordinator.setRoot(.login())
+        authCoordinator.setRoot(.login())
     }
     
     func clearErrorIfNeeded() {
@@ -120,7 +120,7 @@ final class VerificationCodeViewModel {
             
             _ = try await authManager.confirmEmail(request: request)
             
-            coordinator.setRoot(.login(showRegistrationSuccess: true))
+            authCoordinator.setRoot(.login(showRegistrationSuccess: true))
         } catch let error as AuthError {
             generalErrorMessage = error.errorDescription
         } catch {

@@ -29,16 +29,16 @@ final class CreateAccountViewModel {
     
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
-    private let coordinator: AppCoordinator
+    private let authCoordinator: AuthCoordinator
     
     init(
         authManager: AuthManagerProtocol,
         validator: AuthValidationProviding,
-        coordinator: AppCoordinator
+        authCoordinator: AuthCoordinator
     ) {
         self.authManager = authManager
         self.validator = validator
-        self.coordinator = coordinator
+        self.authCoordinator = authCoordinator
         reloadCaptcha()
     }
         
@@ -143,7 +143,7 @@ final class CreateAccountViewModel {
         
         do {
             _ = try await authManager.signUp(request: request)
-            coordinator.push(
+            authCoordinator.push(
                 .verificationCode(
                     context: VerificationContext(email: email)
                 )
@@ -195,6 +195,6 @@ final class CreateAccountViewModel {
     }
     
     func loginTapped() {
-        coordinator.pop()
+        authCoordinator.pop()
     }
 }

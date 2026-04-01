@@ -181,7 +181,7 @@ struct CreateAccountView: View {
         viewModel: CreateAccountViewModel(
             authManager: MOCK_AuthManager(),
             validator: RegistrationValidator(),
-            coordinator: AppCoordinator()
+            authCoordinator: AuthCoordinator()
         )
     )
 }
