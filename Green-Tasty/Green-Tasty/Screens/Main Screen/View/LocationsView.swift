@@ -12,6 +12,8 @@ struct LocationsView: View {
     
     let viewModel: MainScreenViewModel
     
+    @Binding var isLoadingLocations: Bool
+    
     var body: some View {
         screen
     }
@@ -26,16 +28,24 @@ private extension LocationsView {
     }
     
     private var location: some View {
-        ForEach(viewModel.locations) { location in
-            Button {
-                viewModel.presentRestaurantDetails(location)
-            } label: {
-                LocationCell(location: location)
+        Group {
+            if viewModel.isLoadingLocations {
+                ProgressView()
+                    .scaleEffect(1.5)
+                    .frame(maxWidth: .infinity, minHeight: UI.loaderSize)
+            } else {
+                ForEach(viewModel.locations) { location in
+                    Button {
+                        viewModel.presentRestaurantDetails(location)
+                    } label: {
+                        LocationCell(location: location)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal)
+                .padding(.bottom, UI.LocationsView.bottomPadding)
             }
-            .buttonStyle(.plain)
         }
-        .padding(.horizontal)
-        .padding(.bottom, UI.LocationsView.bottomPadding)
     }
     
     private var screen: some View {
@@ -49,5 +59,6 @@ private extension LocationsView {
 
 #Preview {
     LocationsView(viewModel: MainScreenViewModel(coordinator: AppCoordinator(),
-                                                 restaurantManager: MOCK_RestaurantManager()))
+                                                 restaurantManager: MOCK_RestaurantManager()),
+                  isLoadingLocations: .constant(true))
 }

@@ -18,9 +18,11 @@ struct MostPopularDishes: View {
     
     @Binding var sortCriteria: SortByDish?
     @Binding var selectedCourse: Courses?
+    @Binding var isLoadingDishes: Bool
     
     let dishes: [Dish]
     let headerType: HeaderType
+    
     
     private let columns = [
         GridItem(.flexible(), spacing: 3),
@@ -30,11 +32,13 @@ struct MostPopularDishes: View {
     init(
         sortCriteria: Binding<SortByDish?> = .constant(nil),
         selectedCourse: Binding<Courses?> = .constant(nil),
+        isLoadingDishes: Binding<Bool>,
         dishes: [Dish],
         headerType: HeaderType
     ) {
         self._sortCriteria = sortCriteria
         self._selectedCourse = selectedCourse
+        self._isLoadingDishes = isLoadingDishes
         self.dishes = dishes
         self.headerType = headerType
     }
@@ -58,9 +62,17 @@ private extension MostPopularDishes {
     }
     
     private var dishesView: some View {
-        LazyVGrid(columns: columns, spacing: UI.MostPopularDishes.spacing) {
-            ForEach(dishes, id: \.self) { dish in
-                DishCell(dish: dish)
+        Group {
+            if isLoadingDishes {
+                ProgressView()
+                    .scaleEffect(1.5)
+                    .frame(maxWidth: .infinity, minHeight: UI.loaderSize)
+            } else {
+                LazyVGrid(columns: columns, spacing: UI.MostPopularDishes.spacing) {
+                    ForEach(dishes, id: \.self) { dish in
+                        DishCell(dish: dish)
+                    }
+                }
             }
         }
     }
@@ -85,6 +97,7 @@ private extension MostPopularDishes {
     MostPopularDishes(
         sortCriteria: .constant(.dietary),
         selectedCourse: .constant(.appetizers),
+        isLoadingDishes: .constant(false),
         dishes: [
             .init(name: "Fresh 123 Mi4nt Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
             .init(name: "Fresh Straw43b5435erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),

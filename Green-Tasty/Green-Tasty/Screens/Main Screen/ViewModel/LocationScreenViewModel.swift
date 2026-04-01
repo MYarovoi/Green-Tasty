@@ -20,6 +20,8 @@ final class LocationScreenViewModel {
     private(set) var specialDishes: [Dish] = []
     private(set) var allFeedbacks: [Feedback] = []
     
+    var isLoadingDishes = false
+    
     var feedbacks: [Feedback] {
         let filtered = allFeedbacks.filter { feedback in
             feedback.type == selectedTab.rawValue
@@ -46,6 +48,8 @@ final class LocationScreenViewModel {
     }
     
     func fetchData() async {
+        isLoadingDishes = true
+        
         async let dishesTask = restaurantManager.getListOfSpecialDishes(locationId: restaurantId)
         async let feedbacksTask = restaurantManager.getFeedbacks(locationId: restaurantId)
 
@@ -53,9 +57,11 @@ final class LocationScreenViewModel {
             let (dishes, feedbacks) = try await (dishesTask, feedbacksTask)
             self.specialDishes = dishes
             self.allFeedbacks = feedbacks
+            isLoadingDishes = false
         } catch {
             self.specialDishes = []
             self.allFeedbacks = []
+            isLoadingDishes = false
         }
     }
 }

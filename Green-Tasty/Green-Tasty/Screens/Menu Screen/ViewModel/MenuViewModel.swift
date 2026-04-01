@@ -14,7 +14,9 @@ final class MenuViewModel {
     var selectedCourse: Courses? = .appetizers
     
     let coordinator: AppCoordinator
+    
     var dishes: [Dish] = []
+    var isLoadingDishes = false
     
     init(coordinator: AppCoordinator) {
         self.coordinator = coordinator
@@ -27,6 +29,7 @@ final class MenuViewModel {
     private func loadData() async {
         let dishes = await fetchDishes()
         self.dishes = dishes
+        isLoadingDishes = false
     }
     
     private func fetchDishes() async -> [Dish]{

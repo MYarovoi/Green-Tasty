@@ -16,12 +16,18 @@ final class MainScreenViewModel {
     private(set) var dishes: [Dish] = []
     private(set) var locations: [Location] = []
     
+    var isLoadingDishes = false
+    var isLoadingLocations = false
+    
     init(coordinator: AppCoordinator, restaurantManager: RestaurantManagerProtocol) {
         self.coordinator = coordinator
         self.restaurantManager = restaurantManager
     }
     
     func fetchData() async {
+        isLoadingDishes = true
+        isLoadingLocations = true
+        
         async let dishesTask = restaurantManager.getListOfPopularDishes()
         async let locationsTask = restaurantManager.getListOfLocationsWithInfo()
 
@@ -29,9 +35,13 @@ final class MainScreenViewModel {
             let (dishes, locations) = try await (dishesTask, locationsTask)
             self.dishes = dishes
             self.locations = locations
+            isLoadingDishes = false
+            isLoadingLocations = false
         } catch {
             self.dishes = []
             self.locations = []
+            isLoadingDishes = false
+            isLoadingLocations = false
         }
     }
     
