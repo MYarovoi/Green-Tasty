@@ -99,6 +99,7 @@ private extension LocationScreen {
         }
         .padding(.horizontal)
         .scrollIndicators(.hidden)
+        .navigationBarBackButtonHidden(true)
         .background(
             Color("NeutralNeutral 100")
                 .ignoresSafeArea()

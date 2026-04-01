@@ -61,6 +61,7 @@ private extension MainScreen {
         }
         .scrollIndicators(.hidden)
         .background(Color("NeutralNeutral 900"))
+        .navigationBarBackButtonHidden(true)
         .task {
                 await viewModel.fetchData()
         }

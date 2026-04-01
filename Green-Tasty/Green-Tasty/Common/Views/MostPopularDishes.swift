@@ -61,18 +61,27 @@ private extension MostPopularDishes {
         }
     }
     
+    @ViewBuilder
     private var dishesView: some View {
-        Group {
-            if isLoadingDishes {
-                ProgressView()
-                    .scaleEffect(1.5)
-                    .frame(maxWidth: .infinity, minHeight: UI.loaderSize)
-            } else {
-                LazyVGrid(columns: columns, spacing: UI.MostPopularDishes.spacing) {
-                    ForEach(dishes, id: \.self) { dish in
-                        DishCell(dish: dish)
-                    }
-                }
+        if isLoadingDishes {
+            loadingView
+        } else if dishes.isEmpty {
+            FailScreen(image: .dish)
+        } else {
+            dishesGrid
+        }
+    }
+    
+    private var loadingView: some View {
+        ProgressView()
+            .scaleEffect(1.5)
+            .frame(maxWidth: .infinity, minHeight: UI.loaderSize)
+    }
+    
+    private var dishesGrid: some View {
+        LazyVGrid(columns: columns, spacing: UI.MostPopularDishes.spacing) {
+            ForEach(dishes, id: \.self) { dish in
+                DishCell(dish: dish)
             }
         }
     }

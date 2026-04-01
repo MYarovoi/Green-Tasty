@@ -88,21 +88,6 @@ final class MOCK_RestaurantManager: RestaurantManagerProtocol {
         }
     }
     
-    func getListOfSpecialDishes() async throws -> [Dish] {
-        guard let url = Bundle.main.url(forResource: "popular_dishes_mock", withExtension: "json") else {
-            fatalError("JSON file not found")
-        }
-        
-        do {
-            let data = try Data(contentsOf: url)
-            let response = try JSONDecoder().decode(DishList.self, from: data)
-            return response.data
-        } catch {
-            print("DEBUG: Decoding error:", error)
-            return []
-        }
-    }
-    
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
         guard let url = Bundle.main.url(forResource: "special_dishes_mock", withExtension: "json") else {
             fatalError("JSON file not found")

@@ -70,6 +70,7 @@ private extension MenuScreen {
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
+        .navigationBarBackButtonHidden(true)
     }
 }
 
