@@ -223,6 +223,9 @@ struct LayoutConstants {
         static let headerLeadingPadding: CGFloat = 16
         static let cardHorizontalInset: CGFloat = 8
         
+        static let bannerTopPadding: CGFloat = 12
+        static let bannerHorizontalPadding: CGFloat = 24
+        
         static let cardPadding: CGFloat = 16
         static let cardCornerRadius: CGFloat = 16
         static let cardContentSpacing: CGFloat = 16

@@ -15,6 +15,9 @@ final class ProfileViewModel {
     var lastName = "Doe"
     var email = "johnsondoe@nomail.com"
     
+    private var savedFirstName = "Jonson"
+    private var savedLastName = "Doe"
+    
     var oldPassword = ""
     var newPassword = ""
     var confirmNewPassword = ""
@@ -24,6 +27,7 @@ final class ProfileViewModel {
     var isConfirmPasswordSecure = true
     
     var showProfileValidation = false
+    var showNoProfileChangesWarning = false
     var showPasswordValidation = false
     var showsSuccessBanner = false
     var successMessage = "Your Account has been updated successfully."
@@ -40,7 +44,7 @@ final class ProfileViewModel {
     }
     
     var fullName: String {
-        "\(firstName) \(lastName)".trimmingCharacters(in: .whitespaces)
+        "\(savedFirstName) \(savedLastName)".trimmingCharacters(in: .whitespaces)
     }
     
     var firstNameError: String? {
@@ -79,13 +83,28 @@ final class ProfileViewModel {
     
     func saveProfileTapped() {
         showProfileValidation = true
+        showNoProfileChangesWarning = false
         
-        guard firstNameError == nil, lastNameError == nil else {
+        guard firstNameError == nil,
+              lastNameError == nil
+        else {
             return
         }
         
+        guard hasProfileChanges else {
+            showNoProfileChangesWarning = true
+            return
+        }
+        
+        savedFirstName = firstName
+        savedLastName = lastName
+        
         showsSuccessBanner = true
         successMessage = "Your Account has been updated successfully."
+    }
+    
+    func profileFieldsDidChange() {
+        showNoProfileChangesWarning = false
     }
     
     func savePasswordTapped() {
@@ -105,6 +124,22 @@ final class ProfileViewModel {
         showPasswordValidation = false
         showsSuccessBanner = true
         successMessage = "Your Account has been updated successfully."
+    }
+    
+    var hasProfileChanges: Bool {
+        firstName != savedFirstName || lastName != savedLastName
+    }
+
+    var profileChangeWarning: String? {
+        guard showNoProfileChangesWarning else {
+            return nil
+        }
+        
+        return "No changes were made to your profile."
+    }
+
+    var isProfileSaveDisabled: Bool {
+        firstNameError != nil || lastNameError != nil
     }
     
     func dismissSuccessBanner() {

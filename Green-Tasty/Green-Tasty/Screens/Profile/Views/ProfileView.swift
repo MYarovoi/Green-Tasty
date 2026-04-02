@@ -22,33 +22,38 @@ struct ProfileView: View {
     }
     
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: UI.screenSpacing) {
-                header
-                
-                if viewModel.showsSuccessBanner {
-                    AuthNotificationBanner(
-                        title: "Success",
-                        message: viewModel.successMessage,
-                        onClose: {
-                            viewModel.dismissSuccessBanner()
-                        }
-                    )
+        ZStack(alignment: .top) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: UI.screenSpacing) {
+                    header
+                    
+                    profileCard
+                    passwordCard
+                    
+                    CancelButton(title: "Sign Out") {
+                        viewModel.signOutTapped()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.horizontal, UI.cardHorizontalInset)
                 }
-                
-                profileCard
-                passwordCard
-                
-                CancelButton(title: "Sign Out") {
-                    viewModel.signOutTapped()
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.horizontal, UI.cardHorizontalInset)
+                .padding(.horizontal, UI.horizontalPadding)
+                .padding(.top, UI.topPadding)
+                .padding(.bottom, UI.bottomPadding)
             }
-            .padding(.horizontal, UI.horizontalPadding)
-            .padding(.top, UI.topPadding)
-            .padding(.bottom, UI.bottomPadding)
+            .background(Color("NeutralNeutral 100"))
+            
+            if viewModel.showsSuccessBanner {
+                AuthNotificationBanner(
+                    title: "Success",
+                    message: viewModel.successMessage,
+                    onClose: {
+                        viewModel.dismissSuccessBanner()
+                    }
+                )
+                .padding(.horizontal, UI.bannerHorizontalPadding)
+                .padding(.top, UI.bannerTopPadding)
+                .zIndex(1)
+            }
         }
         .background(Color("NeutralNeutral 100").ignoresSafeArea())
     }
@@ -110,7 +115,10 @@ struct ProfileView: View {
                     helperText: "e.g. Jonson",
                     errorText: viewModel.firstNameError
                 )
-                
+                .onChange(of: viewModel.firstName) {
+                    viewModel.profileFieldsDidChange()
+                }
+
                 ValidatedTextField(
                     title: "Last Name",
                     placeholder: "Enter your last name",
@@ -118,12 +126,23 @@ struct ProfileView: View {
                     helperText: "e.g. Doe",
                     errorText: viewModel.lastNameError
                 )
+                .onChange(of: viewModel.lastName) {
+                    viewModel.profileFieldsDidChange()
+                }
             }
             
+            if let warningText = viewModel.profileChangeWarning {
+                Text(warningText)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Red400"))
+            }
+
             ConfirmationButton(title: "Save Changes") {
                 viewModel.saveProfileTapped()
             }
             .frame(maxWidth: .infinity, alignment: .center)
+            .disabled(viewModel.isProfileSaveDisabled)
+            .opacity(viewModel.isProfileSaveDisabled ? 0.6 : 1)
         }
         .padding(UI.cardPadding)
         .background(Color("NeutralNeutral 0"))
