@@ -32,7 +32,7 @@ final class MenuViewModel {
         isLoadingDishes = false
     }
     
-    private func fetchDishes() async -> [Dish]{
+    private func fetchDishes() async -> [Dish] {
         return [
             .init(name: "Fresh 123 Mi4nt Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
             .init(name: "Fresh Straw43b5435erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
@@ -43,5 +43,9 @@ final class MenuViewModel {
             .init(name: "Fresh Str354awb345erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
             .init(name: "Fresh Straw123be567rry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c")
         ]
+    }
+    
+    func presentDishInfoScreen(_ dish: Dish) {
+        coordinator.presentSheet(.dishInfo(dish: dish))
     }
 }

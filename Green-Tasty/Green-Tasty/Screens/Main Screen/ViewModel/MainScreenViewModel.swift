@@ -52,4 +52,8 @@ final class MainScreenViewModel {
     func presentRestaurantDetails(_ location: Location) {
         coordinator.push(.restaurantDetails(location: location))
     }
+    
+    func presentDishInfoScreen(_ dish: Dish) {
+        coordinator.presentSheet(.dishInfo(dish: dish))
+    }
 }

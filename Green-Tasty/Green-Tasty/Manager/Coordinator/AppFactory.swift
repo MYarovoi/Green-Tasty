@@ -53,6 +53,8 @@ struct AppFactory {
             
         case .cart:
             Text("Cart View")
+        case .dishInfo(let dish):
+            makeDishInfoScreen(dish)
         }
     }
     
@@ -134,6 +136,21 @@ struct AppFactory {
         )
         
         return GiveFeedbackView(viewModel: viewModel)
+    }
+    
+    private func makeDishInfoScreen(_ dish: Dish) -> some View {
+        //TODO: - will be changed on Dish struct once it will be ready on BE side
+        return DishInfoScreen(coordinator: coordinator,
+                              dishImage: dish.imageUrl,
+                              dishName: dish.name,
+                              dishDescription: "Strawberries, spinach, mint leaves, feta or goat cheese, walnuts, balsamic glaze, poppy seeds.",
+                              calories: "657",
+                              protein: "100 - 120",
+                              fats: "220 - 300",
+                              carbohydrates: "100 - 200",
+                              vitamins: "Vitamin C, Vitamin A, calcium, and iron.",
+                              price: 13,
+                              weight: 378)
     }
 }
 

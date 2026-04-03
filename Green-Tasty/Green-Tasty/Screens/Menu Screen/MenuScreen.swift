@@ -67,7 +67,9 @@ private extension MenuScreen {
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .menuPage)
+            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .menuPage, redirectToDishAction: { dish in
+                viewModel.presentDishInfoScreen(dish)
+            })
             
         }
         .scrollIndicators(.hidden)
@@ -77,6 +79,8 @@ private extension MenuScreen {
 }
 
 #Preview {
-    let vm = MenuViewModel(coordinator: AppCoordinator())
-    MenuScreen(viewModel: vm)
+    NavigationStack {
+        let vm = MenuViewModel(coordinator: AppCoordinator())
+        MenuScreen(viewModel: vm)
+    }
 }

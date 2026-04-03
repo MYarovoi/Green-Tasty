@@ -220,4 +220,10 @@ struct LayoutConstants {
         static let smallWidth: CGFloat = 150
         static let bigWidth: CGFloat = 300
     }
+    
+    enum DishInfoScreen {
+        static let imageSize: CGFloat = 290
+        static let smallSpacing: CGFloat = 5
+        static let bigSpacing: CGFloat = 16
+    }
 }

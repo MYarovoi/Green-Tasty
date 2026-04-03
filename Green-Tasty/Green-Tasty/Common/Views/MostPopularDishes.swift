@@ -22,7 +22,7 @@ struct MostPopularDishes: View {
     
     let dishes: [Dish]
     let headerType: HeaderType
-    
+    let redirectToDishAction: (_ dish: Dish) -> Void
     
     private let columns = [
         GridItem(.flexible(), spacing: 3),
@@ -34,13 +34,15 @@ struct MostPopularDishes: View {
         selectedCourse: Binding<Courses?> = .constant(nil),
         isLoadingDishes: Binding<Bool>,
         dishes: [Dish],
-        headerType: HeaderType
+        headerType: HeaderType,
+        redirectToDishAction: @escaping (Dish) -> Void
     ) {
         self._sortCriteria = sortCriteria
         self._selectedCourse = selectedCourse
-        self._isLoadingDishes = isLoadingDishes
+        self.redirectToDishAction = redirectToDishAction
         self.dishes = dishes
         self.headerType = headerType
+        self._isLoadingDishes = isLoadingDishes
     }
     
     var body: some View {
@@ -81,7 +83,12 @@ private extension MostPopularDishes {
     private var dishesGrid: some View {
         LazyVGrid(columns: columns, spacing: UI.MostPopularDishes.spacing) {
             ForEach(dishes, id: \.self) { dish in
-                DishCell(dish: dish)
+                Button {
+                    redirectToDishAction(dish)
+                } label: {
+                    DishCell(dish: dish)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -117,6 +124,7 @@ private extension MostPopularDishes {
             .init(name: "Fresh Str354awb345erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
             .init(name: "Fresh Straw123be567rry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c")
         ],
-        headerType: .location
+        headerType: .location,
+        redirectToDishAction: { _ in }
     )
 }
