@@ -49,7 +49,12 @@ struct AppFactory {
             Text("Reservations View")
             
         case .profile:
-            ProfileView(sessionManager: sessionManager)
+            ProfileView(
+                viewModel: ProfileViewModel(
+                    sessionManager: sessionManager,
+                    validator: ProfileValidator()
+                )
+            )
             
         case .cart:
             Text("Cart View")

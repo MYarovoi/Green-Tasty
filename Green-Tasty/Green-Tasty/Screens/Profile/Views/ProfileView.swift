@@ -10,15 +10,14 @@ import SwiftUI
 struct ProfileView: View {
     private typealias UI = LayoutConstants.Profile
     
-    @State private var viewModel: ProfileViewModel
+    @State var viewModel: ProfileViewModel
     
-    init(sessionManager: SessionManagerProtocol) {
-        _viewModel = State(
-            initialValue: ProfileViewModel(
-                sessionManager: sessionManager,
-                validator: ProfileValidator()
-            )
-        )
+    private var confirmPasswordHintColor: Color {
+        if viewModel.confirmNewPassword.isEmpty && !viewModel.showPasswordValidation {
+            return Color("NeutralNeutral 400")
+        }
+
+        return viewModel.confirmNewPassword == viewModel.newPassword ? Color("Green200") : Color("Red400")
     }
     
     var body: some View {
@@ -184,7 +183,7 @@ struct ProfileView: View {
                     isSecure: $viewModel.isConfirmPasswordSecure,
                     showValidation: viewModel.showPasswordValidation,
                     hintText: viewModel.confirmPasswordHintText,
-                    hintColor: viewModel.confirmPasswordHintColor,
+                    hintColor: confirmPasswordHintColor,
                     textContentType: .none
                 )
             }
@@ -202,5 +201,12 @@ struct ProfileView: View {
 }
 
 #Preview {
-    ProfileView(sessionManager: MOCK_SessionManager())
+    ProfileView(
+        viewModel: ProfileViewModel(
+            sessionManager: MOCK_SessionManager(),
+            validator: ProfileValidator(),
+            firstName: "Jonson",
+            lastName: "Doe"
+        )
+    )
 }

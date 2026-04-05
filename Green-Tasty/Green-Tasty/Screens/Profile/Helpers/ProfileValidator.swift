@@ -7,7 +7,37 @@
 
 import Foundation
 
-final class ProfileValidator {
+protocol ProfileValidationProviding {
+    func validateName(_ value: String, fieldName: String) -> String?
+    func validateOldPassword(_ value: String) -> String?
+    func validateConfirmPassword(_ value: String, password: String) -> String?
+    func passwordRules(for password: String, oldPassword: String) -> [PasswordRule]
+    func isPasswordValid(_ password: String, oldPassword: String) -> Bool
+    func passwordStrengthText(for password: String, oldPassword: String) -> String
+}
+
+extension ProfileValidationProviding {
+    func isPasswordValid(_ password: String, oldPassword: String) -> Bool {
+        passwordRules(for: password, oldPassword: oldPassword).allSatisfy(\.isValid)
+    }
+
+    func passwordStrengthText(for password: String, oldPassword: String) -> String {
+        let score = passwordRules(for: password, oldPassword: oldPassword)
+            .filter(\.isValid)
+            .count
+
+        switch score {
+        case 0...2:
+            return "Weak"
+        case 3...4:
+            return "Medium"
+        default:
+            return "Strong"
+        }
+    }
+}
+
+final class ProfileValidator: ProfileValidationProviding {
     func validateName(_ value: String, fieldName: String) -> String? {
         if value.isEmpty {
             return "\(fieldName) is required. Please enter your \(fieldName.lowercased()) to continue."

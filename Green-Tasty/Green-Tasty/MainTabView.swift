@@ -55,15 +55,20 @@ struct MainTabView: View {
                 }
                 .tag(MainTab.reservations)
             
-            ProfileView(sessionManager: sessionManager)
-                .tabItem {
-                    Label {
-                        Text("Profile")
-                    } icon: {
-                        Image("profile-tab")
-                    }
+            ProfileView(
+                viewModel: ProfileViewModel(
+                    sessionManager: sessionManager,
+                    validator: ProfileValidator()
+                )
+            )
+            .tabItem {
+                Label {
+                    Text("Profile")
+                } icon: {
+                    Image("profile-tab")
                 }
-                .tag(MainTab.profile)
+            }
+            .tag(MainTab.profile)
         }
         .tint(Color("Green200"))
     }

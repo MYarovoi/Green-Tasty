@@ -8,15 +8,14 @@
 import SwiftUI
 import Observation
 
-@MainActor
 @Observable
 final class ProfileViewModel {
-    var firstName = "Jonson"
-    var lastName = "Doe"
-    var email = "johnsondoe@nomail.com"
+    var firstName: String
+    var lastName: String
+    var email: String
     
-    private var savedFirstName = "Jonson"
-    private var savedLastName = "Doe"
+    private var savedFirstName: String
+    private var savedLastName: String
     
     var oldPassword = ""
     var newPassword = ""
@@ -33,14 +32,21 @@ final class ProfileViewModel {
     var successMessage = "Your Account has been updated successfully."
     
     private let sessionManager: SessionManagerProtocol
-    private let validator: ProfileValidator
+    private let validator: ProfileValidationProviding
     
     init(
         sessionManager: SessionManagerProtocol,
-        validator: ProfileValidator
+        validator: ProfileValidationProviding,
+        firstName: String = "",
+        lastName: String = ""
     ) {
         self.sessionManager = sessionManager
         self.validator = validator
+        self.firstName = firstName
+        self.lastName = lastName
+        self.savedFirstName = firstName
+        self.savedLastName = lastName
+        self.email = sessionManager.session?.user.email ?? ""
     }
     
     var fullName: String {
@@ -68,13 +74,21 @@ final class ProfileViewModel {
     var confirmPasswordHintText: String {
         "Confirm password must match new password"
     }
-    
-    var confirmPasswordHintColor: Color {
-        if confirmNewPassword.isEmpty && !showPasswordValidation {
-            return Color("NeutralNeutral 400")
+      
+    var hasProfileChanges: Bool {
+        firstName != savedFirstName || lastName != savedLastName
+    }
+
+    var profileChangeWarning: String? {
+        guard showNoProfileChangesWarning else {
+            return nil
         }
         
-        return confirmNewPassword == newPassword ? Color("Green200") : Color("Red400")
+        return "No changes were made to your profile."
+    }
+
+    var isProfileSaveDisabled: Bool {
+        firstNameError != nil || lastNameError != nil
     }
     
     func uploadPhotoTapped() {
@@ -124,22 +138,6 @@ final class ProfileViewModel {
         showPasswordValidation = false
         showsSuccessBanner = true
         successMessage = "Your Account has been updated successfully."
-    }
-    
-    var hasProfileChanges: Bool {
-        firstName != savedFirstName || lastName != savedLastName
-    }
-
-    var profileChangeWarning: String? {
-        guard showNoProfileChangesWarning else {
-            return nil
-        }
-        
-        return "No changes were made to your profile."
-    }
-
-    var isProfileSaveDisabled: Bool {
-        firstNameError != nil || lastNameError != nil
     }
     
     func dismissSuccessBanner() {
