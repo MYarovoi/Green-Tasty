@@ -12,6 +12,8 @@ struct LocationsView: View {
     
     let viewModel: MainScreenViewModel
     
+    @Binding var isLoadingLocations: Bool
+    
     var body: some View {
         screen
     }
@@ -26,6 +28,24 @@ private extension LocationsView {
     }
     
     private var location: some View {
+        Group {
+            if viewModel.isLoadingLocations {
+                loadingView
+            } else if viewModel.locations.isEmpty {
+                FailScreen(image: .location)
+            } else {
+                locationsList
+            }
+        }
+    }
+    
+    private var loadingView: some View {
+        ProgressView()
+            .scaleEffect(1.5)
+            .frame(maxWidth: .infinity, minHeight: UI.loaderSize)
+    }
+    
+    private var locationsList: some View {
         ForEach(viewModel.locations) { location in
             Button {
                 viewModel.presentRestaurantDetails(location)
@@ -47,6 +67,9 @@ private extension LocationsView {
     }
 }
 
+
 #Preview {
-    LocationsView(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+    LocationsView(viewModel: MainScreenViewModel(coordinator: AppCoordinator(),
+                                                 restaurantManager: MOCK_RestaurantManager()),
+                  isLoadingLocations: .constant(true))
 }

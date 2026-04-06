@@ -10,6 +10,10 @@ import Foundation
 protocol RestaurantManagerProtocol {
     func getListOfLocations() async throws -> [RestaurantLocation]
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse
+    func getListOfPopularDishes() async throws -> [Dish]
+    func getListOfLocationsWithInfo() async throws -> [Location]
+    func getListOfSpecialDishes(locationId: String) async throws -> [Dish]
+    func getFeedbacks(locationId: String) async throws -> [Feedback]
 }
 
 final class MOCK_RestaurantManager: RestaurantManagerProtocol {
@@ -38,8 +42,8 @@ final class MOCK_RestaurantManager: RestaurantManagerProtocol {
             let response = try JSONDecoder().decode(TablesResponse.self, from: data)
             
             guard let guestsCount = Int(guests) else { return TablesResponse(message: "Invalid guests count",
-                                                                            data: [],
-                                                                            errors: "Guests value is not a valid number") }
+                                                                             data: [],
+                                                                             errors: "Guests value is not a valid number") }
             
             let filteredTables = response.data.filter {
                 $0.locationId == locationId &&
@@ -53,10 +57,77 @@ final class MOCK_RestaurantManager: RestaurantManagerProtocol {
             return TablesResponse(message: "Failed to load tables", data: [], errors: error.localizedDescription)
         }
     }
+    
+    func getListOfPopularDishes() async throws -> [Dish] {
+        guard let url = Bundle.main.url(forResource: "popular_dishes_mock", withExtension: "json") else {
+            fatalError("JSON file not found")
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            let response = try JSONDecoder().decode(DishList.self, from: data)
+            return response.data
+        } catch {
+            print("DEBUG: Decoding error:", error)
+            return []
+        }
+    }
+    
+    func getListOfLocationsWithInfo() async throws -> [Location] {
+        guard let url = Bundle.main.url(forResource: "locations_with_info_mock", withExtension: "json") else {
+            fatalError("JSON file not found")
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            let response = try JSONDecoder().decode(LocationsWithInfo.self, from: data)
+            return response.data
+        } catch {
+            print("DEBUG: Decoding error:", error)
+            return []
+        }
+    }
+    
+    func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
+        guard let url = Bundle.main.url(forResource: "special_dishes_mock", withExtension: "json") else {
+            fatalError("JSON file not found")
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            
+            if let response = try? JSONDecoder().decode(DishList.self, from: data) {
+                return response.data
+            }
+            
+            print("DEBUG: Unable to decode special dishes")
+            return []
+        } catch {
+            print("DEBUG: Decoding error:", error)
+            return []
+        }
+    }
+    
+    func getFeedbacks(locationId: String) async throws -> [Feedback] {
+        guard let url = Bundle.main.url(forResource: "feedbacks_mock", withExtension: "json") else {
+            fatalError("JSON file not found")
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            let response = try JSONDecoder().decode(FeedbacksResponse.self, from: data)
+            
+            let filteredFeedbacks = response.data.content.filter { $0.locationId == locationId }
+            return filteredFeedbacks
+        } catch {
+            print("DEBUG: Decoding error:", error)
+            return []
+        }
+    }
 }
 
 final class LIVE_RestaurantManager: RestaurantManagerProtocol {
-    private let baseURL = "https://6lrgphah4e.execute-api.eu-west-2.amazonaws.com/dev2"
+    private let baseURL = "https://sjlxvv23gh.execute-api.eu-west-2.amazonaws.com/api"
     
     func getListOfLocations() async throws -> [RestaurantLocation] {
         guard let url = URL(string: "\(baseURL)/locations/select-options") else {
@@ -128,6 +199,151 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
         
         do {
             return try JSONDecoder().decode(TablesResponse.self, from: data)
+        } catch {
+            print("DEBUG: Decoding error: \(error)")
+            throw error
+        }
+    }
+    
+    func getListOfPopularDishes() async throws -> [Dish] {
+        guard let url = URL(string: "\(baseURL)/dishes/popular") else { throw URLError(.badURL) }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        print("DEBUG: Response status code: \(httpResponse.statusCode)")
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+        
+        do {
+            let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
+            
+            if let error = decodedResponse.error {
+                throw NSError(domain: error, code: 0)
+            }
+            
+            return decodedResponse.data
+            
+        } catch {
+            print("DEBUG: Decoding error: \(error)")
+            throw error
+        }
+    }
+    
+    func getListOfLocationsWithInfo() async throws -> [Location] {
+        guard let url = URL(string: "\(baseURL)/locations") else { throw URLError(.badURL) }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        print("DEBUG: Response status code: \(httpResponse.statusCode)")
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+        
+        do {
+            let decodedResponse = try JSONDecoder().decode(LocationsWithInfo.self, from: data)
+            
+            if let error = decodedResponse.error {
+                throw NSError(domain: error, code: 0)
+            }
+            
+            return decodedResponse.data
+            
+        } catch {
+            print("DEBUG: Decoding error: \(error)")
+            throw error
+        }
+    }
+    
+    func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
+        guard let url = URL(string: "\(baseURL)/locations/\(locationId)/speciality-dishes") else { throw URLError(.badURL) }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        print("DEBUG: Response status code: \(httpResponse.statusCode)")
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+        
+        do {
+            let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
+            
+            if let error = decodedResponse.error {
+                throw NSError(domain: error, code: 0)
+            }
+            
+            return decodedResponse.data
+            
+        } catch {
+            print("DEBUG: Decoding error: \(error)")
+            throw error
+        }
+    }
+    
+    func getFeedbacks(locationId: String) async throws -> [Feedback] {
+        guard let url = URL(string: "\(baseURL)/locations/\(locationId)/feedbacks") else { throw URLError(.badURL) }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        print("DEBUG: Response status code: \(httpResponse.statusCode)")
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+        
+        do {
+            let decodedResponse = try JSONDecoder().decode(FeedbacksResponse.self, from: data)
+            
+            if let error = decodedResponse.errors {
+                throw NSError(domain: error, code: 0)
+            }
+            
+            return decodedResponse.data.content
+            
         } catch {
             print("DEBUG: Decoding error: \(error)")
             throw error

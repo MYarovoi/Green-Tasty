@@ -1,0 +1,90 @@
+{
+  "message": "Feedbacks retrieved successfully",
+  "data": {
+    "content": [
+      {
+        "id": "fb-1",
+        "rate": 5,
+        "comment": "Amazing food and service! The atmosphere was perfect for our anniversary dinner.",
+        "userName": "John Smith",
+        "userAvatarUrl": "https://example.com/avatar1.jpg",
+        "date": "2026-03-25",
+        "type": "SERVICE",
+        "locationId": "loc-1"
+      },
+      {
+        "id": "fb-2",
+        "rate": 4,
+        "comment": "Great experience overall. The salmon was cooked to perfection!",
+        "userName": "Emma Johnson",
+        "userAvatarUrl": "https://example.com/avatar2.jpg",
+        "date": "2026-03-24",
+        "type": "CUISINE",
+        "locationId": "loc-1"
+      },
+      {
+        "id": "fb-3",
+        "rate": 5,
+        "comment": "The waterfront view is breathtaking. Food was excellent too!",
+        "userName": "Michael Brown",
+        "userAvatarUrl": "https://example.com/avatar3.jpg",
+        "date": "2026-03-26",
+        "type": "CUISINE",
+        "locationId": "loc-2"
+      },
+      {
+        "id": "fb-4",
+        "rate": 5,
+        "comment": "Best seafood in town! The paella was incredible.",
+        "userName": "Sarah Davis",
+        "userAvatarUrl": "https://example.com/avatar4.jpg",
+        "date": "2026-03-23",
+        "type": "SERVICE",
+        "locationId": "loc-2"
+      },
+      {
+        "id": "fb-5",
+        "rate": 4,
+        "comment": "Beautiful garden setting. Very relaxing atmosphere.",
+        "userName": "David Wilson",
+        "userAvatarUrl": "https://example.com/avatar5.jpg",
+        "date": "2026-03-22",
+        "type": "SERVICE",
+        "locationId": "loc-3"
+      },
+      {
+        "id": "fb-6",
+        "rate": 5,
+        "comment": "Love the organic options! Everything is so fresh.",
+        "userName": "Lisa Anderson",
+        "userAvatarUrl": "https://example.com/avatar6.jpg",
+        "date": "2026-03-27",
+        "type": "CUISINE",
+        "locationId": "loc-3"
+      },
+      {
+        "id": "fb-7",
+        "rate": 3,
+        "comment": "Good food but service was a bit slow during peak hours.",
+        "userName": "Robert Taylor",
+        "userAvatarUrl": "https://example.com/avatar7.jpg",
+        "date": "2026-03-21",
+        "type": "CUISINE",
+        "locationId": "loc-1"
+      }
+    ],
+    "totalElements": 7,
+    "totalPages": 1,
+    "page": 0,
+    "size": 10,
+    "averageRating": 4.4,
+    "ratingBreakdown": {
+      "5": 4,
+      "4": 2,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    }
+  },
+  "errors": null
+}

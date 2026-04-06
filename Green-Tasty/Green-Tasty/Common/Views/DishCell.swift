@@ -52,7 +52,7 @@ private extension DishCell {
     
     private var dishParameters: some View {
         HStack {
-            Text(dish.price)
+            Text(String(format: "%.2f$", dish.price))
             Spacer()
             Text(dish.weight)
         }
@@ -74,7 +74,7 @@ private extension DishCell {
 
 #Preview {
     DishCell(dish: Dish(name: "Fresh Strawberry Mint Salad",
-                        price: "13$",
+                        price: 13,
                         weight: "370",
                         imageUrl: ""))
 }
