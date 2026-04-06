@@ -71,7 +71,7 @@ private extension DishInfoScreen {
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: UI.DishInfoScreen.bigSpacing) {
             Text(dishName)
-                .font(.custom("Poppins-Mediun", size: UI.bigFontSize))
+                .font(.custom("Poppins-Medium", size: UI.bigFontSize))
             
             Text(dishDescription)
                 .font(.custom("Poppins-Light", size: UI.fontSize))
@@ -86,7 +86,7 @@ private extension DishInfoScreen {
                 LabeledInfoText(label: "Carbohydrates: ", value: "\(carbohydrates)g")
             }
             
-            LabeledInfoText(label: "Vitamins and minerals: ", value: "\(vitamins)g")
+            LabeledInfoText(label: "Vitamins and minerals: ", value: "\(vitamins)")
         }
     }
     
