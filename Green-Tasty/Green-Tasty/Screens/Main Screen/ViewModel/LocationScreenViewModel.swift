@@ -53,15 +53,12 @@ final class LocationScreenViewModel {
         async let dishesTask = restaurantManager.getListOfSpecialDishes(locationId: restaurantId)
         async let feedbacksTask = restaurantManager.getFeedbacks(locationId: restaurantId)
 
-        do {
-            let (dishes, feedbacks) = try await (dishesTask, feedbacksTask)
-            self.specialDishes = dishes
-            self.allFeedbacks = feedbacks
+        let dishes = try? await dishesTask
+        let feedbacks = try? await feedbacksTask
+
+            self.specialDishes = dishes ?? []
+            self.allFeedbacks = feedbacks ?? []
+
             isLoadingDishes = false
-        } catch {
-            self.specialDishes = []
-            self.allFeedbacks = []
-            isLoadingDishes = false
-        }
     }
 }

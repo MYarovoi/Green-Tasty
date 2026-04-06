@@ -30,19 +30,15 @@ final class MainScreenViewModel {
         
         async let dishesTask = restaurantManager.getListOfPopularDishes()
         async let locationsTask = restaurantManager.getListOfLocationsWithInfo()
-
-        do {
-            let (dishes, locations) = try await (dishesTask, locationsTask)
-            self.dishes = dishes
-            self.locations = locations
-            isLoadingDishes = false
-            isLoadingLocations = false
-        } catch {
-            self.dishes = []
-            self.locations = []
-            isLoadingDishes = false
-            isLoadingLocations = false
-        }
+        
+        let dishes = try? await dishesTask
+        let locations = try? await locationsTask
+        
+        self.dishes = dishes ?? []
+        self.locations = locations ?? []
+        
+        isLoadingDishes = false
+        isLoadingLocations = false
     }
     
     func presentMenu() {
