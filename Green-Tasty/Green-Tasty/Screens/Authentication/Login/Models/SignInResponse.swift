@@ -9,6 +9,6 @@ import Foundation
 
 struct SignInResponse: Decodable {
     let accessToken: String
-    let username: String
-    let role: String
+    let idToken: String?
+    let refreshToken: String?
 }

@@ -7,24 +7,36 @@
 
 import SwiftUI
 
-//TODO: - Align with API //IDK//
-enum Tab: String, CaseIterable {
-    case service = "Service"
-    case cuisine = "Cuisine experience"
+enum CommentSelection: String, CaseIterable, Codable {
+    case service = "SERVICE"
+    case cuisine = "CUISINE"
+    
+    var title: String {
+        switch self {
+        case .service:
+            return "Service"
+        case .cuisine:
+            return "Cuisine experience"
+        }
+    }
+    
+    var requestParameter: String {
+        return self.rawValue
+    }
 }
 
 struct ServiceSegmentedControl: View {
     private typealias UI = LayoutConstants
     
-    @Binding var selectedTab: Tab
+    @Binding var selectedTab: CommentSelection
     
     var body: some View {
         HStack(spacing: UI.ServiceSegmentedControl.spacing) {
-            ForEach(Tab.allCases, id: \.self) { tab in
+            ForEach(CommentSelection.allCases, id: \.self) { tab in
                 Button {
                     selectedTab = tab
                 } label: {
-                    Text(tab.rawValue)
+                    Text(tab.title)
                         .font(.custom("Poppins-Medium", size: UI.bigFontSize))
                         .foregroundStyle(selectedTab == tab ? Color("Green200") : Color("NeutralNeutral 900"))
                         .overlay(alignment: .bottom) {
@@ -48,14 +60,6 @@ struct ServiceSegmentedControl: View {
     }
 }
 
-private struct ServiceSegmentedControlPreviewContainer: View {
-    @State private var selectedTab: Tab = .service
-    
-    var body: some View {
-        ServiceSegmentedControl(selectedTab: $selectedTab)
-    }
-}
-
 #Preview {
-    ServiceSegmentedControlPreviewContainer()
+    ServiceSegmentedControl(selectedTab: .constant(.cuisine))
 }

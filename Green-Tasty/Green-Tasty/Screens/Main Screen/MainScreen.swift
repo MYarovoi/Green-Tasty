@@ -55,15 +55,20 @@ private extension MainScreen {
                 MainHeader(title: "Green & Tasty")
                     .padding(.horizontal)
                 info
-                MostPopularDishes(dishes: viewModel.dishes, headerType: .mainPage)
-                LocationsView(viewModel: viewModel)
+                MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .mainPage)
+                LocationsView(viewModel: viewModel, isLoadingLocations: $viewModel.isLoadingLocations)
             }
         }
         .scrollIndicators(.hidden)
         .background(Color("NeutralNeutral 900"))
+        .navigationBarBackButtonHidden(true)
+        .task {
+                await viewModel.fetchData()
+        }
     }
 }
 
 #Preview {
-    MainScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator()))
+    MainScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator(),
+                                              restaurantManager: MOCK_RestaurantManager()))
 }

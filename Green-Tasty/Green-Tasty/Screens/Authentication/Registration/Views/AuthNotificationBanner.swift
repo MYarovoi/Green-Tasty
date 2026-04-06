@@ -12,12 +12,39 @@ struct AuthNotificationBanner: View {
     
     let title: String
     let message: String
+    let backgroundColor: Color
+    let borderColor: Color
+    let showsIcon: Bool
+    let actionTitle: String?
+    let onAction: (() -> Void)?
     let onClose: () -> Void
+    
+    init(
+        title: String,
+        message: String,
+        backgroundColor: Color = Color("GreenGreen 100"),
+        borderColor: Color = Color("Green200"),
+        showsIcon: Bool = true,
+        actionTitle: String? = nil,
+        onAction: (() -> Void)? = nil,
+        onClose: @escaping () -> Void
+    ) {
+        self.title = title
+        self.message = message
+        self.backgroundColor = backgroundColor
+        self.borderColor = borderColor
+        self.showsIcon = showsIcon
+        self.actionTitle = actionTitle
+        self.onAction = onAction
+        self.onClose = onClose
+    }
     
     var body: some View {
         HStack(alignment: .top, spacing: UI.contentSpacing) {
-            Image("Check-Circle")
-                .frame(width: UI.iconSize, height: UI.iconSize)
+            if showsIcon {
+                Image("Check-Circle")
+                    .frame(width: UI.iconSize, height: UI.iconSize)
+            }
             
             VStack(alignment: .leading, spacing: UI.contentSpacing) {
                 Text(title)
@@ -27,6 +54,12 @@ struct AuthNotificationBanner: View {
                 Text(message)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
+                
+                if let actionTitle, let onAction {
+                    Button(actionTitle, action: onAction)
+                        .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
+                        .foregroundStyle(borderColor)
+                }
             }
             
             Spacer()
@@ -39,10 +72,10 @@ struct AuthNotificationBanner: View {
         }
         .padding(LayoutConstants.Authentication.bannerPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color("GreenGreen 100"))
+        .background(backgroundColor)
         .overlay(
             RoundedRectangle(cornerRadius: UI.cornerRadius)
-                .stroke(Color("Green200"), lineWidth: LayoutConstants.buttonBorderLineWidth)
+                .stroke(borderColor, lineWidth: LayoutConstants.buttonBorderLineWidth)
             )
         .cornerRadius(UI.cornerRadius)
     }
@@ -54,4 +87,27 @@ struct AuthNotificationBanner: View {
         message: "Your account has been created successfully. Please sign in with your details.",
         onClose: {}
     )
+}
+
+#Preview("Login Required Banner on Screen") {
+    ZStack {
+        Color("NeutralNeutral 0")
+            .ignoresSafeArea()
+        
+        VStack {
+            AuthNotificationBanner(
+                title: "Login required",
+                message: "To book a table, please log in to your account.",
+                backgroundColor: Color("Orange100"),
+                borderColor: Color("Orange400"),
+                showsIcon: false,
+                actionTitle: "Log In",
+                onAction: {},
+                onClose: {}
+            )
+            
+            Spacer()
+        }
+        .padding()
+    }
 }
