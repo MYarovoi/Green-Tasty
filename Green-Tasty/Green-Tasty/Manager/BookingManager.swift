@@ -35,10 +35,14 @@ final class MOCK_BookingManager: BookingManagerProtocol {
 }
 
 final class LIVE_BookingManager: BookingManagerProtocol {
-    private let baseURL = "https://6lrgphah4e.execute-api.eu-west-2.amazonaws.com/dev2"
+    let accessToken: String
+    
+    init(accessToken: String) {
+        self.accessToken = accessToken
+    }
     
     func bookTable(with parameter: ReservationParameters) async throws -> BookingResponse {
-        guard let url = URL(string: "\(baseURL)/bookings/client") else {
+        guard let url = URL(string: "https://akt3upsgwa.execute-api.eu-west-2.amazonaws.com/dev2/bookings/client") else {
             throw URLError(.badURL)
         }
         
@@ -46,7 +50,7 @@ final class LIVE_BookingManager: BookingManagerProtocol {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("a6f212e4-50d1-704d-5181-db949cf92f04", forHTTPHeaderField: "x-mock-user-id")
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         
         let body: [String: Any] = [
             "locationId": parameter.table.locationId,
@@ -80,7 +84,7 @@ final class LIVE_BookingManager: BookingManagerProtocol {
     }
     
     func cancelReservation(reservationId: String) async throws {
-            guard let url = URL(string: "\(baseURL)/reservations/\(reservationId)") else {
+            guard let url = URL(string: "https://akt3upsgwa.execute-api.eu-west-2.amazonaws.com/dev2/reservations/\(reservationId)") else {
                 throw URLError(.badURL)
             }
             
@@ -88,7 +92,7 @@ final class LIVE_BookingManager: BookingManagerProtocol {
             request.httpMethod = "DELETE"
             
             request.setValue("application/json", forHTTPHeaderField: "Accept")
-            request.setValue("a6f212e4-50d1-704d-5181-db949cf92f04", forHTTPHeaderField: "x-mock-user-id")
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
             
             let (data, response) = try await URLSession.shared.data(for: request)
             
