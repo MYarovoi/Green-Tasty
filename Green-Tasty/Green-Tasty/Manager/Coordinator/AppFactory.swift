@@ -108,8 +108,10 @@ struct AppFactory {
     }
     
     private func makeReservationView(with parameters: ReservationParameters) -> some View {
+        //TODO: - FIX TOCKEN UPDATE
+        let tocken = sessionManager.session?.accessToken ?? ""
         let viewModel = BookTableViewModel(
-            bookingManager: MOCK_BookingManager(),
+            bookingManager: LIVE_BookingManager(accessToken: tocken),
             coordinator: coordinator,
             parameters: parameters
         )
