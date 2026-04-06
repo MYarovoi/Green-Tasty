@@ -82,7 +82,8 @@ private extension MenuScreen {
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage)
+            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, redirectToDishAction: { dish in
+                viewModel.presentDishInfoScreen(dish)})
                 .padding(.bottom)
         }
         .task {

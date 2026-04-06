@@ -63,4 +63,8 @@ final class MenuViewModel {
             isLoadingDishes = false
         }
     }
+    
+    func presentDishInfoScreen(_ dish: Dish) {
+        coordinator.presentSheet(.dishInfo(dish: dish))
+    }
 }
