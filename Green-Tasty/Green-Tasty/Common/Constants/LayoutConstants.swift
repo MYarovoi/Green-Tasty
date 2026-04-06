@@ -19,6 +19,7 @@ struct LayoutConstants {
     static let titleFontSize: CGFloat = 32
     static let mainScreenTitle: CGFloat = 20
     static let dropdownSpacing: CGFloat = 8
+    static let loaderSize: CGFloat = 200
     
     enum Authentication {
         static let horizontalPadding: CGFloat = 16

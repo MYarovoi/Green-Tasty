@@ -10,14 +10,11 @@ import Foundation
 @Observable
 final class BookTableViewModel {
     private let bookingManager: BookingManagerProtocol
-    private let sessionManager: SessionManagerProtocol
     let coordinator: AppCoordinator
-    let authCoordinator: AuthCoordinator
     
     var parameters: ReservationParameters
     
     var alert: AppAlert?
-    var showsLoginRequiredBanner: Bool = false
     
     private var currentReservationId: String?
     var timeFromIsExtended: Bool = false
@@ -36,32 +33,11 @@ final class BookTableViewModel {
     init(
         bookingManager: BookingManagerProtocol,
         coordinator: AppCoordinator,
-        authCoordinator: AuthCoordinator,
-        sessionManager: SessionManagerProtocol,
         parameters: ReservationParameters
     ) {
         self.bookingManager = bookingManager
         self.coordinator = coordinator
-        self.authCoordinator = authCoordinator
-        self.sessionManager = sessionManager
         self.parameters = parameters
-    }
-    
-    var isAuthorized: Bool {
-        sessionManager.isAuthorized
-    }
-    
-    func showLoginRequiredBanner() {
-        showsLoginRequiredBanner = true
-    }
-
-    func dismissLoginRequiredBanner() {
-        showsLoginRequiredBanner = false
-    }
-
-    func loginFromBannerTapped() {
-        showsLoginRequiredBanner = false
-        authCoordinator.present(.login())
     }
     
     func makeReservation() async throws -> BookingResponse {

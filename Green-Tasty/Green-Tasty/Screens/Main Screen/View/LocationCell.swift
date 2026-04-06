@@ -12,9 +12,7 @@ struct LocationCell: View {
     
     let location: Location
     private var averageOccupancyConverted: String {
-        guard let value = Double(location.averageOccupancy) else {
-            return "0%"
-        }
+        let value = location.averageOccupancy
         return "\(Int(value * 100))%"
     }
     
@@ -46,7 +44,7 @@ private extension LocationCell {
                 EmptyView()
             }
         }
-
+        
     }
     
     private var locationView: some View {
@@ -100,8 +98,10 @@ private extension LocationCell {
                                     address: "1 Deribasivska St, Odesa",
                                     description: "",
                                     photos: [""],
-                                    totalCapacity: "30",
-                                    averageOccupancy: "0.65",
+                                    totalCapacity: 30,
+                                    averageOccupancy: 0.65,
                                     imageUrl: "",
-                                    rating: "4.5"))
+                                    rating: 4.5,
+                                    timeFrom: "10:00",
+                                    timeTo: "18:00"))
 }

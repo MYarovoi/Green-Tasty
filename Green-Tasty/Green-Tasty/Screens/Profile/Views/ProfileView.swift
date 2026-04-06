@@ -1,0 +1,212 @@
+//
+//  ProfileView.swift
+//  Green-Tasty
+//
+//  Created by Sofiia Shalamai on 19.03.2026.
+//
+
+import SwiftUI
+
+struct ProfileView: View {
+    private typealias UI = LayoutConstants.Profile
+    
+    @State var viewModel: ProfileViewModel
+    
+    private var confirmPasswordHintColor: Color {
+        if viewModel.confirmNewPassword.isEmpty && !viewModel.showPasswordValidation {
+            return Color("NeutralNeutral 400")
+        }
+
+        return viewModel.confirmNewPassword == viewModel.newPassword ? Color("Green200") : Color("Red400")
+    }
+    
+    var body: some View {
+        ZStack(alignment: .top) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: UI.screenSpacing) {
+                    header
+                    
+                    profileCard
+                    passwordCard
+                    
+                    CancelButton(title: "Sign Out") {
+                        viewModel.signOutTapped()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.horizontal, UI.cardHorizontalInset)
+                }
+                .padding(.horizontal, UI.horizontalPadding)
+                .padding(.top, UI.topPadding)
+                .padding(.bottom, UI.bottomPadding)
+            }
+            .background(Color("NeutralNeutral 100"))
+            
+            if viewModel.showsSuccessBanner {
+                AuthNotificationBanner(
+                    title: "Success",
+                    message: viewModel.successMessage,
+                    onClose: {
+                        viewModel.dismissSuccessBanner()
+                    }
+                )
+                .padding(.horizontal, UI.bannerHorizontalPadding)
+                .padding(.top, UI.bannerTopPadding)
+                .zIndex(1)
+            }
+        }
+        .background(Color("NeutralNeutral 100").ignoresSafeArea())
+    }
+    
+    private var header: some View {
+        Text("Profile")
+            .font(.custom("Poppins-Regular", size: LayoutConstants.titleFontSize))
+            .foregroundStyle(Color("NeutralNeutral 900"))
+            .padding(.leading, UI.headerLeadingPadding)
+    }
+    
+    private var profileCard: some View {
+        VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
+            VStack(spacing: UI.photoSectionSpacing) {
+                ZStack {
+                    Circle()
+                        .fill(Color("NeutralNeutral 400"))
+                        .frame(width: UI.avatarSize, height: UI.avatarSize)
+                    
+                    Image("Person")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: UI.avatarIconSize, height: UI.avatarIconSize)
+                        .foregroundStyle(Color("NeutralNeutral 0"))
+                }
+                
+                Button {
+                    viewModel.uploadPhotoTapped()
+                } label: {
+                    Text("Upload Photo")
+                        .font(.custom("Poppins-Regular", size: LayoutConstants.bigFontSize))
+                        .foregroundStyle(Color("NeutralNeutral 900"))
+                        .overlay(alignment: .bottom) {
+                            Rectangle()
+                                .frame(height: 1)
+                                .foregroundStyle(Color("NeutralNeutral 900"))
+                                .offset(y: 6)
+                        }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, UI.avatarTopPadding)
+            
+            VStack(alignment: .leading, spacing: UI.identitySpacing) {
+                Text(viewModel.fullName)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.bigFontSize))
+                    .foregroundStyle(Color("NeutralNeutral 900"))
+                
+                Text(viewModel.email)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Neutral600"))
+            }
+            
+            VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
+                ValidatedTextField(
+                    title: "First Name",
+                    placeholder: "Enter your first name",
+                    text: $viewModel.firstName,
+                    helperText: "e.g. Jonson",
+                    errorText: viewModel.firstNameError
+                )
+                .onChange(of: viewModel.firstName) {
+                    viewModel.profileFieldsDidChange()
+                }
+
+                ValidatedTextField(
+                    title: "Last Name",
+                    placeholder: "Enter your last name",
+                    text: $viewModel.lastName,
+                    helperText: "e.g. Doe",
+                    errorText: viewModel.lastNameError
+                )
+                .onChange(of: viewModel.lastName) {
+                    viewModel.profileFieldsDidChange()
+                }
+            }
+            
+            if let warningText = viewModel.profileChangeWarning {
+                Text(warningText)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Red400"))
+            }
+
+            ConfirmationButton(title: "Save Changes") {
+                viewModel.saveProfileTapped()
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .disabled(viewModel.isProfileSaveDisabled)
+            .opacity(viewModel.isProfileSaveDisabled ? 0.6 : 1)
+        }
+        .padding(UI.cardPadding)
+        .background(Color("NeutralNeutral 0"))
+        .clipShape(RoundedRectangle(cornerRadius: UI.cardCornerRadius))
+        .padding(.horizontal, UI.cardHorizontalInset)
+    }
+    
+    private var passwordCard: some View {
+        VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
+            Text("Change password")
+                .font(.custom("Poppins-Regular", size: LayoutConstants.mainScreenTitle))
+                .foregroundStyle(Color("NeutralNeutral 900"))
+                .frame(maxWidth: .infinity, alignment: .center)
+            
+            VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
+                PasswordField(
+                    title: "Old Password",
+                    placeholder: "Enter old password",
+                    text: $viewModel.oldPassword,
+                    isSecure: $viewModel.isOldPasswordSecure,
+                    textContentType: .password
+                )
+                
+                PasswordField(
+                    title: "New Password",
+                    placeholder: "Enter new password",
+                    text: $viewModel.newPassword,
+                    isSecure: $viewModel.isNewPasswordSecure,
+                    strengthText: viewModel.newPasswordStrengthText,
+                    rules: viewModel.newPasswordRules,
+                    showValidation: viewModel.showPasswordValidation,
+                    textContentType: .newPassword
+                )
+                
+                PasswordField(
+                    title: "Confirm New Password",
+                    placeholder: "Confirm new password",
+                    text: $viewModel.confirmNewPassword,
+                    isSecure: $viewModel.isConfirmPasswordSecure,
+                    showValidation: viewModel.showPasswordValidation,
+                    hintText: viewModel.confirmPasswordHintText,
+                    hintColor: confirmPasswordHintColor,
+                    textContentType: .none
+                )
+            }
+            
+            ConfirmationButton(title: "Save Changes") {
+                viewModel.savePasswordTapped()
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .padding(UI.cardPadding)
+        .background(Color("NeutralNeutral 0"))
+        .clipShape(RoundedRectangle(cornerRadius: UI.cardCornerRadius))
+        .padding(.horizontal, UI.cardHorizontalInset)
+    }
+}
+
+#Preview {
+    ProfileView(
+        viewModel: ProfileViewModel(
+            sessionManager: MOCK_SessionManager(),
+            validator: ProfileValidator(),
+            firstName: "Jonson",
+            lastName: "Doe"
+        )
+    )
+}
