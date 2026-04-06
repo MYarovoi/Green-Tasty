@@ -96,11 +96,20 @@ final class LoginViewModel {
             let email = payload?["email"] as? String
             let id = payload?["sub"] as? String
             let role = UserRole.resolve(from: groups)
-            
+
+            let firstName = payload?["given_name"] as? String ?? payload?["firstName"] as? String
+
+            let lastName = payload?["family_name"] as? String ?? payload?["lastName"] as? String
+
+            let picture = payload?["picture"] as? String ?? payload?["photoUrl"] as? String
+
             let user = AuthorizedUser(
                 id: id,
                 email: email,
-                role: role
+                role: role,
+                firstName: firstName,
+                lastName: lastName,
+                photoURL: picture
             )
             
             sessionManager.startSession(

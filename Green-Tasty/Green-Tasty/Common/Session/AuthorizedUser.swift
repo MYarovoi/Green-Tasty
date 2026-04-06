@@ -11,4 +11,7 @@ struct AuthorizedUser {
     let id: String?
     let email: String?
     let role: UserRole?
+    let firstName: String?
+    let lastName: String?
+    let photoURL: String?
 }

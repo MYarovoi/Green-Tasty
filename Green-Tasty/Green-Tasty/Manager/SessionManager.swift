@@ -13,6 +13,7 @@ protocol SessionManagerProtocol: AnyObject {
     var isAuthorized: Bool { get }
     
     func startSession(accessToken: String, idToken: String?, user: AuthorizedUser)
+    func updateUser(_ user: AuthorizedUser)
     func endSession()
 }
 
@@ -38,10 +39,19 @@ final class SessionManager: SessionManagerProtocol {
             let id = payload?["sub"] as? String
             let role = UserRole.resolve(from: groups)
 
+            let firstName = payload?["given_name"] as? String ?? payload?["firstName"] as? String
+
+            let lastName = payload?["family_name"] as? String ?? payload?["lastName"] as? String
+
+            let picture = payload?["picture"] as? String ?? payload?["photoUrl"] as? String
+
             let user = AuthorizedUser(
                 id: id,
                 email: email,
-                role: role
+                role: role,
+                firstName: firstName,
+                lastName: lastName,
+                photoURL: picture
             )
 
             session = UserSession(
@@ -67,7 +77,19 @@ final class SessionManager: SessionManagerProtocol {
             user: user
         )
     }
-    
+
+    func updateUser(_ user: AuthorizedUser) {
+        guard let session else {
+            return
+        }
+        
+        self.session = UserSession(
+            accessToken: session.accessToken,
+            idToken: session.idToken,
+            user: user
+        )
+    }
+
     func endSession() {
         tokenStorage.clearAccessToken()
         tokenStorage.clearIDToken()
@@ -86,6 +108,18 @@ final class MOCK_SessionManager: SessionManagerProtocol {
         session = UserSession(
             accessToken: accessToken,
             idToken: idToken,
+            user: user
+        )
+    }
+    
+    func updateUser(_ user: AuthorizedUser) {
+        guard let session else {
+            return
+        }
+        
+        self.session = UserSession(
+            accessToken: session.accessToken,
+            idToken: session.idToken,
             user: user
         )
     }
