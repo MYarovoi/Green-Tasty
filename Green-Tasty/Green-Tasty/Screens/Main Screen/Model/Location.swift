@@ -7,14 +7,22 @@
 
 import Foundation
 
-struct Location: Hashable, Identifiable {
+struct LocationsWithInfo: Codable {
+    let message: String
+    let data: [Location]
+    let error: String?
+}
+
+struct Location: Hashable, Identifiable, Codable {
     let id: String
     let name: String
     let address: String
     let description: String
     let photos: [String]
-    let totalCapacity: String
-    let averageOccupancy: String
+    let totalCapacity: Int
+    let averageOccupancy: Double
     let imageUrl: String
-    let rating: String
+    let rating: Double
+    let timeFrom: String
+    let timeTo: String
 }

@@ -25,19 +25,19 @@ final class LoginViewModel {
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
     private let sessionManager: SessionManagerProtocol
-    private let coordinator: AppCoordinator
+    private let authCoordinator: AuthCoordinator
     
     init(
         authManager: AuthManagerProtocol,
         validator: AuthValidationProviding,
         sessionManager: SessionManagerProtocol,
-        coordinator: AppCoordinator,
+        authCoordinator: AuthCoordinator,
         showsRegistrationSuccessBanner: Bool = false
     ) {
         self.authManager = authManager
         self.validator = validator
         self.sessionManager = sessionManager
-        self.coordinator = coordinator
+        self.authCoordinator = authCoordinator
         self.showsRegistrationSuccessBanner = showsRegistrationSuccessBanner
     }
     
@@ -89,8 +89,28 @@ final class LoginViewModel {
             let request = SignInRequest(email: email, password: password)
             let response = try await authManager.signIn(request: request)
             
-            sessionManager.startSession(accessToken: response.accessToken)
-            coordinator.setRoot(.mainTabs)
+            let tokenForUserInfo = response.idToken ?? response.accessToken
+            let payload = JWTDecoder.decodePayload(tokenForUserInfo)
+            
+            let groups = payload?["cognito:groups"] as? [String]
+            let email = payload?["email"] as? String
+            let id = payload?["sub"] as? String
+            let role = UserRole.resolve(from: groups)
+            
+            let user = AuthorizedUser(
+                id: id,
+                email: email,
+                role: role
+            )
+            
+            sessionManager.startSession(
+                accessToken: response.accessToken,
+                idToken: response.idToken,
+                user: user
+            )
+            print("LOGIN ROLE:", user.role?.rawValue ?? "nil")
+            
+            authCoordinator.dismiss()
         } catch let error as AuthError {
             switch error {
             case .accountLocked:
@@ -111,7 +131,7 @@ final class LoginViewModel {
     }
     
     func createAccountTapped() {
-        coordinator.push(.registration)
+        authCoordinator.push(.registration)
     }
     
     func clearServerErrorIfNeeded() {

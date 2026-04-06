@@ -17,7 +17,7 @@ final class FeedbackViewModel {
     let reservationId: String
     let secretCode: String
     
-    var selectedTab: Tab = .service
+    var selectedTab: CommentSelection = .service
     
     var visitorFeedback: VisitorFeedbackResponse?
     
@@ -59,7 +59,7 @@ final class FeedbackViewModel {
         }
     }
     
-    func updateRating(_ value: Int, for tab: Tab) {
+    func updateRating(_ value: Int, for tab: CommentSelection) {
         switch tab {
         case .service:
             serviceRating = value
