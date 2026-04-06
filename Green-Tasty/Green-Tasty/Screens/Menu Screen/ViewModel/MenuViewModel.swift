@@ -10,39 +10,57 @@ import Foundation
 @Observable
 @MainActor
 final class MenuViewModel {
+    let coordinator: AppCoordinator
+    private let restaurantManager: RestaurantManagerProtocol
+    
     var sortCriteria: SortByDish? = .popularity
     var selectedCourse: Courses? = .appetizers
     
-    let coordinator: AppCoordinator
+    private var dishes: [Dish] = []
+    var sortedDishes: [Dish] {
+        var filtered = dishes
+        
+        if let course = selectedCourse {
+            filtered = filtered.filter { dish in
+                guard let category = dish.category?.uppercased() else { return false }
+                return category.contains(course.sortingOption)
+            }
+        }
+        
+        if let criteria = sortCriteria {
+            switch criteria {
+            case .dietary:
+                filtered.sort { dish1, dish2 in
+                    let pref1 = dish1.dietaryPreference ?? ""
+                    let pref2 = dish2.dietaryPreference ?? ""
+                    return pref1 < pref2
+                }
+            case .price:
+                filtered.sort { $0.price < $1.price }
+            case .popularity:
+                //TODO: - ASK ABOUT POPULAIRTY
+                break
+            }
+        }
+        
+        return filtered
+    }
     
-    var dishes: [Dish] = []
     var isLoadingDishes = false
     
-    init(coordinator: AppCoordinator) {
+    init(coordinator: AppCoordinator, restaurantManager: RestaurantManagerProtocol) {
         self.coordinator = coordinator
-        
-        Task {
-            await loadData()
-        }
+        self.restaurantManager = restaurantManager
     }
     
-    private func loadData() async {
+    func fetchDishes() async {
         isLoadingDishes = true
-        let dishes = await fetchDishes()
-        self.dishes = dishes
-        isLoadingDishes = false
-    }
-    
-    private func fetchDishes() async -> [Dish]{
-        return [
-            .init(name: "Fresh 123 Mi4nt Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Straw43b5435erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Stra5wb345erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Strawbe567rry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh 123 M09int Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Stra9789wb5435erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Str354awb345erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Straw123be567rry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c")
-        ]
+        do {
+            dishes = try await restaurantManager.getMenu()
+            isLoadingDishes = false
+        } catch {
+            dishes = []
+            isLoadingDishes = false
+        }
     }
 }

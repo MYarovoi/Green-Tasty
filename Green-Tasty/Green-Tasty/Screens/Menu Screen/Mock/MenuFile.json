@@ -1,0 +1,61 @@
+{
+  "message": "MENU IS LOADED",
+  "data": [
+    {
+      "locationId": "loc_1",
+      "id": "dish_1",
+      "name": "Margherita Pizza",
+      "description": "Classic pizza with tomato sauce, mozzarella, and fresh basil.",
+      "price": 8.99,
+      "category": "MAIN_COURSES",
+      "dietaryPreference": "Vegetarian",
+      "status": "AVAILABLE",
+      "imageUrl": "https://example.com/pizza.jpg"
+    },
+    {
+      "locationId": "loc_2",
+      "id": "dish_2",
+      "name": "Chicken Caesar Salad",
+      "description": "Grilled chicken, romaine lettuce, parmesan, and Caesar dressing.",
+      "price": 7.49,
+      "category": "MAIN_COURSES",
+      "dietaryPreference": null,
+      "status": "AVAILABLE",
+      "imageUrl": "https://example.com/caesar.jpg"
+    },
+    {
+      "locationId": "loc_3",
+      "id": "dish_3",
+      "name": "Beef Burger",
+      "description": "Juicy beef patty with cheddar, lettuce, tomato, and sauce.",
+      "price": 9.99,
+      "category": "APPETIZERS",
+      "dietaryPreference": null,
+      "status": "AVAILABLE",
+      "imageUrl": "https://example.com/burger.jpg"
+    },
+    {
+      "locationId": "loc_4",
+      "id": "dish_4",
+      "name": "Sushi Set",
+      "description": "Assorted sushi rolls with salmon, tuna, and avocado.",
+      "price": 12.99,
+      "category": "APPETIZERS",
+      "dietaryPreference": "Gluten-Free",
+      "status": "AVAILABLE",
+      "imageUrl": "https://example.com/sushi.jpg"
+    },
+    {
+      "locationId": "loc_5",
+      "id": "dish_5",
+      "name": "Pasta Carbonara",
+      "description": "Creamy pasta with pancetta, parmesan, and egg sauce.",
+      "price": 10.49,
+      "category": "DESSERTS",
+      "dietaryPreference": null,
+      "status": "AVAILABLE",
+      "imageUrl": "https://example.com/carbonara.jpg"
+    }
+  ],
+  "errors": null
+}

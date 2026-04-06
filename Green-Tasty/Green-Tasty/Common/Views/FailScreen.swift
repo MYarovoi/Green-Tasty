@@ -27,7 +27,6 @@ struct FailScreen: View {
                 .resizable()
                 .frame(width: image == .dish ? UI.FailScreen.smallWidth : UI.FailScreen.bigWidth, height: UI.FailScreen.height)
                 .scaledToFit()
-                
         }
         .frame(maxWidth: .infinity)
         .padding()

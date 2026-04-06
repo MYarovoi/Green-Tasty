@@ -120,7 +120,7 @@ struct AppFactory {
     }
     
     private func makeMenuView() -> some View {
-        let vm = MenuViewModel(coordinator: coordinator)
+        let vm = MenuViewModel(coordinator: coordinator, restaurantManager: LIVE_RestaurantManager())
         return MenuScreen(viewModel: vm)
     }
     
