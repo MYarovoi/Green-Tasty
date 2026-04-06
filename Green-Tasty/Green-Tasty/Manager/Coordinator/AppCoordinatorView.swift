@@ -31,6 +31,16 @@ struct AppCoordinatorView: View {
     }
     
     var body: some View {
+        Group {
+            if sessionManager.isAuthorized {
+                mainFlow
+            } else {
+                authFlow
+            }
+        }
+    }
+    
+    private var mainFlow: some View {
         NavigationStack(path: $coordinator.path) {
             factory.makeView(for: coordinator.root)
                 .navigationDestination(for: AppRoute.self) { route in
@@ -51,24 +61,14 @@ struct AppCoordinatorView: View {
                 factory.makeView(for: sheetRoute)
             }
         }
-        .fullScreenCover(
-            isPresented: Binding(
-                get: { authCoordinator.root != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        authCoordinator.dismiss()
-                    }
+    }
+    
+    private var authFlow: some View {
+        NavigationStack(path: $authCoordinator.path) {
+            factory.makeView(for: authCoordinator.root ?? .login())
+                .navigationDestination(for: AppRoute.self) { route in
+                    factory.makeView(for: route)
                 }
-            )
-        ) {
-            if let authRoute = authCoordinator.root {
-                NavigationStack(path: $authCoordinator.path) {
-                    factory.makeView(for: authRoute)
-                        .navigationDestination(for: AppRoute.self) { route in
-                            factory.makeView(for: route)
-                        }
-                }
-            }
         }
     }
 }

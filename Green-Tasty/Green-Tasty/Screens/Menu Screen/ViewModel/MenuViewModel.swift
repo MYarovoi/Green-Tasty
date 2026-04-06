@@ -27,6 +27,7 @@ final class MenuViewModel {
     }
     
     private func loadData() async {
+        isLoadingDishes = true
         let dishes = await fetchDishes()
         self.dishes = dishes
         isLoadingDishes = false

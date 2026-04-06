@@ -105,8 +105,6 @@ struct AppFactory {
         let viewModel = BookTableViewModel(
             bookingManager: MOCK_BookingManager(),
             coordinator: coordinator,
-            authCoordinator: authCoordinator,
-            sessionManager: sessionManager,
             parameters: parameters
         )
         
