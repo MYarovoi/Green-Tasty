@@ -14,8 +14,13 @@ struct DishList: Hashable, Codable {
 }
 
 struct Dish: Hashable, Codable {
+    let locationId: String?
+    let id: String?
     let name: String
+    let description: String?
     let price: Double
-    let weight: String
+    let category: String?
+    let dietaryPreference: String?
+    let weight: String?
     let imageUrl: String
 }

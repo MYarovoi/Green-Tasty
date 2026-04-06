@@ -108,14 +108,61 @@ private extension MostPopularDishes {
         selectedCourse: .constant(.appetizers),
         isLoadingDishes: .constant(false),
         dishes: [
-            .init(name: "Fresh 123 Mi4nt Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Straw43b5435erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Stra5wb345erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Strawbe567rry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh 123 M09int Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Stra9789wb5435erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Str354awb345erry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"),
-            .init(name: "Fresh Straw123be567rry Mint Salad", price: 17, weight: "430 g", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c")
+            Dish(
+                locationId: "loc_1",
+                id: "dish_1",
+                name: "Margherita Pizza",
+                description: "Classic pizza with tomato sauce, mozzarella, and fresh basil.",
+                price: 8.99,
+                category: "Pizza",
+                dietaryPreference: "Vegetarian",
+                weight: "450g",
+                imageUrl: "https://example.com/pizza.jpg"
+            ),
+            Dish(
+                locationId: "loc_2",
+                id: "dish_2",
+                name: "Chicken Caesar Salad",
+                description: "Grilled chicken, romaine lettuce, parmesan, and Caesar dressing.",
+                price: 7.49,
+                category: "Salad",
+                dietaryPreference: nil,
+                weight: "300g",
+                imageUrl: "https://example.com/caesar.jpg"
+            ),
+            Dish(
+                locationId: "loc_3",
+                id: "dish_3",
+                name: "Beef Burger",
+                description: "Juicy beef patty with cheddar, lettuce, tomato, and sauce.",
+                price: 9.99,
+                category: "Burger",
+                dietaryPreference: nil,
+                weight: "500g",
+                imageUrl: "https://example.com/burger.jpg"
+            ),
+            Dish(
+                locationId: "loc_4",
+                id: "dish_4",
+                name: "Sushi Set",
+                description: "Assorted sushi rolls with salmon, tuna, and avocado.",
+                price: 12.99,
+                category: "Japanese",
+                dietaryPreference: "Gluten-Free",
+                weight: "350g",
+                imageUrl: "https://example.com/sushi.jpg"
+            ),
+            Dish(
+                locationId: "loc_5",
+                id: "dish_5",
+                name: "Pasta Carbonara",
+                description: "Creamy pasta with pancetta, parmesan, and egg sauce.",
+                price: 10.49,
+                category: "Pasta",
+                dietaryPreference: nil,
+                weight: "400g",
+                imageUrl: "https://example.com/carbonara.jpg"
+            )
         ],
         headerType: .location
     )
