@@ -10,6 +10,8 @@ import Foundation
 @Observable
 @MainActor
 final class MenuViewModel {
+    private(get) var restaurantManager: 
+    
     var sortCriteria: SortByDish? = .popularity
     var selectedCourse: Courses? = .appetizers
     
