@@ -111,6 +111,8 @@ struct AppFactory {
     }
     
     private func makeMenuView() -> some View {
+        print(sessionManager.session?.accessToken ?? "")
+        
         let vm = MenuViewModel(coordinator: AppCoordinator())
         return MenuScreen(viewModel: vm)
     }
