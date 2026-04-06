@@ -91,7 +91,9 @@ private extension LocationScreen {
                     .padding(.vertical)
                 info
                 image
-                MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.specialDishes, headerType: .location)
+                MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.specialDishes, headerType: .location, redirectToDishAction: { dish in
+                    viewModel.presentDishInfoScreen(dish)
+                })
                 CustomerReviewScreen(sortCriteria: $viewModel.sortCriteria,
                                      selectedTab: $viewModel.selectedTab,
                                      viewModel: viewModel)

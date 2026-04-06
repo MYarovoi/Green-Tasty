@@ -11,6 +11,14 @@ enum Courses: String, CaseIterable {
     case appetizers = "Appetizers"
     case mains = "Main Cources"
     case desserts = "Desserts"
+    
+    var sortingOption: String {
+        switch self {
+        case .appetizers: return "APPETIZERS"
+        case .mains: return "MAIN_COURSES"
+        case .desserts: return "DESSERTS"
+        }
+    }
 }
 
 enum SortByDish: String, CaseIterable {
@@ -18,6 +26,13 @@ enum SortByDish: String, CaseIterable {
     case price = "Price"
     case popularity = "Popularity"
     
+    var sortingOption: String {
+        switch self {
+        case .dietary: return "DIETARY"
+        case .price: return "PRICE"
+        case .popularity: return "POPULARITY"
+        }
+    }
 }
 
 struct MenuScreen: View {
@@ -67,9 +82,14 @@ private extension MenuScreen {
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .menuPage)
-            
+            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, redirectToDishAction: { dish in
+                viewModel.presentDishInfoScreen(dish)})
+                .padding(.bottom)
         }
+        .task {
+            await viewModel.fetchDishes()
+        }
+        .background(Color.neutralNeutral100)
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
         .navigationBarBackButtonHidden(true)
@@ -77,6 +97,7 @@ private extension MenuScreen {
 }
 
 #Preview {
-    let vm = MenuViewModel(coordinator: AppCoordinator())
+    let vm = MenuViewModel(coordinator: AppCoordinator(),
+                           restaurantManager: MOCK_RestaurantManager())
     MenuScreen(viewModel: vm)
 }

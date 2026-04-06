@@ -46,13 +46,20 @@ struct AppFactory {
             makeGiveFeedbackView(reservationId: reservationId, secretCode: secretCode)
             
         case .reservations:
-            Text("Reservations View")
+            ReservationsView(viewModel: ReservationsViewModel(coordinator: coordinator))
             
         case .profile:
-            Text("Profile View")
+            ProfileView(
+                viewModel: ProfileViewModel(
+                    sessionManager: sessionManager,
+                    validator: ProfileValidator()
+                )
+            )
             
         case .cart:
             Text("Cart View")
+        case .dishInfo(let dish):
+            makeDishInfoScreen(dish)
         }
     }
     
@@ -95,6 +102,7 @@ struct AppFactory {
                 restaurantManager: LIVE_RestaurantManager(),
                 coordinator: coordinator
             ),
+            reservationsViewModel: ReservationsViewModel(coordinator: coordinator),
             sessionManager: sessionManager
         )
     }
@@ -116,7 +124,7 @@ struct AppFactory {
     }
     
     private func makeMenuView() -> some View {
-        let vm = MenuViewModel(coordinator: coordinator)
+        let vm = MenuViewModel(coordinator: coordinator, restaurantManager: LIVE_RestaurantManager())
         return MenuScreen(viewModel: vm)
     }
     
@@ -135,21 +143,39 @@ struct AppFactory {
         
         return GiveFeedbackView(viewModel: viewModel)
     }
+    
+    private func makeDishInfoScreen(_ dish: Dish) -> some View {
+        //TODO: - will be changed on Dish struct once it will be ready on BE side
+        return DishInfoScreen(coordinator: coordinator,
+                              dishImage: dish.imageUrl,
+                              dishName: dish.name,
+                              dishDescription: "Strawberries, spinach, mint leaves, feta or goat cheese, walnuts, balsamic glaze, poppy seeds.",
+                              calories: "657",
+                              protein: "100 - 120",
+                              fats: "220 - 300",
+                              carbohydrates: "100 - 200",
+                              vitamins: "Vitamin C, Vitamin A, calcium, and iron.",
+                              price: 13,
+                              weight: 378)
+    }
 }
 
 private struct MainTabsContainerView: View {
     @State private var selectedTab: MainTab = .home
     @State private var homeViewModel: MainScreenViewModel
     @State private var bookingViewModel: CheckTablesViewModel
+    @State private var reservationsViewModel: ReservationsViewModel
     let sessionManager: SessionManager
     
     init(
         homeViewModel: MainScreenViewModel,
         bookingViewModel: CheckTablesViewModel,
+        reservationsViewModel: ReservationsViewModel,
         sessionManager: SessionManager
     ) {
         _homeViewModel = State(initialValue: homeViewModel)
         _bookingViewModel = State(initialValue: bookingViewModel)
+        _reservationsViewModel = State(initialValue: reservationsViewModel)
         self.sessionManager = sessionManager
     }
     
@@ -158,6 +184,7 @@ private struct MainTabsContainerView: View {
             selectedTab: $selectedTab,
             homeViewModel: homeViewModel,
             bookingViewModel: bookingViewModel,
+            reservationsViewModel: reservationsViewModel,
             sessionManager: sessionManager
         )
     }

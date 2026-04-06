@@ -14,6 +14,7 @@ protocol RestaurantManagerProtocol {
     func getListOfLocationsWithInfo() async throws -> [Location]
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish]
     func getFeedbacks(locationId: String) async throws -> [Feedback]
+    func getMenu() async throws -> [Dish]
 }
 
 final class MOCK_RestaurantManager: RestaurantManagerProtocol {
@@ -119,6 +120,26 @@ final class MOCK_RestaurantManager: RestaurantManagerProtocol {
             
             let filteredFeedbacks = response.data.content.filter { $0.locationId == locationId }
             return filteredFeedbacks
+        } catch {
+            print("DEBUG: Decoding error:", error)
+            return []
+        }
+    }
+    
+    func getMenu() async throws -> [Dish] {
+        guard let url = Bundle.main.url(forResource: "MenuFile", withExtension: "json") else {
+            fatalError("JSON file not found")
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            
+            if let response = try? JSONDecoder().decode(DishList.self, from: data) {
+                return response.data
+            }
+            
+            print("DEBUG: Unable to decode dishes")
+            return []
         } catch {
             print("DEBUG: Decoding error:", error)
             return []
@@ -339,6 +360,42 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
             }
             
             return decodedResponse.data.content
+            
+        } catch {
+            print("DEBUG: Decoding error: \(error)")
+            throw error
+        }
+    }
+    
+    func getMenu() async throws -> [Dish] {
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/menu") else { throw URLError(.badURL) }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        print("DEBUG: Response status code: \(httpResponse.statusCode)")
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+        
+        do {
+            let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
+            
+            if let error = decodedResponse.error {
+                throw NSError(domain: error, code: 0)
+            }
+            
+            return decodedResponse.data
             
         } catch {
             print("DEBUG: Decoding error: \(error)")
