@@ -95,7 +95,7 @@ struct AppFactory {
     
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
-            homeViewModel: MainScreenViewModel(coordinator: coordinator),
+            homeViewModel: MainScreenViewModel(coordinator: coordinator, restaurantManager: LIVE_RestaurantManager()),
             bookingViewModel: CheckTablesViewModel(
                 restaurantManager: LIVE_RestaurantManager(),
                 coordinator: coordinator
@@ -108,8 +108,6 @@ struct AppFactory {
         let viewModel = BookTableViewModel(
             bookingManager: MOCK_BookingManager(),
             coordinator: coordinator,
-            authCoordinator: authCoordinator,
-            sessionManager: sessionManager,
             parameters: parameters
         )
         
@@ -126,7 +124,7 @@ struct AppFactory {
     }
     
     private func makeRestaurantDetailsView(_ location: Location) -> some View {
-        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator)
+        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator, restaurantManager: LIVE_RestaurantManager())
         return LocationScreen(viewModel: vm, restaurant: location)
     }
     

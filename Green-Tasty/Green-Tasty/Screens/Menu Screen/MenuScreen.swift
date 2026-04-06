@@ -33,16 +33,7 @@ struct MenuScreen: View {
 private extension MenuScreen {
     @ViewBuilder
     private var header: some View {
-        ZStack {
-            Image("bookingScreenBackground")
-                .resizable()
-                .scaledToFill()
-                .frame(height: UI.Menu.imageHeight)
-                .frame(maxWidth: .infinity)
-                .overlay(Color("BookingBackground").opacity(0.7))
-                .clipped()
-                .ignoresSafeArea(edges: .top)
-            
+        VStack {
             VStack(spacing: UI.Menu.spacing) {
                 Button {
                     viewModel.coordinator.pop()
@@ -50,6 +41,8 @@ private extension MenuScreen {
                     Image("Leading")
                     Spacer()
                 }
+                .padding(.top)
+                
                 HStack {
                     Text("Menu")
                         .font(.custom("Poppins-Medium", size: UI.titleFontSize))
@@ -60,16 +53,26 @@ private extension MenuScreen {
             .padding()
             .safeAreaPadding(.top)
         }
+        .background {
+            Image("bookingScreenBackground")
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(Color("BookingBackground").opacity(0.7))
+                .clipped()
+                .ignoresSafeArea(edges: .top)
+        }
     }
     
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, dishes: viewModel.dishes, headerType: .menuPage)
+            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .menuPage)
             
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
+        .navigationBarBackButtonHidden(true)
     }
 }
 
