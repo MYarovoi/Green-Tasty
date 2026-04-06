@@ -244,4 +244,18 @@ struct LayoutConstants {
         
         static let identitySpacing: CGFloat = 4
     }
+    
+    enum Reservations {
+        static let horizontalPadding: CGFloat = 16
+        static let topPadding: CGFloat = 24
+        static let bottomPadding: CGFloat = 24
+        static let screenSpacing: CGFloat = 16
+        
+        static let headerLeadingPadding: CGFloat = 16
+        static let cardHorizontalInset: CGFloat = 8
+        
+        static let cardPadding: CGFloat = 16
+        static let cardCornerRadius: CGFloat = 16
+        static let cardContentSpacing: CGFloat = 8
+    }
 }

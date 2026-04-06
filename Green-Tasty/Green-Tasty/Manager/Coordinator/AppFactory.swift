@@ -46,7 +46,7 @@ struct AppFactory {
             makeGiveFeedbackView(reservationId: reservationId, secretCode: secretCode)
             
         case .reservations:
-            Text("Reservations View")
+            ReservationsView(viewModel: ReservationsViewModel(coordinator: coordinator))
             
         case .profile:
             ProfileView(
@@ -100,6 +100,7 @@ struct AppFactory {
                 restaurantManager: LIVE_RestaurantManager(),
                 coordinator: coordinator
             ),
+            reservationsViewModel: ReservationsViewModel(coordinator: coordinator),
             sessionManager: sessionManager
         )
     }
@@ -144,15 +145,18 @@ private struct MainTabsContainerView: View {
     @State private var selectedTab: MainTab = .home
     @State private var homeViewModel: MainScreenViewModel
     @State private var bookingViewModel: CheckTablesViewModel
+    @State private var reservationsViewModel: ReservationsViewModel
     let sessionManager: SessionManager
     
     init(
         homeViewModel: MainScreenViewModel,
         bookingViewModel: CheckTablesViewModel,
+        reservationsViewModel: ReservationsViewModel,
         sessionManager: SessionManager
     ) {
         _homeViewModel = State(initialValue: homeViewModel)
         _bookingViewModel = State(initialValue: bookingViewModel)
+        _reservationsViewModel = State(initialValue: reservationsViewModel)
         self.sessionManager = sessionManager
     }
     
@@ -161,6 +165,7 @@ private struct MainTabsContainerView: View {
             selectedTab: $selectedTab,
             homeViewModel: homeViewModel,
             bookingViewModel: bookingViewModel,
+            reservationsViewModel: reservationsViewModel,
             sessionManager: sessionManager
         )
     }
