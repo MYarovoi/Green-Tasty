@@ -8,7 +8,7 @@
 import Foundation
 
 struct UpdateProfileRequest: Encodable {
-    let base64EncodedImage: String?
+    let userImage: String?
     let firstName: String
     let lastName: String
 }

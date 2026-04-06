@@ -214,6 +214,12 @@ struct LayoutConstants {
         static let bottomButtonPadding: CGFloat = 16
     }
     
+    enum FailScreen {
+        static let height: CGFloat = 250
+        static let smallWidth: CGFloat = 150
+        static let bigWidth: CGFloat = 300
+    }
+    
     enum Profile {
         static let horizontalPadding: CGFloat = 16
         static let topPadding: CGFloat = 24
