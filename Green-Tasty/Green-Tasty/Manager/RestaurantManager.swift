@@ -295,7 +295,7 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     }
     
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
-        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations/loc-1/speciality-dishes") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations/\(locationId)/speciality-dishes") else { throw URLError(.badURL) }
         
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
