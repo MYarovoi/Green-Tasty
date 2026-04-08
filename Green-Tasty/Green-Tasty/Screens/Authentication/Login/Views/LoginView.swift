@@ -153,7 +153,7 @@ struct LoginView: View {
         viewModel: LoginViewModel(
             authManager: MOCK_AuthManager(),
             validator: LoginValidator(),
-            sessionManager: MOCK_SessionManager(),
+            sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
             authCoordinator: AuthCoordinator()
         )
     )

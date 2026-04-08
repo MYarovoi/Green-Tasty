@@ -31,11 +31,11 @@ final class ProfileViewModel {
     var showsSuccessBanner = false
     var successMessage = "Your Account has been updated successfully."
     
-    private let sessionManager: SessionManagerProtocol
+    private let sessionManager: SessionManager
     private let validator: ProfileValidationProviding
     
     init(
-        sessionManager: SessionManagerProtocol,
+        sessionManager: SessionManager,
         validator: ProfileValidationProviding,
         firstName: String = "",
         lastName: String = ""
@@ -46,7 +46,7 @@ final class ProfileViewModel {
         self.lastName = lastName
         self.savedFirstName = firstName
         self.savedLastName = lastName
-        self.email = sessionManager.session?.user.email ?? ""
+        self.email = sessionManager.user?.email ?? ""
     }
     
     var fullName: String {
@@ -144,7 +144,7 @@ final class ProfileViewModel {
         showsSuccessBanner = false
     }
     
-    func signOutTapped() {
-        sessionManager.endSession()
+    func signOutTapped() async {
+        await sessionManager.endSession()
     }
 }
