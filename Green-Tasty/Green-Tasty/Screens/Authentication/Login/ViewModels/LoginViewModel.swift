@@ -24,13 +24,13 @@ final class LoginViewModel {
         
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
-    private let sessionManager: SessionManagerProtocol
+    private let sessionManager: SessionManager
     private let authCoordinator: AuthCoordinator
     
     init(
         authManager: AuthManagerProtocol,
         validator: AuthValidationProviding,
-        sessionManager: SessionManagerProtocol,
+        sessionManager: SessionManager,
         authCoordinator: AuthCoordinator,
         showsRegistrationSuccessBanner: Bool = false
     ) {
@@ -89,27 +89,7 @@ final class LoginViewModel {
             let request = SignInRequest(email: email, password: password)
             let response = try await authManager.signIn(request: request)
             
-            let tokenForUserInfo = response.idToken ?? response.accessToken
-            let payload = JWTDecoder.decodePayload(tokenForUserInfo)
-            
-            let groups = payload?["cognito:groups"] as? [String]
-            let email = payload?["email"] as? String
-            let id = payload?["sub"] as? String
-            let role = UserRole.resolve(from: groups)
-            
-            let user = AuthorizedUser(
-                id: id,
-                email: email,
-                role: role
-            )
-            
-            sessionManager.startSession(
-                accessToken: response.accessToken,
-                idToken: response.idToken,
-                user: user
-            )
-            print("LOGIN ROLE:", user.role?.rawValue ?? "nil")
-            
+            await sessionManager.startSession(accessToken: response.accessToken, refreshToken: response.refreshToken, isUserAuthorized: true)
             authCoordinator.dismiss()
         } catch let error as AuthError {
             switch error {

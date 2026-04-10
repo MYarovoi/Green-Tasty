@@ -59,7 +59,6 @@ private extension StartBookingScreen {
             GuestsPicker(viewModel: viewModel, fieldConfig: .checkTable)
             
             ConfirmationButton(title: "Find a Table") {
-                //TODO: - Integrate API call
                 Task {
                     viewModel.confirmSelection()
                     await viewModel.fetchAvailableTables()
