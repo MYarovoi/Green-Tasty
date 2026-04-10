@@ -11,6 +11,7 @@ protocol AccessTokenDataManager {
     func getAuthorizationData() -> StoredToken?
     func setAuthorizationData(_ authorizationData: StoredToken)
     func removeAccessToken()
+    func removeRefreshToken()
     func refreshToken(_ refreshToken: String) async throws -> StoredToken
 }
 
@@ -28,17 +29,21 @@ final class AccessTokenManager: AccessTokenDataManager {
     }
     
     func setAuthorizationData(_ authorizationData: StoredToken) {
-        if let accessToken = authorizationData.accessToken {
+        let accessToken = authorizationData.accessToken
             saveToken(accessToken, forKey: accessTokenKey)
-        }
         
-        if let refreshToken = authorizationData.refreshToken {
+        
+        let refreshToken = authorizationData.refreshToken
             saveToken(refreshToken, forKey: refreshTokenKey)
-        }
+        
     }
     
     func removeAccessToken() {
         deleteToken(forKey: accessTokenKey)
+    }
+    
+    func removeRefreshToken() {
+        deleteToken(forKey: refreshTokenKey)
     }
     
     func refreshToken(_ refreshToken: String) async throws -> StoredToken {

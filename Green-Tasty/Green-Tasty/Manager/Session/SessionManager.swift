@@ -27,8 +27,9 @@ final class SessionManager {
     }
     
     func startSession(accessToken: String, refreshToken: String, isUserAuthorized: Bool) async {
-        let accessToken = StoredToken(accessToken: accessToken, refreshToken: refreshToken)
-        tokenManager.setAuthorizationData(accessToken)
+        let token = StoredToken(accessToken: accessToken, refreshToken: refreshToken)
+        tokenManager.setAuthorizationData(token)
+        self.token = token
         
         self.isUserAuthorized = isUserAuthorized
         userManager.setUser(isUserAuthorized)
@@ -36,6 +37,8 @@ final class SessionManager {
     
     func endSession() async {
         tokenManager.removeAccessToken()
+        tokenManager.removeRefreshToken()
+        
         userManager.removeUser()
         isUserAuthorized = false
     }

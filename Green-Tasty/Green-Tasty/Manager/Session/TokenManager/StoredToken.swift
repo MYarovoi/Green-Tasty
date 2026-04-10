@@ -8,6 +8,6 @@
 import Foundation
 
 struct StoredToken {
-    let accessToken: String?
-    let refreshToken: String?
+    let accessToken: String
+    let refreshToken: String
 }
