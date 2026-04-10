@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		1AA1F2822F88F37F00CB973B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A7F1B6D2F602AA100132C87 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A7F1B742F602AA100132C87;
+			remoteInfo = "Green-Tasty";
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		1A7F1B752F602AA100132C87 /* Green-Tasty.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Green-Tasty.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1AA1F27E2F88F37F00CB973B /* Green-TastyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Green-TastyTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -29,10 +40,22 @@
 			path = "Green-Tasty";
 			sourceTree = "<group>";
 		};
+		1AA1F27F2F88F37F00CB973B /* Green-TastyTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Green-TastyTests";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		1A7F1B722F602AA100132C87 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AA1F27B2F88F37F00CB973B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				1A7F1B772F602AA100132C87 /* Green-Tasty */,
+				1AA1F27F2F88F37F00CB973B /* Green-TastyTests */,
 				1A7F1B762F602AA100132C87 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				1A7F1B752F602AA100132C87 /* Green-Tasty.app */,
+				1AA1F27E2F88F37F00CB973B /* Green-TastyTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,6 +108,29 @@
 			productReference = 1A7F1B752F602AA100132C87 /* Green-Tasty.app */;
 			productType = "com.apple.product-type.application";
 		};
+		1AA1F27D2F88F37F00CB973B /* Green-TastyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AA1F2842F88F37F00CB973B /* Build configuration list for PBXNativeTarget "Green-TastyTests" */;
+			buildPhases = (
+				1AA1F27A2F88F37F00CB973B /* Sources */,
+				1AA1F27B2F88F37F00CB973B /* Frameworks */,
+				1AA1F27C2F88F37F00CB973B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1AA1F2832F88F37F00CB973B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1AA1F27F2F88F37F00CB973B /* Green-TastyTests */,
+			);
+			name = "Green-TastyTests";
+			packageProductDependencies = (
+			);
+			productName = "Green-TastyTests";
+			productReference = 1AA1F27E2F88F37F00CB973B /* Green-TastyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -95,6 +143,10 @@
 				TargetAttributes = {
 					1A7F1B742F602AA100132C87 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					1AA1F27D2F88F37F00CB973B = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 1A7F1B742F602AA100132C87;
 					};
 				};
 			};
@@ -113,12 +165,20 @@
 			projectRoot = "";
 			targets = (
 				1A7F1B742F602AA100132C87 /* Green-Tasty */,
+				1AA1F27D2F88F37F00CB973B /* Green-TastyTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		1A7F1B732F602AA100132C87 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AA1F27C2F88F37F00CB973B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -135,7 +195,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1AA1F27A2F88F37F00CB973B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1AA1F2832F88F37F00CB973B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A7F1B742F602AA100132C87 /* Green-Tasty */;
+			targetProxy = 1AA1F2822F88F37F00CB973B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		1A7F1B7E2F602AA200132C87 /* Debug */ = {
@@ -337,6 +412,56 @@
 			};
 			name = Release;
 		};
+		1AA1F2852F88F37F00CB973B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7F2CPDQXT8;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "homeCode.Green-TastyTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Green-Tasty.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Green-Tasty";
+			};
+			name = Debug;
+		};
+		1AA1F2862F88F37F00CB973B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7F2CPDQXT8;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "homeCode.Green-TastyTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Green-Tasty.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Green-Tasty";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -354,6 +479,15 @@
 			buildConfigurations = (
 				1A7F1B812F602AA200132C87 /* Debug */,
 				1A7F1B822F602AA200132C87 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1AA1F2842F88F37F00CB973B /* Build configuration list for PBXNativeTarget "Green-TastyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AA1F2852F88F37F00CB973B /* Debug */,
+				1AA1F2862F88F37F00CB973B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
