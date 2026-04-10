@@ -27,7 +27,7 @@ struct AppCoordinatorView: View {
             if !isReady {
                 LaunchScreen()
             } else {
-                if sessionManager.user != nil {
+                if sessionManager.isUserAuthorized {
                     mainFlow
                 } else {
                     authFlow

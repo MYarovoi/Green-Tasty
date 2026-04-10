@@ -18,7 +18,7 @@ final class SessionManager {
     let tokenManager: AccessTokenDataManager
     let userManager: UserManagerProtocol
     
-    var user: AuthorizedUser?
+    var isUserAuthorized: Bool = false
     var token: StoredToken? = nil
     
     init(tokenManager: AccessTokenDataManager, userManager: UserManagerProtocol)  {
@@ -26,18 +26,18 @@ final class SessionManager {
         self.userManager = userManager
     }
     
-    func startSession(accessToken: String, refreshToken: String, user: AuthorizedUser) async {
+    func startSession(accessToken: String, refreshToken: String, isUserAuthorized: Bool) async {
         let accessToken = StoredToken(accessToken: accessToken, refreshToken: refreshToken)
         tokenManager.setAuthorizationData(accessToken)
         
-        self.user = user
-        userManager.setUser(user)
+        self.isUserAuthorized = isUserAuthorized
+        userManager.setUser(isUserAuthorized)
     }
     
     func endSession() async {
         tokenManager.removeAccessToken()
         userManager.removeUser()
-        user = nil
+        isUserAuthorized = false
     }
     
     func refreshToken() async throws {
@@ -50,7 +50,7 @@ final class SessionManager {
     }
     
     func appLaunch() {
-        self.user = userManager.getUser()
+        self.isUserAuthorized = userManager.getUser()
         self.token = tokenManager.getAuthorizationData()
     }
 }

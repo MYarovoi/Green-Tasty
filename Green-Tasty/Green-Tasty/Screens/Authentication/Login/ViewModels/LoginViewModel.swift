@@ -89,16 +89,8 @@ final class LoginViewModel {
             let request = SignInRequest(email: email, password: password)
             let response = try await authManager.signIn(request: request)
             
-            let role = UserRole.customer
-            
-            let user = AuthorizedUser(
-                email: request.email,
-                role: role
-            )
-            
-            await sessionManager.startSession(accessToken: response.accessToken, refreshToken: response.refreshToken, user: user)
+            await sessionManager.startSession(accessToken: response.accessToken, refreshToken: response.refreshToken, isUserAuthorized: true)
             authCoordinator.dismiss()
-            
         } catch let error as AuthError {
             switch error {
             case .accountLocked:

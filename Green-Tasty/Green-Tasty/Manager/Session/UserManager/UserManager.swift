@@ -8,22 +8,18 @@
 import Foundation
 
 protocol UserManagerProtocol {
-    func setUser(_ user: AuthorizedUser)
-    func getUser() -> AuthorizedUser?
+    func setUser(_ isUserAuthorized: Bool)
+    func getUser() -> Bool
     func removeUser()
 }
 
 final class UserManager: UserManagerProtocol {
-    func setUser(_ user: AuthorizedUser) {
-        guard let encoded = try? JSONEncoder().encode(user) else { return }
-        UserDefaults.standard.set(encoded, forKey: "authorizedUser")
+    func setUser(_ isUserAuthorized: Bool) {
+        UserDefaults.standard.set(isUserAuthorized, forKey: "authorizedUser")
     }
     
-    func getUser() -> AuthorizedUser? {
-        guard let data = UserDefaults.standard.data(forKey: "authorizedUser") else {
-            return nil
-        }
-        return try? JSONDecoder().decode(AuthorizedUser.self, from: data)
+    func getUser() -> Bool {
+        return UserDefaults.standard.bool(forKey: "authorizedUser")
     }
     
     func removeUser() {

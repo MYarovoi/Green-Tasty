@@ -46,7 +46,7 @@ final class ProfileViewModel {
         self.lastName = lastName
         self.savedFirstName = firstName
         self.savedLastName = lastName
-        self.email = sessionManager.user?.email ?? ""
+        self.email = ""
     }
     
     var fullName: String {
