@@ -44,7 +44,6 @@ final class ProfileViewModel {
     var uploadedPhotoURL: String?
     var uploadedPhotoData: Data?
     
-    private var hasLoadedProfile = false
     private let sessionManager: SessionManager
     
     private let validator: ProfileValidationProviding
@@ -54,16 +53,14 @@ final class ProfileViewModel {
         sessionManager: SessionManager,
         validator: ProfileValidationProviding,
         profileManager: ProfileManagerProtocol,
-        firstName: String = "",
-        lastName: String = ""
     ) {
         self.sessionManager = sessionManager
         self.validator = validator
         self.profileManager = profileManager
-        self.firstName = firstName
-        self.lastName = lastName
-        self.savedFirstName = firstName
-        self.savedLastName = lastName
+        self.firstName = ""
+        self.lastName = ""
+        self.savedFirstName = ""
+        self.savedLastName = ""
         self.email = ""
     }
     
@@ -181,11 +178,6 @@ final class ProfileViewModel {
     }
     
     func loadProfileIfNeeded() async {
-        guard !hasLoadedProfile else {
-            return
-        }
-        
-        hasLoadedProfile = true
         await loadProfile()
     }
     
@@ -221,6 +213,7 @@ final class ProfileViewModel {
             }
             
             uploadedPhotoURL = resolvedPhotoURL
+            print("PROFILE PHOTO URL:", resolvedPhotoURL ?? "nil")
         } catch {
             print("LOAD PROFILE ERROR:", error.localizedDescription)
         }
@@ -310,8 +303,9 @@ final class ProfileViewModel {
                 accessToken: accessToken
             )
             
-            let resolvedPhotoURL = response.photoUrl ?? uploadedPhotoURL
-            uploadedPhotoURL = resolvedPhotoURL
+            if let photoURL = response.photoUrl, !photoURL.isEmpty {
+                uploadedPhotoURL = photoURL
+            }
             
             await loadProfile()
             

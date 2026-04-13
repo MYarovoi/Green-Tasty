@@ -54,8 +54,6 @@ struct AppFactory {
                     sessionManager: sessionManager,
                     validator: ProfileValidator(),
                     profileManager: LIVE_ProfileManager(),
-                    firstName: sessionManager.session?.user.firstName ?? "",
-                    lastName: sessionManager.session?.user.lastName ?? ""
                 )
             )
             

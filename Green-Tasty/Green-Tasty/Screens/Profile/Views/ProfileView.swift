@@ -80,15 +80,8 @@ struct ProfileView: View {
                         .fill(Color("NeutralNeutral 400"))
                         .frame(width: UI.avatarSize, height: UI.avatarSize)
                     
-                    if let photoData = viewModel.uploadedPhotoData,
-                       let uiImage = UIImage(data: photoData) {
-                        Image(uiImage: uiImage)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: UI.avatarSize, height: UI.avatarSize)
-                            .clipShape(Circle())
-                    } else if let photoURLString = viewModel.uploadedPhotoURL,
-                              let photoURL = URL(string: photoURLString) {
+                    if let photoURLString = viewModel.uploadedPhotoURL,
+                       let photoURL = URL(string: photoURLString) {
                         AsyncImage(url: photoURL) { phase in
                             switch phase {
                             case .success(let image):
@@ -97,10 +90,28 @@ struct ProfileView: View {
                                     .scaledToFill()
                                     .frame(width: UI.avatarSize, height: UI.avatarSize)
                                     .clipShape(Circle())
+                                
                             case .empty:
                                 ProgressView()
                                     .frame(width: UI.avatarSize, height: UI.avatarSize)
-                            default:
+                                
+                            case .failure:
+                                if let photoData = viewModel.uploadedPhotoData,
+                                   let uiImage = UIImage(data: photoData) {
+                                    Image(uiImage: uiImage)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: UI.avatarSize, height: UI.avatarSize)
+                                        .clipShape(Circle())
+                                } else {
+                                    Image("Person")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: UI.avatarIconSize, height: UI.avatarIconSize)
+                                        .foregroundStyle(Color("NeutralNeutral 0"))
+                                }
+                                
+                            @unknown default:
                                 Image("Person")
                                     .resizable()
                                     .scaledToFit()
@@ -109,6 +120,15 @@ struct ProfileView: View {
                             }
                         }
                         .frame(width: UI.avatarSize, height: UI.avatarSize)
+                        .id(photoURLString)
+                        
+                    } else if let photoData = viewModel.uploadedPhotoData,
+                              let uiImage = UIImage(data: photoData) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: UI.avatarSize, height: UI.avatarSize)
+                            .clipShape(Circle())
                     } else {
                         Image("Person")
                             .resizable()
@@ -270,8 +290,6 @@ struct ProfileView: View {
             sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
             validator: ProfileValidator(),
             profileManager: MOCK_ProfileManager(),
-            firstName: "Jonson",
-            lastName: "Doe"
         )
     )
 }
