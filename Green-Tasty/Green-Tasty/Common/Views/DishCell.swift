@@ -54,7 +54,7 @@ private extension DishCell {
         HStack {
             Text(String(format: "%.2f$", dish.price))
             Spacer()
-            Text(dish.weight)
+            Text(dish.weight ?? "")
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
     }
@@ -73,8 +73,15 @@ private extension DishCell {
 }
 
 #Preview {
-    DishCell(dish: Dish(name: "Fresh Strawberry Mint Salad",
-                        price: 13,
-                        weight: "370",
-                        imageUrl: ""))
+    DishCell(dish: Dish(
+        locationId: "loc_1",
+        id: "dish_1",
+        name: "Margherita Pizza",
+        description: "Classic pizza with tomato sauce, mozzarella, and fresh basil.",
+        price: 8.99,
+        category: "Pizza",
+        dietaryPreference: "Vegetarian",
+        weight: "450g",
+        imageUrl: "https://example.com/pizza.jpg"
+    ))
 }

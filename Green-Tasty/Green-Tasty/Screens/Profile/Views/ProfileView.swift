@@ -33,7 +33,9 @@ struct ProfileView: View {
                     passwordCard
                     
                     CancelButton(title: "Sign Out") {
-                        viewModel.signOutTapped()
+                        Task {
+                            await viewModel.signOutTapped()
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.horizontal, UI.cardHorizontalInset)
@@ -265,7 +267,7 @@ struct ProfileView: View {
 #Preview {
     ProfileView(
         viewModel: ProfileViewModel(
-            sessionManager: MOCK_SessionManager(),
+            sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
             validator: ProfileValidator(),
             profileManager: MOCK_ProfileManager(),
             firstName: "Jonson",

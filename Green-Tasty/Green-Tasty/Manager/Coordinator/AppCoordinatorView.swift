@@ -8,19 +8,10 @@
 import SwiftUI
 
 struct AppCoordinatorView: View {
-    @State private var sessionManager: SessionManager
-    @State private var coordinator: AppCoordinator
-    @State private var authCoordinator: AuthCoordinator
-    
-    init() {
-        let sessionManager = SessionManager(tokenStorage: TokenStorage())
-        
-        _sessionManager = State(initialValue: sessionManager)
-        _coordinator = State(
-            initialValue: AppCoordinator(root: .mainTabs)
-        )
-        _authCoordinator = State(initialValue: AuthCoordinator())
-    }
+    @State private var sessionManager: SessionManager = SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager())
+    @State var coordinator: AppCoordinator = AppCoordinator()
+    @State var authCoordinator: AuthCoordinator = AuthCoordinator()
+    @State private var isReady: Bool = false
     
     private var factory: AppFactory {
         AppFactory(
@@ -30,16 +21,26 @@ struct AppCoordinatorView: View {
         )
     }
     
+//TODO: REFACTOR COORDINATOR
     var body: some View {
         Group {
-            if sessionManager.isAuthorized {
-                mainFlow
+            if !isReady {
+                LaunchScreen()
             } else {
-                authFlow
+                if sessionManager.isUserAuthorized {
+                    mainFlow
+                } else {
+                    authFlow
+                }
             }
         }
+        .task {
+            sessionManager.appLaunch()
+            try? await Task.sleep(for: .seconds(1))
+            isReady = true
+        }
     }
-    
+
     private var mainFlow: some View {
         NavigationStack(path: $coordinator.path) {
             factory.makeView(for: coordinator.root)

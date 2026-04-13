@@ -45,13 +45,13 @@ final class ProfileViewModel {
     var uploadedPhotoData: Data?
     
     private var hasLoadedProfile = false
-
-    private let sessionManager: SessionManagerProtocol
+    private let sessionManager: SessionManager
+    
     private let validator: ProfileValidationProviding
     private let profileManager: ProfileManagerProtocol
     
     init(
-        sessionManager: SessionManagerProtocol,
+        sessionManager: SessionManager,
         validator: ProfileValidationProviding,
         profileManager: ProfileManagerProtocol,
         firstName: String = "",
@@ -60,17 +60,11 @@ final class ProfileViewModel {
         self.sessionManager = sessionManager
         self.validator = validator
         self.profileManager = profileManager
-        
-        let sessionUser = sessionManager.session?.user
-        let resolvedFirstName = sessionUser?.firstName ?? firstName
-        let resolvedLastName = sessionUser?.lastName ?? lastName
-        
-        self.firstName = resolvedFirstName
-        self.lastName = resolvedLastName
-        self.savedFirstName = resolvedFirstName
-        self.savedLastName = resolvedLastName
-        self.email = sessionUser?.email ?? ""
-        self.uploadedPhotoURL = sessionUser?.photoURL
+        self.firstName = firstName
+        self.lastName = lastName
+        self.savedFirstName = firstName
+        self.savedLastName = lastName
+        self.email = ""
     }
     
     var fullName: String {
@@ -199,12 +193,12 @@ final class ProfileViewModel {
         showsSuccessBanner = false
     }
     
-    func signOutTapped() {
-        sessionManager.endSession()
+    func signOutTapped() async {
+        await sessionManager.endSession()
     }
     
     private func loadProfile() async {
-        guard let accessToken = sessionManager.session?.accessToken,
+        guard let accessToken = sessionManager.token?.accessToken,
               !accessToken.isEmpty else {
             return
         }
@@ -214,8 +208,8 @@ final class ProfileViewModel {
             
             let resolvedFirstName = profile.firstName ?? ""
             let resolvedLastName = profile.lastName ?? ""
-            let resolvedEmail = profile.email ?? sessionManager.session?.user.email
-            let resolvedPhotoURL = profile.photoUrl ?? sessionManager.session?.user.photoURL
+            let resolvedEmail = profile.email
+            let resolvedPhotoURL = profile.photoUrl
             
             firstName = resolvedFirstName
             lastName = resolvedLastName
@@ -227,25 +221,13 @@ final class ProfileViewModel {
             }
             
             uploadedPhotoURL = resolvedPhotoURL
-            
-            let currentUser = sessionManager.session?.user
-            let updatedUser = AuthorizedUser(
-                id: currentUser?.id,
-                email: resolvedEmail,
-                role: currentUser?.role,
-                firstName: resolvedFirstName,
-                lastName: resolvedLastName,
-                photoURL: resolvedPhotoURL
-            )
-            
-            sessionManager.updateUser(updatedUser)
         } catch {
             print("LOAD PROFILE ERROR:", error.localizedDescription)
         }
     }
 
     private func updateProfile() async {
-        guard let accessToken = sessionManager.session?.accessToken,
+        guard let accessToken = sessionManager.token?.accessToken,
               !accessToken.isEmpty else {
             profileErrorMessage = ProfileError.unauthorized.errorDescription
             return
@@ -277,7 +259,7 @@ final class ProfileViewModel {
     }
 
     private func changePassword() async {
-        guard let accessToken = sessionManager.session?.accessToken,
+        guard let accessToken = sessionManager.token?.accessToken,
               !accessToken.isEmpty else {
             passwordErrorMessage = ProfileError.unauthorized.errorDescription
             return
@@ -312,7 +294,7 @@ final class ProfileViewModel {
     }
 
     private func uploadPhoto(data: Data, contentType: String) async {
-        guard let accessToken = sessionManager.session?.accessToken,
+        guard let accessToken = sessionManager.token?.accessToken,
               !accessToken.isEmpty else {
             photoErrorMessage = ProfileError.unauthorized.errorDescription
             return
@@ -330,18 +312,6 @@ final class ProfileViewModel {
             
             let resolvedPhotoURL = response.photoUrl ?? uploadedPhotoURL
             uploadedPhotoURL = resolvedPhotoURL
-            
-            if let currentUser = sessionManager.session?.user {
-                let updatedUser = AuthorizedUser(
-                    id: currentUser.id,
-                    email: currentUser.email,
-                    role: currentUser.role,
-                    firstName: currentUser.firstName,
-                    lastName: currentUser.lastName,
-                    photoURL: resolvedPhotoURL
-                )
-                sessionManager.updateUser(updatedUser)
-            }
             
             await loadProfile()
             

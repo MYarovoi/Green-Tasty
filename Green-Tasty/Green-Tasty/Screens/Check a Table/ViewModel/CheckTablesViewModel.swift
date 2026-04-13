@@ -12,7 +12,7 @@ import Foundation
 final class CheckTablesViewModel {
     private let restaurantManager: RestaurantManagerProtocol
     let coordinator: AppCoordinator
-    private(set) var restaurants: [RestaurantLocation] = []
+    private(set) var restaurants: [Location] = []
     private(set) var availableTables: [TableAvailability] = []
     
     var isExpandedAddressMenu: Bool = false
@@ -52,8 +52,8 @@ final class CheckTablesViewModel {
         }
     }
     
-    var selectedRestaurant: RestaurantLocation?
-    var pendingRestaurant: RestaurantLocation?
+    var selectedRestaurant: Location?
+    var pendingRestaurant: Location?
     
     var selectedDate: Date = Date()
     var dateString: String {
@@ -98,7 +98,7 @@ final class CheckTablesViewModel {
     }
     
     func fetchAvailableTables() async {
-        guard let locationId = selectedRestaurant?.locationId else { return }
+        guard let locationId = selectedRestaurant?.id else { return }
         
         do {
             let request = try await restaurantManager.getTableAvailability(locationId: locationId, date: dateString, time: timeString, guests: guestsString)

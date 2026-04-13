@@ -221,6 +221,12 @@ struct LayoutConstants {
         static let bigWidth: CGFloat = 300
     }
     
+    enum DishInfoScreen {
+        static let imageSize: CGFloat = 290
+        static let smallSpacing: CGFloat = 5
+        static let bigSpacing: CGFloat = 16
+    }
+        
     enum Profile {
         static let horizontalPadding: CGFloat = 16
         static let topPadding: CGFloat = 24

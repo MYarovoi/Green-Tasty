@@ -8,23 +8,24 @@
 import Foundation
 
 protocol RestaurantManagerProtocol {
-    func getListOfLocations() async throws -> [RestaurantLocation]
+    func getListOfLocations() async throws -> [Location]
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse
     func getListOfPopularDishes() async throws -> [Dish]
     func getListOfLocationsWithInfo() async throws -> [Location]
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish]
     func getFeedbacks(locationId: String) async throws -> [Feedback]
+    func getMenu() async throws -> [Dish]
 }
 
 final class MOCK_RestaurantManager: RestaurantManagerProtocol {
-    func getListOfLocations() -> [RestaurantLocation] {
+    func getListOfLocations() -> [Location] {
         guard let url = Bundle.main.url(forResource: "restaurants_mock", withExtension: "json") else {
             fatalError("JSON file not found")
         }
         
         do {
             let data = try Data(contentsOf: url)
-            let response = try JSONDecoder().decode(Locations.self, from: data)
+            let response = try JSONDecoder().decode(LocationsWithInfo.self, from: data)
             return response.data
         } catch {
             print("DEBUG: Decoding error:", error)
@@ -124,13 +125,31 @@ final class MOCK_RestaurantManager: RestaurantManagerProtocol {
             return []
         }
     }
+    
+    func getMenu() async throws -> [Dish] {
+        guard let url = Bundle.main.url(forResource: "MenuFile", withExtension: "json") else {
+            fatalError("JSON file not found")
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            
+            if let response = try? JSONDecoder().decode(DishList.self, from: data) {
+                return response.data
+            }
+            
+            print("DEBUG: Unable to decode dishes")
+            return []
+        } catch {
+            print("DEBUG: Decoding error:", error)
+            return []
+        }
+    }
 }
 
 final class LIVE_RestaurantManager: RestaurantManagerProtocol {
-    private let baseURL = "https://sjlxvv23gh.execute-api.eu-west-2.amazonaws.com/api"
-    
-    func getListOfLocations() async throws -> [RestaurantLocation] {
-        guard let url = URL(string: "\(baseURL)/locations/select-options") else {
+    func getListOfLocations() async throws -> [Location] {
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations") else {
             throw URLError(.badURL)
         }
         
@@ -154,7 +173,7 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
         }
         
         do {
-            let decodedResponse = try JSONDecoder().decode(Locations.self, from: data)
+            let decodedResponse = try JSONDecoder().decode(LocationsWithInfo.self, from: data)
             return decodedResponse.data
         } catch {
             print("DEBUG: Decoding error: \(error)")
@@ -163,23 +182,21 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     }
     
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse {
-        guard var components = URLComponents(string: "\(baseURL)/bookings/tables") else {
+        guard var components = URLComponents(string: "https://akt3upsgwa.execute-api.eu-west-2.amazonaws.com/dev2/bookings/tables") else {
             throw URLError(.badURL)
         }
         
         components.queryItems = [
             URLQueryItem(name: "locationId", value: locationId),
+            URLQueryItem(name: "guests", value: guests),
             URLQueryItem(name: "date", value: date),
-            URLQueryItem(name: "time", value: time),
-            URLQueryItem(name: "guests", value: guests)
+            URLQueryItem(name: "time", value: time)
         ]
         
         guard let url = components.url else { throw URLError(.badURL) }
         
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        request.setValue("customer-1", forHTTPHeaderField: "X-Mock-User-Id")
-        request.setValue("CUSTOMER", forHTTPHeaderField: "X-Mock-Role")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -206,7 +223,7 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     }
     
     func getListOfPopularDishes() async throws -> [Dish] {
-        guard let url = URL(string: "\(baseURL)/dishes/popular") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/dishes/popular") else { throw URLError(.badURL) }
         
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -242,7 +259,7 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     }
     
     func getListOfLocationsWithInfo() async throws -> [Location] {
-        guard let url = URL(string: "\(baseURL)/locations") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations") else { throw URLError(.badURL) }
         
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -278,7 +295,7 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     }
     
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
-        guard let url = URL(string: "\(baseURL)/locations/\(locationId)/speciality-dishes") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations/\(locationId)/speciality-dishes") else { throw URLError(.badURL) }
         
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -314,7 +331,7 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     }
     
     func getFeedbacks(locationId: String) async throws -> [Feedback] {
-        guard let url = URL(string: "\(baseURL)/locations/\(locationId)/feedbacks") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations/\(locationId)/feedbacks") else { throw URLError(.badURL) }
         
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -343,6 +360,42 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
             }
             
             return decodedResponse.data.content
+            
+        } catch {
+            print("DEBUG: Decoding error: \(error)")
+            throw error
+        }
+    }
+    
+    func getMenu() async throws -> [Dish] {
+        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/menu") else { throw URLError(.badURL) }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        print("DEBUG: Response status code: \(httpResponse.statusCode)")
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+        
+        do {
+            let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
+            
+            if let error = decodedResponse.error {
+                throw NSError(domain: error, code: 0)
+            }
+            
+            return decodedResponse.data
             
         } catch {
             print("DEBUG: Decoding error: \(error)")

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct SignInRequest: Encodable {
+struct SignInRequest: Codable {
     let email: String
     let password: String
 }
