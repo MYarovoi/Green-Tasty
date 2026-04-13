@@ -255,7 +255,7 @@ struct LayoutConstants {
         static let horizontalPadding: CGFloat = 16
         static let topPadding: CGFloat = 24
         static let bottomPadding: CGFloat = 24
-        static let screenSpacing: CGFloat = 20
+        static let screenSpacing: CGFloat = 16
         static let headerLeadingPadding: CGFloat = 16
         
         static let cardSpacing: CGFloat = 16

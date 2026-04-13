@@ -14,7 +14,7 @@ protocol ReservationsManagerProtocol {
 }
 
 final class MOCK_ReservationsManager: ReservationsManagerProtocol {
-    private var mockReservations: [ReservationItem] = ReservationItem.mocks
+    private var mockReservations: [ReservationItem] = MOCK_ReservationsManager.loadMockReservations()
     
     func getReservations() async throws -> [ReservationItem] {
         mockReservations
@@ -56,5 +56,22 @@ final class MOCK_ReservationsManager: ReservationsManagerProtocol {
         
         mockReservations[index] = reservation
         return reservation
+    }
+}
+
+private extension MOCK_ReservationsManager {
+    static func loadMockReservations() -> [ReservationItem] {
+        guard
+            let url = Bundle.main.url(
+                forResource: "reservations_mock",
+                withExtension: "json"
+            ),
+            let data = try? Data(contentsOf: url),
+            let response = try? JSONDecoder().decode(ReservationsResponse.self, from: data)
+        else {
+            return []
+        }
+        
+        return response.data
     }
 }

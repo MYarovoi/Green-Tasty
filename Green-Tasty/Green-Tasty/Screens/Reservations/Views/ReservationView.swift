@@ -46,7 +46,7 @@ struct ReservationsView: View {
                 )
             ) { reservation in
                 EditReservationView(
-                    viewModel: EditReservationViewModel(reservation: reservation),
+                    reservation: reservation,
                     onSave: { updatedReservation in
                         Task {
                             await viewModel.saveEditedReservation(updatedReservation)

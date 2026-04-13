@@ -6,86 +6,25 @@
 //
 
 import SwiftUI
-import Observation
-
-@Observable
-final class EditReservationViewModel {
-    let reservation: ReservationItem
-    
-    var timeFrom: String
-    var timeTo: String
-    
-    var timeFromIsExtended: Bool = false
-    var timeToIsExtended: Bool = false
-    
-    let availableTime: [String]
-    let maxGuests: Int
-    
-    private var guestCountValue: Int
-    
-    init(reservation: ReservationItem) {
-        self.reservation = reservation
-        self.timeFrom = reservation.timeFrom
-        self.timeTo = reservation.timeTo
-        self.guestCountValue = reservation.guestsNumber
-        self.maxGuests = max(reservation.guestsNumber, 1)
-        
-        self.availableTime = Array(
-            Set([
-                reservation.timeFrom,
-                reservation.timeTo,
-                "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"
-            ])
-        ).sorted()
-    }
-    
-    var updatedReservation: ReservationItem {
-        ReservationItem(
-            reservationId: reservation.reservationId,
-            locationId: reservation.locationId,
-            tableNumber: reservation.tableNumber,
-            date: reservation.date,
-            timeFrom: timeFrom,
-            timeTo: timeTo,
-            guestsNumber: guestCountValue,
-            status: reservation.status,
-            locationAddress: reservation.locationAddress,
-            feedbackSecretCode: reservation.feedbackSecretCode,
-            serviceFeedbackId: reservation.serviceFeedbackId,
-            cuisineFeedbackId: reservation.cuisineFeedbackId
-        )
-    }
-}
-
-extension EditReservationViewModel: GuestsPickerProtocol {
-    var guestsString: String {
-        get { String(guestCountValue) }
-        set {
-            if let value = Int(newValue) {
-                guestCountValue = min(maxGuests, max(1, value))
-            }
-        }
-    }
-    
-    func incrementGuestCount() {
-        if guestCountValue < maxGuests {
-            guestCountValue += 1
-        }
-    }
-    
-    func decrementGuestCount() {
-        guard guestCountValue > 1 else { return }
-        guestCountValue -= 1
-    }
-}
 
 struct EditReservationView: View {
     private typealias UI = LayoutConstants
     
-    @State var viewModel: EditReservationViewModel
+    @State private var viewModel: EditReservationViewModel
     
-    let onSave: (ReservationItem) -> Void
-    let onClose: () -> Void
+    init(
+        reservation: ReservationItem,
+        onSave: @escaping (ReservationItem) -> Void,
+        onClose: @escaping () -> Void
+    ) {
+        _viewModel = State(
+            initialValue: EditReservationViewModel(
+                reservation: reservation,
+                onSave: onSave,
+                onClose: onClose
+            )
+        )
+    }
     
     var body: some View {
         screen
@@ -95,7 +34,7 @@ struct EditReservationView: View {
 private extension EditReservationView {
     private var header: some View {
         Header(title: "Edit Reservation") {
-            onClose()
+            viewModel.close()
         }
         .padding(.bottom)
     }
@@ -185,8 +124,7 @@ private extension EditReservationView {
         Spacer()
         
         ConfirmationButton(title: "Save Changes") {
-            guard viewModel.timeFrom < viewModel.timeTo else { return }
-            onSave(viewModel.updatedReservation)
+            viewModel.saveChanges()
         }
     }
 }
