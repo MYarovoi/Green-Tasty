@@ -53,7 +53,7 @@ struct AppFactory {
                 viewModel: ProfileViewModel(
                     sessionManager: sessionManager,
                     validator: ProfileValidator(),
-                    profileManager: LIVE_ProfileManager(),
+                    profileManager: LIVE_ProfileManager(sessionManager: sessionManager),
                 )
             )
             

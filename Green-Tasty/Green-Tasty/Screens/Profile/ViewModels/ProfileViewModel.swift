@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Observation
 import PhotosUI
 import UniformTypeIdentifiers
 

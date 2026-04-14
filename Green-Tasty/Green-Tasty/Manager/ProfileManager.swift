@@ -34,18 +34,6 @@ enum ProfileError: LocalizedError {
     }
 }
 
-struct UploadPhotoResponse: Decodable {
-    let message: String?
-    let photoUrl: String?
-}
-
-struct ProfileResponse: Decodable {
-    let email: String?
-    let firstName: String?
-    let lastName: String?
-    let photoUrl: String?
-}
-
 private struct ProfileErrorResponse: Decodable {
     let message: String?
     let error: String?
@@ -90,8 +78,114 @@ final class LIVE_ProfileManager: ProfileManagerProtocol {
     private let baseURL = "https://ejd67tq0ba.execute-api.eu-west-2.amazonaws.com/api"
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
+    private let sessionManager: SessionManager
+    
+    init(sessionManager: SessionManager) {
+        self.sessionManager = sessionManager
+    }
     
     func fetchProfile(accessToken: String) async throws -> ProfileResponse {
+        let (data, response) = try await performFetchProfileRequest(accessToken: accessToken)
+        
+        if let httpResponse = response as? HTTPURLResponse,
+           httpResponse.statusCode == 401 {
+            try await sessionManager.refreshToken()
+            
+            guard let newAccessToken = sessionManager.token?.accessToken else {
+                throw ProfileError.unauthorized
+            }
+            
+            let (newData, newResponse) = try await performFetchProfileRequest(accessToken: newAccessToken)
+            return try handleProfileResponse(data: newData, response: newResponse)
+        }
+        
+        return try handleProfileResponse(data: data, response: response)
+    }
+    
+    func updateProfile(request: UpdateProfileRequest, accessToken: String) async throws {
+        let (data, response) = try await performUpdateProfileRequest(
+            request: request,
+            accessToken: accessToken
+        )
+        
+        if let httpResponse = response as? HTTPURLResponse,
+           httpResponse.statusCode == 401 {
+            try await sessionManager.refreshToken()
+            
+            guard let newAccessToken = sessionManager.token?.accessToken else {
+                throw ProfileError.unauthorized
+            }
+            
+            let (newData, newResponse) = try await performUpdateProfileRequest(
+                request: request,
+                accessToken: newAccessToken
+            )
+            
+            try handleEmptyResponse(data: newData, response: newResponse, requestName: "UPDATE PROFILE")
+            return
+        }
+        
+        try handleEmptyResponse(data: data, response: response, requestName: "UPDATE PROFILE")
+    }
+    
+    func changePassword(request: ChangePasswordRequest, accessToken: String) async throws {
+        let (data, response) = try await performChangePasswordRequest(
+            request: request,
+            accessToken: accessToken
+        )
+        
+        if let httpResponse = response as? HTTPURLResponse,
+           httpResponse.statusCode == 401 {
+            try await sessionManager.refreshToken()
+            
+            guard let newAccessToken = sessionManager.token?.accessToken else {
+                throw ProfileError.unauthorized
+            }
+            
+            let (newData, newResponse) = try await performChangePasswordRequest(
+                request: request,
+                accessToken: newAccessToken
+            )
+            
+            try handleEmptyResponse(data: newData, response: newResponse, requestName: "CHANGE PASSWORD")
+            return
+        }
+        
+        try handleEmptyResponse(data: data, response: response, requestName: "CHANGE PASSWORD")
+    }
+    
+    func uploadPhoto(data: Data, contentType: String, accessToken: String) async throws -> UploadPhotoResponse {
+        guard contentType == "image/jpeg" || contentType == "image/png" else {
+            throw ProfileError.invalidImageType
+        }
+        
+        let (responseData, response) = try await performUploadPhotoRequest(
+            data: data,
+            contentType: contentType,
+            accessToken: accessToken
+        )
+        
+        if let httpResponse = response as? HTTPURLResponse,
+           httpResponse.statusCode == 401 {
+            try await sessionManager.refreshToken()
+            
+            guard let newAccessToken = sessionManager.token?.accessToken else {
+                throw ProfileError.unauthorized
+            }
+            
+            let (newResponseData, newResponse) = try await performUploadPhotoRequest(
+                data: data,
+                contentType: contentType,
+                accessToken: newAccessToken
+            )
+            
+            return try handlePhotoUploadResponse(data: newResponseData, response: newResponse)
+        }
+        
+        return try handlePhotoUploadResponse(data: responseData, response: response)
+    }
+    
+    private func performFetchProfileRequest(accessToken: String) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile")
         print("FETCH PROFILE URL:", url.absoluteString)
         
@@ -100,11 +194,13 @@ final class LIVE_ProfileManager: ProfileManagerProtocol {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-        return try handleProfileResponse(data: data, response: response)
+        return try await URLSession.shared.data(for: urlRequest)
     }
     
-    func updateProfile(request: UpdateProfileRequest, accessToken: String) async throws {
+    private func performUpdateProfileRequest(
+        request: UpdateProfileRequest,
+        accessToken: String
+    ) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile")
         print("UPDATE PROFILE URL:", url.absoluteString)
         
@@ -117,11 +213,13 @@ final class LIVE_ProfileManager: ProfileManagerProtocol {
         
         print("UPDATE PROFILE BODY:", String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil")
         
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-        try handleEmptyResponse(data: data, response: response, requestName: "UPDATE PROFILE")
+        return try await URLSession.shared.data(for: urlRequest)
     }
     
-    func changePassword(request: ChangePasswordRequest, accessToken: String) async throws {
+    private func performChangePasswordRequest(
+        request: ChangePasswordRequest,
+        accessToken: String
+    ) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile/change-password")
         print("CHANGE PASSWORD URL:", url.absoluteString)
         
@@ -134,15 +232,14 @@ final class LIVE_ProfileManager: ProfileManagerProtocol {
         
         print("CHANGE PASSWORD BODY:", String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil")
         
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-        try handleEmptyResponse(data: data, response: response, requestName: "CHANGE PASSWORD")
+        return try await URLSession.shared.data(for: urlRequest)
     }
     
-    func uploadPhoto(data: Data, contentType: String, accessToken: String) async throws -> UploadPhotoResponse {
-        guard contentType == "image/jpeg" || contentType == "image/png" else {
-            throw ProfileError.invalidImageType
-        }
-        
+    private func performUploadPhotoRequest(
+        data: Data,
+        contentType: String,
+        accessToken: String
+    ) async throws -> (Data, URLResponse) {
         let url = try makeURL(
             path: "/profile/photo",
             queryItems: [
@@ -161,8 +258,7 @@ final class LIVE_ProfileManager: ProfileManagerProtocol {
         print("UPLOAD PHOTO SIZE:", data.count)
         print("UPLOAD PHOTO CONTENT TYPE:", contentType)
         
-        let (responseData, response) = try await URLSession.shared.data(for: urlRequest)
-        return try handlePhotoUploadResponse(data: responseData, response: response)
+        return try await URLSession.shared.data(for: urlRequest)
     }
     
     private func makeURL(path: String, queryItems: [URLQueryItem] = []) throws -> URL {
