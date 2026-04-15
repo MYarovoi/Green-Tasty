@@ -182,7 +182,7 @@ final class LIVE_RestaurantManager: RestaurantManagerProtocol {
     }
     
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse {
-        guard var components = URLComponents(string: "https://akt3upsgwa.execute-api.eu-west-2.amazonaws.com/dev2/bookings/tables") else {
+        guard var components = URLComponents(string: "https://jzg0mqc190.execute-api.eu-west-2.amazonaws.com/dev2/bookings/tables") else {
             throw URLError(.badURL)
         }
         

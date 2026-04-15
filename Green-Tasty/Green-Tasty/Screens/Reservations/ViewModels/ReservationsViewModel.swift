@@ -73,7 +73,7 @@ final class ReservationsViewModel {
     
     func confirmDeleteTapped(for reservation: ReservationItem) async {
         do {
-            _ = try await reservationsManager.cancelReservation(id: reservation.reservationId)
+            try await reservationsManager.cancelReservation(id: reservation.reservationId)
             reservationToDelete = nil
             await fetchReservations()
         } catch {
