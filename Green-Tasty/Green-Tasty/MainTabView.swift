@@ -59,7 +59,8 @@ struct MainTabView: View {
             ProfileView(
                 viewModel: ProfileViewModel(
                     sessionManager: sessionManager,
-                    validator: ProfileValidator()
+                    validator: ProfileValidator(),
+                    profileManager: LIVE_ProfileManager(sessionManager: sessionManager),
                 )
             )
             .tabItem {

@@ -11,6 +11,7 @@ import Foundation
 @Observable
 final class ReservationsViewModel {
     let coordinator: AppCoordinator
+    let restaurantManager: RestaurantManagerProtocol
     private let reservationsManager: ReservationsManagerProtocol
     
     var reservations: [ReservationItem] = []
@@ -20,14 +21,15 @@ final class ReservationsViewModel {
     
     init(
         coordinator: AppCoordinator,
-        reservationsManager: ReservationsManagerProtocol
+        reservationsManager: ReservationsManagerProtocol,
+        restaurantManager: RestaurantManagerProtocol
     ) {
         self.coordinator = coordinator
         self.reservationsManager = reservationsManager
+        self.restaurantManager = restaurantManager
     }
     
     func onAppear() async {
-        guard reservations.isEmpty else { return }
         await fetchReservations()
     }
     
@@ -87,12 +89,11 @@ final class ReservationsViewModel {
     
     private func sortReservations() {
         reservations.sort { lhs, rhs in
-            if lhs.reservationStatus == .canceled && rhs.reservationStatus != .canceled {
-                return false
-            }
+            let lhsPriority = statusPriority(for: lhs.displayStatus)
+            let rhsPriority = statusPriority(for: rhs.displayStatus)
             
-            if lhs.reservationStatus != .canceled && rhs.reservationStatus == .canceled {
-                return true
+            if lhsPriority != rhsPriority {
+                return lhsPriority < rhsPriority
             }
             
             if lhs.date != rhs.date {
@@ -100,6 +101,17 @@ final class ReservationsViewModel {
             }
             
             return lhs.timeFrom < rhs.timeFrom
+        }
+    }
+    
+    private func statusPriority(for status: ReservationStatus) -> Int {
+        switch status {
+        case .reserved, .inProgress:
+            return 0
+        case .finished:
+            return 1
+        case .canceled:
+            return 2
         }
     }
 }

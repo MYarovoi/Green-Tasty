@@ -53,12 +53,12 @@ private extension ReservationCardView {
     }
     
     private var statusBadge: some View {
-        Text(reservation.reservationStatus.badgeTitle)
+        Text(reservation.displayStatus.badgeTitle)
             .font(.custom("Poppins-Regular", size: LayoutConstants.captionFontSize))
-            .foregroundStyle(reservation.reservationStatus.badgeTextColor)
+            .foregroundStyle(reservation.displayStatus.badgeTextColor)
             .padding(.horizontal, UI.badgeHorizontalPadding)
             .padding(.vertical, UI.badgeVerticalPadding)
-            .background(reservation.reservationStatus.badgeBackgroundColor)
+            .background(reservation.displayStatus.badgeBackgroundColor)
             .clipShape(Capsule())
     }
     

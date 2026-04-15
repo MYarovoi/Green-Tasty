@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 @Observable
 final class EditReservationViewModel {
     let reservation: ReservationItem
@@ -18,29 +19,56 @@ final class EditReservationViewModel {
     var timeToIsExtended: Bool = false
     
     let availableTime: [String]
-    let maxGuests: Int
+    var maxGuests: Int
+    var isLoadingCapacity: Bool = false
     
+    private let restaurantManager: RestaurantManagerProtocol
     private var guestCountValue: Int
     private let onSave: (ReservationItem) -> Void
     private let onClose: () -> Void
     
     init(
         reservation: ReservationItem,
+        restaurantManager: RestaurantManagerProtocol,
         onSave: @escaping (ReservationItem) -> Void,
         onClose: @escaping () -> Void,
-        availableTime: [String] = ReservationEditMockData.availableTimes,
-        maxGuests: Int = ReservationEditMockData.maxGuests
+        availableTime: [String]? = nil,
+        maxGuests: Int? = nil
     ) {
+        let resolvedAvailableTime = availableTime ?? ReservationEditMockData.availableTimes
+        let resolvedMaxGuests = maxGuests ?? ReservationEditMockData.maxGuests
+        
         self.reservation = reservation
+        self.restaurantManager = restaurantManager
         self.timeFrom = reservation.timeFrom
         self.timeTo = reservation.timeTo
         self.guestCountValue = reservation.guestsNumber
-        self.maxGuests = max(maxGuests, reservation.guestsNumber)
+        self.maxGuests = max(resolvedMaxGuests, reservation.guestsNumber)
         self.onSave = onSave
         self.onClose = onClose
         self.availableTime = Array(
-            Set(availableTime + [reservation.timeFrom, reservation.timeTo])
+            Set(resolvedAvailableTime + [reservation.timeFrom, reservation.timeTo])
         ).sorted()
+    }
+    
+    func onAppear() async {
+        isLoadingCapacity = true
+        defer { isLoadingCapacity = false }
+        
+        do {
+            let response = try await restaurantManager.getTableAvailability(
+                locationId: reservation.locationId,
+                date: reservation.date,
+                time: reservation.timeFrom,
+                guests: String(reservation.guestsNumber)
+            )
+            
+            if let matchedTable = response.data.first(where: { $0.tableNumber == reservation.tableNumber }) {
+                maxGuests = max(matchedTable.capacity, reservation.guestsNumber)
+            }
+        } catch {
+            print("DEBUG: Failed to load table capacity: \(error)")
+        }
     }
     
     var updatedReservation: ReservationItem {

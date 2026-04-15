@@ -14,8 +14,10 @@ struct ReservationsView: View {
     
     var body: some View {
         screen
-            .task {
-                await viewModel.onAppear()
+            .onAppear {
+                Task {
+                    await viewModel.onAppear()
+                }
             }
             .alert(
                 "Delete Reservation",
@@ -47,6 +49,7 @@ struct ReservationsView: View {
             ) { reservation in
                 EditReservationView(
                     reservation: reservation,
+                    restaurantManager: viewModel.restaurantManager,
                     onSave: { updatedReservation in
                         Task {
                             await viewModel.saveEditedReservation(updatedReservation)
@@ -142,7 +145,8 @@ private extension ReservationsView {
     ReservationsView(
         viewModel: ReservationsViewModel(
             coordinator: AppCoordinator(),
-            reservationsManager: MOCK_ReservationsManager()
+            reservationsManager: MOCK_ReservationsManager(),
+            restaurantManager: MOCK_RestaurantManager()
         )
     )
 }

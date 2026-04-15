@@ -52,7 +52,8 @@ struct AppFactory {
             ProfileView(
                 viewModel: ProfileViewModel(
                     sessionManager: sessionManager,
-                    validator: ProfileValidator()
+                    validator: ProfileValidator(),
+                    profileManager: LIVE_ProfileManager(sessionManager: sessionManager),
                 )
             )
             
@@ -107,7 +108,8 @@ struct AppFactory {
                 reservationsManager: LIVE_ReservationsManager(
                     sessionManager: sessionManager,
                     restaurantManager: LIVE_RestaurantManager()
-                )
+                ),
+                restaurantManager: LIVE_RestaurantManager()
             ),
             sessionManager: sessionManager
         )
@@ -154,7 +156,8 @@ struct AppFactory {
             reservationsManager: LIVE_ReservationsManager(
                 sessionManager: sessionManager,
                 restaurantManager: LIVE_RestaurantManager()
-            )
+            ),
+            restaurantManager: LIVE_RestaurantManager()
         )
         
         return ReservationsView(viewModel: viewModel)

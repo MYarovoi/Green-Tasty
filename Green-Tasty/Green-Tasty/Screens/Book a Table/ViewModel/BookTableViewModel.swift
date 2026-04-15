@@ -43,6 +43,7 @@ final class BookTableViewModel {
     func makeReservation() async throws -> BookingResponse {
         do {
             let response = try await bookingManager.bookTable(with: parameters)
+            print("DEBUG: booking created with id:", response.reservationId)
             
             currentReservationId = response.reservationId
             

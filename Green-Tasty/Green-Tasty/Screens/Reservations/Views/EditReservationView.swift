@@ -14,12 +14,14 @@ struct EditReservationView: View {
     
     init(
         reservation: ReservationItem,
+        restaurantManager: RestaurantManagerProtocol,
         onSave: @escaping (ReservationItem) -> Void,
         onClose: @escaping () -> Void
     ) {
         _viewModel = State(
             initialValue: EditReservationViewModel(
                 reservation: reservation,
+                restaurantManager: restaurantManager,
                 onSave: onSave,
                 onClose: onClose
             )
@@ -28,6 +30,9 @@ struct EditReservationView: View {
     
     var body: some View {
         screen
+            .task {
+                await viewModel.onAppear()
+            }
     }
 }
 
@@ -41,7 +46,7 @@ private extension EditReservationView {
     
     @ViewBuilder
     private var textInfo: some View {
-        Text("You are editing a reservation at \(Text(viewModel.reservation.locationAddress ?? "").fontWeight(.semibold)), \(Text("Table \(viewModel.reservation.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.reservation.formattedDate).fontWeight(.semibold))")
+        Text("You are editing a reservation at \(Text(viewModel.reservation.locationAddress ?? "Unknown location").fontWeight(.semibold)), \(Text("Table \(viewModel.reservation.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.reservation.formattedDate).fontWeight(.semibold))")
             .font(.custom("Poppins-Light", size: UI.fontSize))
         
         Text("Guests")
@@ -51,7 +56,12 @@ private extension EditReservationView {
         
         VStack(alignment: .leading, spacing: UI.elementSpacing) {
             Text("Please specify the number of guests.")
-            Text("Table seating capacity: \(viewModel.maxGuests) people")
+            
+            if viewModel.isLoadingCapacity {
+                Text("Loading table seating capacity...")
+            } else {
+                Text("Table seating capacity: \(viewModel.maxGuests) people")
+            }
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
         
@@ -108,23 +118,24 @@ private extension EditReservationView {
         }
     }
     
-    @ViewBuilder
     private var screen: some View {
-        ScrollView {
-            VStack(alignment: .leading) {
-                header
-                textInfo
-                dropdown
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading) {
+                    header
+                    textInfo
+                    dropdown
+                }
+                .padding()
+            }
+            .background(Color("NeutralNeutral 100"))
+            .scrollIndicators(.hidden)
+            
+            ConfirmationButton(title: "Save Changes") {
+                viewModel.saveChanges()
             }
             .padding()
-        }
-        .background(Color("NeutralNeutral 100"))
-        .scrollIndicators(.hidden)
-        
-        Spacer()
-        
-        ConfirmationButton(title: "Save Changes") {
-            viewModel.saveChanges()
+            .background(Color("NeutralNeutral 100"))
         }
     }
 }
