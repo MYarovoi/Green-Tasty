@@ -76,7 +76,7 @@ final class LIVE_BookingManager: BookingManagerProtocol {
     }
     
     func cancelReservation(reservationId: String) async throws {
-            guard let url = URL(string: "https://akt3upsgwa.execute-api.eu-west-2.amazonaws.com/dev2/reservations/\(reservationId)") else {
+            guard let url = URL(string: "https://jzg0mqc190.execute-api.eu-west-2.amazonaws.com/dev2/reservations/\(reservationId)") else {
                 throw URLError(.badURL)
             }
         
@@ -105,7 +105,7 @@ final class LIVE_BookingManager: BookingManagerProtocol {
 
 extension LIVE_BookingManager {
     func performRequest(with token: String, parameter: ReservationParameters) async throws -> (Data, URLResponse) {
-        guard let url = URL(string: "https://akt3upsgwa.execute-api.eu-west-2.amazonaws.com/dev2/bookings/client") else {
+        guard let url = URL(string: "https://jzg0mqc190.execute-api.eu-west-2.amazonaws.com/dev2/bookings/client") else {
             throw URLError(.badURL)
         }
         
