@@ -36,18 +36,6 @@ enum AuthError: LocalizedError {
     }
 }
 
-private struct MockSignInRequest: Decodable {
-    let email: String
-    let password: String
-}
-
-private struct MockSignUpRequest: Decodable {
-    let firstName: String?
-    let lastName: String?
-    let email: String
-    let password: String?
-}
-
 private struct AuthErrorResponse: Decodable {
     let message: String?
 }
@@ -63,7 +51,7 @@ final class MOCK_AuthManager: AuthManagerProtocol {
         }
         
         let requestData = try Data(contentsOf: requestURL)
-        let mockRequest = try JSONDecoder().decode(MockSignInRequest.self, from: requestData)
+        let mockRequest = try JSONDecoder().decode(SignInRequest.self, from: requestData)
         
         guard mockRequest.email == request.email,
               mockRequest.password == request.password else {
@@ -84,7 +72,7 @@ final class MOCK_AuthManager: AuthManagerProtocol {
         }
         
         let data = try Data(contentsOf: url)
-        let mockRequest = try JSONDecoder().decode(MockSignUpRequest.self, from: data)
+        let mockRequest = try JSONDecoder().decode(SignUpRequest.self, from: data)
         
         if mockRequest.email == request.email {
             throw AuthError.emailAlreadyExists

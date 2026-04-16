@@ -46,13 +46,14 @@ struct AppFactory {
             makeGiveFeedbackView(reservationId: reservationId, secretCode: secretCode)
             
         case .reservations:
-            ReservationsView(viewModel: ReservationsViewModel(coordinator: coordinator))
+            makeReservationsView()
             
         case .profile:
             ProfileView(
                 viewModel: ProfileViewModel(
                     sessionManager: sessionManager,
-                    validator: ProfileValidator()
+                    validator: ProfileValidator(),
+                    profileManager: LIVE_ProfileManager(sessionManager: sessionManager),
                 )
             )
             
@@ -102,16 +103,17 @@ struct AppFactory {
                 restaurantManager: LIVE_RestaurantManager(),
                 coordinator: coordinator
             ),
-            reservationsViewModel: ReservationsViewModel(coordinator: coordinator),
+            reservationsViewModel: ReservationsViewModel(
+                coordinator: coordinator,
+                reservationsManager: MOCK_ReservationsManager()
+            ),
             sessionManager: sessionManager
         )
     }
     
     private func makeReservationView(with parameters: ReservationParameters) -> some View {
-        //TODO: - FIX TOCKEN UPDATE
-        let tocken = sessionManager.session?.accessToken ?? ""
         let viewModel = BookTableViewModel(
-            bookingManager: LIVE_BookingManager(accessToken: tocken),
+            bookingManager: LIVE_BookingManager(sessionManager: sessionManager),
             coordinator: coordinator,
             parameters: parameters
         )
@@ -142,6 +144,15 @@ struct AppFactory {
         )
         
         return GiveFeedbackView(viewModel: viewModel)
+    }
+    
+    private func makeReservationsView() -> some View {
+        let viewModel = ReservationsViewModel(
+            coordinator: coordinator,
+            reservationsManager: MOCK_ReservationsManager()
+        )
+        
+        return ReservationsView(viewModel: viewModel)
     }
     
     private func makeDishInfoScreen(_ dish: Dish) -> some View {

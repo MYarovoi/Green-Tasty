@@ -256,12 +256,30 @@ struct LayoutConstants {
         static let topPadding: CGFloat = 24
         static let bottomPadding: CGFloat = 24
         static let screenSpacing: CGFloat = 16
-        
         static let headerLeadingPadding: CGFloat = 16
-        static let cardHorizontalInset: CGFloat = 8
         
-        static let cardPadding: CGFloat = 16
+        static let cardSpacing: CGFloat = 16
+        static let cardPadding: CGFloat = 14
         static let cardCornerRadius: CGFloat = 16
-        static let cardContentSpacing: CGFloat = 8
+        static let cardBorderWidth: CGFloat = 1
+        
+        static let cardContentSpacing: CGFloat = 14
+        static let infoSpacing: CGFloat = 12
+        static let infoRowSpacing: CGFloat = 8
+        static let buttonsSpacing: CGFloat = 8
+        
+        static let badgeHorizontalPadding: CGFloat = 10
+        static let badgeVerticalPadding: CGFloat = 4
+        
+        static let deleteIconSize: CGFloat = 24
+        static let infoIconSize: CGFloat = 16
+        
+        static let emptyStateSpacing: CGFloat = 16
+        static let emptyStateTextSpacing: CGFloat = 4
+        static let emptyStateTopSpacing: CGFloat = 110
+        static let emptyStateContainerTopPadding: CGFloat = 40
+        static let emptyImageSize: CGFloat = 64
+        
+        static let loaderHeight: CGFloat = 300
     }
 }

@@ -11,13 +11,12 @@ struct ReviewCell: View {
     private typealias UI = LayoutConstants
     
     let review: Feedback
-    private var formatedDate: String {
-        let inputFormatter = DateFormatter()
-        inputFormatter.dateFormat = "yyyy-MM-dd"
-        inputFormatter.locale = Locale(identifier: "en_US_POSIX")
+    private var formattedDate: String {
+        let isoFormatter = ISO8601DateFormatter()
+        isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         
-        guard let date = inputFormatter.date(from: review.date) else { 
-            return review.date 
+        guard let date = isoFormatter.date(from: review.date) else {
+            return review.date
         }
         
         let outputFormatter = DateFormatter()
@@ -68,7 +67,7 @@ private extension ReviewCell {
                 .font(.custom("Poppins-Medium", size: UI.fontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
             
-            Text(formatedDate)
+            Text(formattedDate)
                 .font(.custom("Poppins-Light", size: UI.captionFontSize))
                 .foregroundStyle(Color("NeutralNeutral 400"))
         }

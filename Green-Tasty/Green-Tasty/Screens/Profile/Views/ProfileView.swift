@@ -6,11 +6,14 @@
 //
 
 import SwiftUI
+import PhotosUI
+import UniformTypeIdentifiers
 
 struct ProfileView: View {
     private typealias UI = LayoutConstants.Profile
     
     @State var viewModel: ProfileViewModel
+    @State private var selectedPhotoItem: PhotosPickerItem?
     
     private var confirmPasswordHintColor: Color {
         if viewModel.confirmNewPassword.isEmpty && !viewModel.showPasswordValidation {
@@ -30,7 +33,9 @@ struct ProfileView: View {
                     passwordCard
                     
                     CancelButton(title: "Sign Out") {
-                        viewModel.signOutTapped()
+                        Task {
+                            await viewModel.signOutTapped()
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.horizontal, UI.cardHorizontalInset)
@@ -55,6 +60,9 @@ struct ProfileView: View {
             }
         }
         .background(Color("NeutralNeutral 100").ignoresSafeArea())
+        .task {
+            await viewModel.loadProfileIfNeeded()
+        }
     }
     
     private var header: some View {
@@ -72,16 +80,65 @@ struct ProfileView: View {
                         .fill(Color("NeutralNeutral 400"))
                         .frame(width: UI.avatarSize, height: UI.avatarSize)
                     
-                    Image("Person")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: UI.avatarIconSize, height: UI.avatarIconSize)
-                        .foregroundStyle(Color("NeutralNeutral 0"))
+                    if let photoURLString = viewModel.uploadedPhotoURL,
+                       let photoURL = URL(string: photoURLString) {
+                        AsyncImage(url: photoURL) { phase in
+                            switch phase {
+                            case .success(let image):
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: UI.avatarSize, height: UI.avatarSize)
+                                    .clipShape(Circle())
+                                
+                            case .empty:
+                                ProgressView()
+                                    .frame(width: UI.avatarSize, height: UI.avatarSize)
+                                
+                            case .failure:
+                                if let photoData = viewModel.uploadedPhotoData,
+                                   let uiImage = UIImage(data: photoData) {
+                                    Image(uiImage: uiImage)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: UI.avatarSize, height: UI.avatarSize)
+                                        .clipShape(Circle())
+                                } else {
+                                    Image("Person")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: UI.avatarIconSize, height: UI.avatarIconSize)
+                                        .foregroundStyle(Color("NeutralNeutral 0"))
+                                }
+                                
+                            @unknown default:
+                                Image("Person")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: UI.avatarIconSize, height: UI.avatarIconSize)
+                                    .foregroundStyle(Color("NeutralNeutral 0"))
+                            }
+                        }
+                        .frame(width: UI.avatarSize, height: UI.avatarSize)
+                        .id(photoURLString)
+                        
+                    } else if let photoData = viewModel.uploadedPhotoData,
+                              let uiImage = UIImage(data: photoData) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: UI.avatarSize, height: UI.avatarSize)
+                            .clipShape(Circle())
+                    } else {
+                        Image("Person")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: UI.avatarIconSize, height: UI.avatarIconSize)
+                            .foregroundStyle(Color("NeutralNeutral 0"))
+                    }
                 }
                 
-                Button {
-                    viewModel.uploadPhotoTapped()
-                } label: {
+                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                     Text("Upload Photo")
                         .font(.custom("Poppins-Regular", size: LayoutConstants.bigFontSize))
                         .foregroundStyle(Color("NeutralNeutral 900"))
@@ -91,6 +148,13 @@ struct ProfileView: View {
                                 .foregroundStyle(Color("NeutralNeutral 900"))
                                 .offset(y: 6)
                         }
+                }
+                .disabled(viewModel.isUploadingPhoto)
+                .opacity(viewModel.isUploadingPhoto ? 0.6 : 1)
+                .onChange(of: selectedPhotoItem) {
+                    Task {
+                        await viewModel.handlePhotoSelection(selectedPhotoItem)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -132,6 +196,18 @@ struct ProfileView: View {
             
             if let warningText = viewModel.profileChangeWarning {
                 Text(warningText)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Red400"))
+            }
+            
+            if let errorText = viewModel.profileErrorMessage {
+                Text(errorText)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Red400"))
+            }
+
+            if let photoErrorText = viewModel.photoErrorMessage {
+                Text(photoErrorText)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("Red400"))
             }
@@ -188,10 +264,18 @@ struct ProfileView: View {
                 )
             }
             
+            if let errorText = viewModel.passwordErrorMessage {
+                Text(errorText)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Red400"))
+            }
+
             ConfirmationButton(title: "Save Changes") {
                 viewModel.savePasswordTapped()
             }
             .frame(maxWidth: .infinity, alignment: .center)
+            .disabled(viewModel.isPasswordSaveDisabled)
+            .opacity(viewModel.isPasswordSaveDisabled ? 0.6 : 1)
         }
         .padding(UI.cardPadding)
         .background(Color("NeutralNeutral 0"))
@@ -203,10 +287,9 @@ struct ProfileView: View {
 #Preview {
     ProfileView(
         viewModel: ProfileViewModel(
-            sessionManager: MOCK_SessionManager(),
+            sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
             validator: ProfileValidator(),
-            firstName: "Jonson",
-            lastName: "Doe"
+            profileManager: MOCK_ProfileManager(),
         )
     )
 }

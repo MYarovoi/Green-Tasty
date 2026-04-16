@@ -13,15 +13,67 @@ struct ReservationsView: View {
     @State var viewModel: ReservationsViewModel
     
     var body: some View {
+        screen
+            .task {
+                await viewModel.onAppear()
+            }
+            .alert(
+                "Delete Reservation",
+                isPresented: Binding(
+                    get: { viewModel.reservationToDelete != nil},
+                    set: { _ in }
+                ),
+                presenting: viewModel.reservationToDelete
+            ) { reservation in
+                Button("Cancel", role: .cancel) {
+                    viewModel.dismissDeleteAlert()
+                }
+                
+                Button("Delete", role: .destructive) {
+                    Task {
+                        await viewModel.confirmDeleteTapped(for: reservation)
+                    }
+                }
+            } message: { _ in
+                Text("Are you sure you want to delete your reservation?")
+            }
+            .sheet(
+                item: Binding(
+                    get: { viewModel.reservationToEdit },
+                    set: { newValue in
+                        viewModel.reservationToEdit = newValue
+                    }
+                )
+            ) { reservation in
+                EditReservationView(
+                    reservation: reservation,
+                    onSave: { updatedReservation in
+                        Task {
+                            await viewModel.saveEditedReservation(updatedReservation)
+                        }
+                    },
+                    onClose: {
+                        viewModel.reservationToEdit = nil
+                    }
+                )
+            }
+    }
+}
+
+private extension ReservationsView {
+    private var screen: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: UI.screenSpacing) {
                 header
-                                
-                CancelButton(title: "Leave Feedback") {
-                    viewModel.leaveFeedbackTapped()
+                
+                if viewModel.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, minHeight: UI.loaderHeight)
+                } else if viewModel.reservations.isEmpty {
+                    emptyState
+                } else {
+                    reservationsList
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.horizontal, UI.cardHorizontalInset)
             }
             .padding(.horizontal, UI.horizontalPadding)
             .padding(.top, UI.topPadding)
@@ -36,12 +88,61 @@ struct ReservationsView: View {
             .foregroundStyle(Color("NeutralNeutral 900"))
             .padding(.leading, UI.headerLeadingPadding)
     }
+    
+    private var reservationsList: some View {
+        VStack(spacing: UI.cardSpacing) {
+            ForEach(viewModel.reservations, id: \.reservationId) { reservation in
+                ReservationCardView(
+                    reservation: reservation,
+                    onEditTapped: {
+                        viewModel.editTapped(for: reservation)
+                    },
+                    onDeleteTapped: {
+                        viewModel.deleteTapped(for: reservation)
+                    },
+                    onLeaveFeedbackTapped: {
+                        viewModel.leaveFeedbackTapped(for: reservation)
+                    }
+                )
+            }
+        }
+    }
+    
+    private var emptyState: some View {
+        VStack(spacing: UI.emptyStateSpacing) {
+            Spacer(minLength: UI.emptyStateTopSpacing)
+            
+            Image("reservation-empty")
+                .resizable()
+                .scaledToFit()
+                .frame(width: UI.emptyImageSize, height: UI.emptyImageSize)
+            
+            VStack(spacing: UI.emptyStateTextSpacing) {
+                Text("No Reservations")
+                    .font(.custom("Poppins-Medium", size: LayoutConstants.mainScreenTitle))
+                    .foregroundStyle(Color("NeutralNeutral 900"))
+                
+                Text("Looks like you haven’t made any reservations yet.")
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Neutral600"))
+                    .multilineTextAlignment(.center)
+            }
+            
+            ConfirmationButton(title: "Book a Table") {
+                // TODO
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, UI.emptyStateContainerTopPadding)
+    }
 }
 
 #Preview {
     ReservationsView(
         viewModel: ReservationsViewModel(
-            coordinator: AppCoordinator()
+            coordinator: AppCoordinator(),
+            reservationsManager: MOCK_ReservationsManager()
         )
     )
 }
