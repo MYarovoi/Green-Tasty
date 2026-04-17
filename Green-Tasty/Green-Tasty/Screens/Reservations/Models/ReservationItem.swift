@@ -37,33 +37,30 @@ struct ReservationItem: Codable, Hashable, Identifiable {
     }
     
     var displayStatus: ReservationStatus {
-        if reservationStatus == .canceled {
+        switch reservationStatus {
+        case .canceled:
             return .canceled
-        }
-        
-        if reservationStatus == .finished {
+        case .finished:
             return .finished
-        }
-        
-        if reservationStatus == .inProgress {
+        case .inProgress:
             return .inProgress
+        case .reserved:
+            guard let startDate = reservationStartDate, let endDate = reservationEndDate else {
+                return .reserved
+            }
+            
+            let now = Date()
+            
+            if now >= endDate {
+                return .finished
+            }
+            
+            if now >= startDate && now < endDate {
+                return .inProgress
+            }
+            
+            return .reserved
         }
-        
-        guard let startDate = reservationStartDate, let endDate = reservationEndDate else {
-            return reservationStatus
-        }
-        
-        let now = Date()
-        
-        if now >= endDate {
-            return .finished
-        }
-        
-        if now >= startDate && now < endDate {
-            return .inProgress
-        }
-        
-        return .reserved
     }
     
     var formattedDate: String {

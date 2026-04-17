@@ -8,7 +8,6 @@
 import Foundation
 
 @MainActor
-@Observable
 final class ReservationsViewModel {
     let coordinator: AppCoordinator
     let restaurantManager: RestaurantManagerProtocol
