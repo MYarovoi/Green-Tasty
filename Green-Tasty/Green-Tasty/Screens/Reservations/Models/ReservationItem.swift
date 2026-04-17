@@ -36,6 +36,33 @@ struct ReservationItem: Codable, Hashable, Identifiable {
         ReservationStatus(rawValue: status) ?? .reserved
     }
     
+    var displayStatus: ReservationStatus {
+        switch reservationStatus {
+        case .canceled:
+            return .canceled
+        case .finished:
+            return .finished
+        case .inProgress:
+            return .inProgress
+        case .reserved:
+            guard let startDate = reservationStartDate, let endDate = reservationEndDate else {
+                return .reserved
+            }
+            
+            let now = Date()
+            
+            if now >= endDate {
+                return .finished
+            }
+            
+            if now >= startDate && now < endDate {
+                return .inProgress
+            }
+            
+            return .reserved
+        }
+    }
+    
     var formattedDate: String {
         date.toReservationDisplayDate() ?? date
     }
@@ -53,19 +80,19 @@ struct ReservationItem: Codable, Hashable, Identifiable {
     }
     
     var canBeDeleted: Bool {
-        reservationStatus == .reserved
+        displayStatus == .reserved
     }
     
     var shouldShowEditButton: Bool {
-        reservationStatus == .reserved
+        displayStatus == .reserved
     }
     
     var shouldShowLeaveFeedbackButton: Bool {
-        reservationStatus == .inProgress || reservationStatus == .finished
+        displayStatus == .inProgress || displayStatus == .finished
     }
     
     var feedbackButtonTitle: String {
-        switch reservationStatus {
+        switch displayStatus {
         case .finished:
             return hasAnyFeedback ? "Update Feedback" : "Leave Feedback"
         case .inProgress:
@@ -80,3 +107,19 @@ struct ReservationItem: Codable, Hashable, Identifiable {
     }
 }
 
+private extension ReservationItem {
+    var reservationStartDate: Date? {
+        Self.reservationDateFormatter.date(from: "\(date) \(timeFrom)")
+    }
+    
+    var reservationEndDate: Date? {
+        Self.reservationDateFormatter.date(from: "\(date) \(timeTo)")
+    }
+    
+    static let reservationDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter
+    }()
+}

@@ -105,7 +105,11 @@ struct AppFactory {
             ),
             reservationsViewModel: ReservationsViewModel(
                 coordinator: coordinator,
-                reservationsManager: MOCK_ReservationsManager()
+                reservationsManager: LIVE_ReservationsManager(
+                    sessionManager: sessionManager,
+                    restaurantManager: LIVE_RestaurantManager()
+                ),
+                restaurantManager: LIVE_RestaurantManager()
             ),
             sessionManager: sessionManager
         )
@@ -149,7 +153,11 @@ struct AppFactory {
     private func makeReservationsView() -> some View {
         let viewModel = ReservationsViewModel(
             coordinator: coordinator,
-            reservationsManager: MOCK_ReservationsManager()
+            reservationsManager: LIVE_ReservationsManager(
+                sessionManager: sessionManager,
+                restaurantManager: LIVE_RestaurantManager()
+            ),
+            restaurantManager: LIVE_RestaurantManager()
         )
         
         return ReservationsView(viewModel: viewModel)
