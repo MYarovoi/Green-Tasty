@@ -15,18 +15,18 @@ final class ProfileViewModel {
     var firstName: String
     var lastName: String
     var email: String
-    
+
     private var savedFirstName: String
     private var savedLastName: String
-    
+
     var oldPassword = ""
     var newPassword = ""
     var confirmNewPassword = ""
-    
+
     var isOldPasswordSecure = true
     var isNewPasswordSecure = true
     var isConfirmPasswordSecure = true
-    
+
     var showProfileValidation = false
     var showNoProfileChangesWarning = false
     var showPasswordValidation = false
@@ -42,12 +42,12 @@ final class ProfileViewModel {
     var isUploadingPhoto = false
     var uploadedPhotoURL: String?
     var uploadedPhotoData: Data?
-    
+
     private let sessionManager: SessionManager
-    
+
     private let validator: ProfileValidationProviding
     private let profileManager: ProfileManagerProtocol
-    
+
     init(
         sessionManager: SessionManager,
         validator: ProfileValidationProviding,
@@ -62,33 +62,33 @@ final class ProfileViewModel {
         self.savedLastName = ""
         self.email = ""
     }
-    
+
     var fullName: String {
         "\(savedFirstName) \(savedLastName)".trimmingCharacters(in: .whitespaces)
     }
-    
+
     var firstNameError: String? {
         guard showProfileValidation || !firstName.isEmpty else { return nil }
         return validator.validateName(firstName, fieldName: "First name")
     }
-    
+
     var lastNameError: String? {
         guard showProfileValidation || !lastName.isEmpty else { return nil }
         return validator.validateName(lastName, fieldName: "Last name")
     }
-    
+
     var newPasswordRules: [PasswordRule] {
         validator.passwordRules(for: newPassword, oldPassword: oldPassword)
     }
-    
+
     var newPasswordStrengthText: String {
         validator.passwordStrengthText(for: newPassword, oldPassword: oldPassword)
     }
-    
+
     var confirmPasswordHintText: String {
         "Confirm password must match new password"
     }
-      
+
     var hasProfileChanges: Bool {
         firstName != savedFirstName || lastName != savedLastName
     }
@@ -97,120 +97,120 @@ final class ProfileViewModel {
         guard showNoProfileChangesWarning else {
             return nil
         }
-        
+
         return "No changes were made to your profile."
     }
 
     var isProfileSaveDisabled: Bool {
         firstNameError != nil || lastNameError != nil || isSavingProfile
     }
-    
+
     var isPasswordSaveDisabled: Bool {
         isChangingPassword
     }
-    
+
     func handlePhotoSelection(_ item: PhotosPickerItem?) async {
         guard let item else {
             return
         }
-        
+
         photoErrorMessage = nil
         profileErrorMessage = nil
         passwordErrorMessage = nil
-        
+
         guard let data = try? await item.loadTransferable(type: Data.self),
               let contentType = resolvedContentType(from: item) else {
             photoErrorMessage = "Failed to load image. Please try another one."
             return
         }
-        
+
         uploadedPhotoData = data
-        
+
         await uploadPhoto(data: data, contentType: contentType)
     }
-    
+
     func saveProfileTapped() {
         showProfileValidation = true
         showNoProfileChangesWarning = false
         profileErrorMessage = nil
         photoErrorMessage = nil
-        
+
         guard firstNameError == nil,
               lastNameError == nil
         else {
             return
         }
-        
+
         guard hasProfileChanges else {
             showNoProfileChangesWarning = true
             return
         }
-        
+
         Task {
             await updateProfile()
         }
     }
-    
+
     func profileFieldsDidChange() {
         showNoProfileChangesWarning = false
         profileErrorMessage = nil
         showsSuccessBanner = false
     }
-    
+
     func savePasswordTapped() {
         showPasswordValidation = true
         passwordErrorMessage = nil
         profileErrorMessage = nil
         photoErrorMessage = nil
         showsSuccessBanner = false
-        
+
         guard validator.validateOldPassword(oldPassword) == nil,
               validator.isPasswordValid(newPassword, oldPassword: oldPassword),
               validator.validateConfirmPassword(confirmNewPassword, password: newPassword) == nil
         else {
             return
         }
-        
+
         Task {
             await changePassword()
         }
     }
-    
+
     func loadProfileIfNeeded() async {
         await loadProfile()
     }
-    
+
     func dismissSuccessBanner() {
         showsSuccessBanner = false
     }
-    
+
     func signOutTapped() async {
         await sessionManager.endSession()
     }
-    
+
     private func loadProfile() async {
         guard let accessToken = sessionManager.token?.accessToken,
               !accessToken.isEmpty else {
             return
         }
-        
+
         do {
             let profile = try await profileManager.fetchProfile(accessToken: accessToken)
-            
+
             let resolvedFirstName = profile.firstName ?? ""
             let resolvedLastName = profile.lastName ?? ""
             let resolvedEmail = profile.email
             let resolvedPhotoURL = profile.photoUrl
-            
+
             firstName = resolvedFirstName
             lastName = resolvedLastName
             savedFirstName = resolvedFirstName
             savedLastName = resolvedLastName
-            
+
             if let resolvedEmail, !resolvedEmail.isEmpty {
                 email = resolvedEmail
             }
-            
+
             uploadedPhotoURL = resolvedPhotoURL
             print("PROFILE PHOTO URL:", resolvedPhotoURL ?? "nil")
         } catch {
@@ -224,23 +224,23 @@ final class ProfileViewModel {
             profileErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }
-        
+
         isSavingProfile = true
         defer { isSavingProfile = false }
-        
+
         do {
             let request = UpdateProfileRequest(
                 firstName: firstName,
                 lastName: lastName
             )
-            
+
             try await profileManager.updateProfile(
                 request: request,
                 accessToken: accessToken
             )
-            
+
             await loadProfile()
-            
+
             showsSuccessBanner = true
             successMessage = "Your Account has been updated successfully."
         } catch let error as ProfileError {
@@ -256,26 +256,26 @@ final class ProfileViewModel {
             passwordErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }
-        
+
         isChangingPassword = true
         defer { isChangingPassword = false }
-        
+
         do {
             let request = ChangePasswordRequest(
                 oldPassword: oldPassword,
                 newPassword: newPassword
             )
-            
+
             try await profileManager.changePassword(
                 request: request,
                 accessToken: accessToken
             )
-            
+
             oldPassword = ""
             newPassword = ""
             confirmNewPassword = ""
             showPasswordValidation = false
-            
+
             showsSuccessBanner = true
             successMessage = "Your Account has been updated successfully."
         } catch let error as ProfileError {
@@ -291,23 +291,23 @@ final class ProfileViewModel {
             photoErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }
-        
+
         isUploadingPhoto = true
         defer { isUploadingPhoto = false }
-        
+
         do {
             let response = try await profileManager.uploadPhoto(
                 data: data,
                 contentType: contentType,
                 accessToken: accessToken
             )
-            
+
             if let photoURL = response.photoUrl, !photoURL.isEmpty {
                 uploadedPhotoURL = photoURL
             }
-            
+
             await loadProfile()
-            
+
             showsSuccessBanner = true
             successMessage = response.message ?? "Your Account has been updated successfully."
         } catch let error as ProfileError {
@@ -316,16 +316,16 @@ final class ProfileViewModel {
             photoErrorMessage = error.localizedDescription
         }
     }
-    
+
     private func resolvedContentType(from item: PhotosPickerItem) -> String? {
         if item.supportedContentTypes.contains(.png) {
             return "image/png"
         }
-        
+
         if item.supportedContentTypes.contains(.jpeg) {
             return "image/jpeg"
         }
-        
+
         return nil
     }
 }

@@ -9,10 +9,10 @@ import SwiftUI
 
 struct GuestsPickerButton: View {
     private typealias UI = LayoutConstants
-    
+
     let image: String
     let action: () -> Void
-    
+
     var body: some View {
         Button {
             action()

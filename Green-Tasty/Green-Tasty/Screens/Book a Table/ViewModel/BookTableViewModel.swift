@@ -11,14 +11,14 @@ import Foundation
 final class BookTableViewModel {
     private let bookingManager: BookingManagerProtocol
     let coordinator: AppCoordinator
-    
+
     var parameters: ReservationParameters
-    
+
     var alert: AppAlert?
-    
+
     private var currentReservationId: String?
     var timeFromIsExtended: Bool = false
-    
+
     var table: TableAvailability { parameters.table }
     var date: String { parameters.date }
     var guestCount: Int {
@@ -29,7 +29,7 @@ final class BookTableViewModel {
         get { parameters.timeFrom }
         set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: newValue) }
     }
-    
+
     init(
         bookingManager: BookingManagerProtocol,
         coordinator: AppCoordinator,
@@ -39,24 +39,24 @@ final class BookTableViewModel {
         self.coordinator = coordinator
         self.parameters = parameters
     }
-    
+
     func makeReservation() async throws -> BookingResponse {
         do {
             let response = try await bookingManager.bookTable(with: parameters)
             print("DEBUG: booking created with id:", response.reservationId)
-            
+
             currentReservationId = response.reservationId
-            
+
             coordinator.presentSheet(.reservationSuccess(bookingResponse: response,
                                                          viewModel: self))
-            
+
             return response
         } catch {
             print("DEBUG: Error booking table: \(error)")
             throw error
         }
     }
-    
+
     func cancelReservation() async throws {
         guard let reservationId = currentReservationId else {
                     alert = AppAlert(
@@ -67,11 +67,11 @@ final class BookTableViewModel {
                         })
                     return
                 }
-                
+
                 do {
                     try await bookingManager.cancelReservation(reservationId: reservationId)
                     currentReservationId = nil
-                    
+
                     alert = AppAlert(
                         title: "Reservation Canceled",
                         message: "Your reservation has been canceled successfully.", onConfirm: { [weak coordinator] in
@@ -93,7 +93,7 @@ final class BookTableViewModel {
     }
 }
 
-//MARK: - GuestsPickerProtocol extension
+// MARK: - GuestsPickerProtocol extension
 extension BookTableViewModel: GuestsPickerProtocol {
     var guestsString: String {
         get { String(guestCount) }
@@ -103,11 +103,11 @@ extension BookTableViewModel: GuestsPickerProtocol {
             }
         }
     }
-    
+
     func incrementGuestCount() {
         self.guestCount += 1
     }
-    
+
     func decrementGuestCount() {
         guard self.guestCount > 1 else { return }
         self.guestCount -= 1

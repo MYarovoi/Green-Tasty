@@ -9,16 +9,16 @@ import SwiftUI
 
 struct ConfirmationScreen: View {
     private typealias UI = LayoutConstants
-    
+
     @Bindable var viewModel: BookTableViewModel
     let bookingResponse: BookingResponse
-    
+
     var body: some View {
         screen
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension ConfirmationScreen {
     private var screen: some View {
         VStack {
@@ -40,36 +40,36 @@ private extension ConfirmationScreen {
         .padding()
         .background(Color("NeutralNeutral 100"))
     }
-    
+
     private var header: some View {
         Header(title: "Reservation Confirmed") {
             viewModel.coordinator.dismissSheet()
         }
     }
-    
+
     private var logo: some View {
         VStack {
             Image("Logo")
                 .resizable()
                 .frame(width: UI.ConfirmationScreen.imageSize, height: UI.ConfirmationScreen.imageSize)
-            
+
             Text("Green & Tasty")
         }
         .padding(.vertical)
     }
-    
+
     @ViewBuilder
     private var bookingInfo: some View {
         HStack {
             Image("Location")
                 .renderingMode(.template)
                 .foregroundStyle(Color("Green200"))
-            
+
             Text(viewModel.table.locationAddress)
                 .font(.custom("Poppins-Medium", size: UI.fontSize))
         }
         .padding(.bottom)
-        
+
         VStack(alignment: .leading, spacing: UI.dropdownSpacing) {
             ConfirmationCell(imageName: "Calendar_booking", title: bookingResponse.date)
             ConfirmationCell(imageName: "Clock_booking", title: "\(bookingResponse.timeFrom) - \(bookingResponse.timeTo)")
@@ -81,24 +81,24 @@ private extension ConfirmationScreen {
         .background(Color("NeutralNeutral 0"))
         .clipShape(RoundedRectangle(cornerRadius: UI.bigFontSize))
     }
-    
+
     @ViewBuilder
     private var text: some View {
         Text("If you need to modify or cancel your reservation, you can do so up to 30 min. before the reservation time.")
             .font(.custom("Poppins-Light", size: UI.fontSize))
             .padding(.vertical)
-        
+
         Spacer()
     }
-    
+
     private var buttons: some View {
         VStack(spacing: UI.elementSpacing) {
             ConfirmationButton(title: "Edit Reservation") {
-                //TODO: - ADD ACTION
+                // TODO: - ADD ACTION
             }
-            
+
             CancelButton(title: "Cancel Reservation") {
-                Task{
+                Task {
                     try await viewModel.cancelReservation()
                 }
             }
@@ -107,10 +107,14 @@ private extension ConfirmationScreen {
 }
 
 #Preview {
+    let tm = AccessTokenManager()
+    let um = UserManager()
+    let coordinator = AppCoordinator()
+    
     ConfirmationScreen(
         viewModel: BookTableViewModel(
-            bookingManager: MOCK_BookingManager(),
-            coordinator: AppCoordinator(),
+            bookingManager: LiveBookingManager(sessionManager: SessionManager(tokenManager: tm, userManager: um)),
+            coordinator: coordinator,
             parameters: ReservationParameters(
                 table: TableAvailability(
                     locationId: "loc-1",
@@ -126,7 +130,7 @@ private extension ConfirmationScreen {
         ),
         bookingResponse: BookingResponse(
             reservationId: "c5fef434-71f1-4faa-a34b-851e70963d36",
-            customerId: "customer-1", 
+            customerId: "customer-1",
             locationId: "loc-1",
             tableNumber: 2,
             date: "2026-03-20",

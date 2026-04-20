@@ -32,7 +32,7 @@ struct BookingErrorResponse: Decodable {
 
 enum BookingError: LocalizedError {
     case serverMessage(String)
-    
+
     var errorDescription: String? {
         switch self {
         case .serverMessage(let message):

@@ -9,7 +9,7 @@ import SwiftUI
 
 struct DishInfoScreen: View {
     private typealias UI = LayoutConstants
-    
+
     let coordinator: AppCoordinator
     let dishImage: String
     let dishName: String
@@ -21,7 +21,7 @@ struct DishInfoScreen: View {
     let vitamins: String
     let price: Int
     let weight: Int
-    
+
     var body: some View {
         screen
     }
@@ -31,14 +31,14 @@ private extension DishInfoScreen {
     private var header: some View {
         HStack {
             Spacer()
-            
+
             CloseButton {
                 coordinator.dismissSheet()
             }
         }
         .padding(.bottom)
     }
-    
+
     private var image: some View {
         HStack {
             Spacer()
@@ -47,18 +47,18 @@ private extension DishInfoScreen {
                 case .empty:
                     ProgressView()
                         .frame(width: UI.DishInfoScreen.imageSize, height: UI.DishInfoScreen.imageSize)
-                    
+
                 case .success(let image):
                     image
                         .resizable()
                         .scaledToFill()
                         .frame(width: UI.DishInfoScreen.imageSize, height: UI.DishInfoScreen.imageSize)
                         .clipped()
-                    
+
                 case .failure:
                     Image(systemName: "photo")
                         .frame(width: UI.DishInfoScreen.imageSize, height: UI.DishInfoScreen.imageSize)
-                    
+
                 @unknown default:
                     EmptyView()
                 }
@@ -67,41 +67,41 @@ private extension DishInfoScreen {
         }
         .padding(.bottom)
     }
-    
+
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: UI.DishInfoScreen.bigSpacing) {
             Text(dishName)
                 .font(.custom("Poppins-Medium", size: UI.bigFontSize))
-            
+
             Text(dishDescription)
                 .font(.custom("Poppins-Light", size: UI.fontSize))
-            
+
             LabeledInfoText(label: "Calories: ", value: "\(calories)g")
-            
+
             VStack(alignment: .leading, spacing: UI.DishInfoScreen.smallSpacing) {
                 LabeledInfoText(label: "Protein: ", value: "\(protein)g")
-                
+
                 LabeledInfoText(label: "Fats: ", value: "\(fats)g")
-                
+
                 LabeledInfoText(label: "Carbohydrates: ", value: "\(carbohydrates)g")
             }
-            
+
             LabeledInfoText(label: "Vitamins and minerals: ", value: "\(vitamins)")
         }
     }
-    
+
     private var footer: some View {
         HStack {
             Text("\(price) $")
-            
+
             Spacer()
-            
+
             Text("\(weight) g")
         }
         .font(.custom("Poppins-Medium", size: UI.bigFontSize))
         .padding(.vertical)
     }
-    
+
     private var screen: some View {
         VStack(alignment: .leading) {
             header

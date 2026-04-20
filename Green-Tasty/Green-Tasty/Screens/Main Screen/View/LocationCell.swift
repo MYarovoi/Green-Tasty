@@ -9,13 +9,13 @@ import SwiftUI
 
 struct LocationCell: View {
     private typealias UI = LayoutConstants
-    
+
     let location: Location
     private var averageOccupancyConverted: String {
         let value = location.averageOccupancy
         return "\(Int(value * 100))%"
     }
-    
+
     var body: some View {
         screen
     }
@@ -28,50 +28,50 @@ private extension LocationCell {
             case .empty:
                 ProgressView()
                     .frame(height: UI.LocationCell.imageSize)
-                
+
             case .success(let image):
                 image
                     .resizable()
                     .scaledToFill()
                     .frame(height: UI.LocationCell.imageSize)
                     .clipped()
-                
+
             case .failure:
                 Image(systemName: "photo")
                     .frame(height: UI.LocationCell.imageSize)
-                
+
             @unknown default:
                 EmptyView()
             }
         }
-        
+
     }
-    
+
     private var locationView: some View {
         HStack {
             Image("Location")
                 .renderingMode(.template)
                 .foregroundStyle(Color("Green200"))
-            
+
             Text(location.address)
                 .font(.custom("Poppins-Medium", size: UI.fontSize))
-            
+
             Spacer()
         }
         .padding(.horizontal)
     }
-    
+
     private var locationParameters: some View {
         VStack(spacing: UI.LocationCell.sectionSpacing) {
             HStack {
                 Text("Total capacity: \(location.totalCapacity) tables")
-                
+
                 Spacer()
             }
-            
+
             HStack {
                 Text("Average occupancy: \(averageOccupancyConverted)")
-                
+
                 Spacer()
             }
         }
@@ -79,7 +79,7 @@ private extension LocationCell {
         .padding(.horizontal)
         .padding(.bottom)
     }
-    
+
     private var screen: some View {
         VStack(spacing: UI.LocationCell.cellSpacing) {
             image

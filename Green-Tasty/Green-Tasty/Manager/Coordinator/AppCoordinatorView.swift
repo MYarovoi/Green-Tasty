@@ -12,7 +12,7 @@ struct AppCoordinatorView: View {
     @State var coordinator: AppCoordinator = AppCoordinator()
     @State var authCoordinator: AuthCoordinator = AuthCoordinator()
     @State private var isReady: Bool = false
-    
+
     private var factory: AppFactory {
         AppFactory(
             coordinator: coordinator,
@@ -20,8 +20,8 @@ struct AppCoordinatorView: View {
             sessionManager: sessionManager
         )
     }
-    
-//TODO: REFACTOR COORDINATOR
+
+// TODO: REFACTOR COORDINATOR
     var body: some View {
         Group {
             if !isReady {
@@ -63,7 +63,7 @@ struct AppCoordinatorView: View {
             }
         }
     }
-    
+
     private var authFlow: some View {
         NavigationStack(path: $authCoordinator.path) {
             factory.makeView(for: authCoordinator.root ?? .login())

@@ -9,26 +9,26 @@ import SwiftUI
 
 struct StartBookingScreen: View {
     private typealias UI = LayoutConstants.StartBookingScreen
-    
+
     @State private var isExpanded: Bool = false
     @State var viewModel: CheckTablesViewModel
-    
+
     var body: some View {
         screen
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension StartBookingScreen {
     private var screen: some View {
         ScrollView {
             VStack(spacing: 0) {
                 MainHeader(title: "Book a Table")
                     .padding(.horizontal)
-                
+
                 menu
                     .zIndex(2)
-                
+
                 if isExpanded {
                     AvailableTablesView(viewModel: viewModel)
                         .zIndex(1)
@@ -47,7 +47,7 @@ private extension StartBookingScreen {
                 .ignoresSafeArea()
         }
     }
-    
+
     private var menu: some View {
         VStack(spacing: UI.spacing) {
             DropdownAddressMenu(viewModel: viewModel)
@@ -57,12 +57,12 @@ private extension StartBookingScreen {
             DropdownTimeMenu(viewModel: viewModel)
             .zIndex(1)
             GuestsPicker(viewModel: viewModel, fieldConfig: .checkTable)
-            
+
             ConfirmationButton(title: "Find a Table") {
                 Task {
                     viewModel.confirmSelection()
                     await viewModel.fetchAvailableTables()
-                    
+
                     isExpanded = true
                 }
             }
@@ -75,6 +75,6 @@ private extension StartBookingScreen {
 
 #Preview {
     NavigationStack {
-        StartBookingScreen(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
+        StartBookingScreen(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()))
     }
 }

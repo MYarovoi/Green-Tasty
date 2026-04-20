@@ -9,9 +9,9 @@ import SwiftUI
 
 struct ReservationsView: View {
     private typealias UI = LayoutConstants.Reservations
-    
+
     @State var viewModel: ReservationsViewModel
-    
+
     var body: some View {
         screen
             .onAppear {
@@ -30,7 +30,7 @@ struct ReservationsView: View {
                 Button("Cancel", role: .cancel) {
                     viewModel.dismissDeleteAlert()
                 }
-                
+
                 Button("Delete", role: .destructive) {
                     Task {
                         await viewModel.confirmDeleteTapped(for: reservation)
@@ -68,7 +68,7 @@ private extension ReservationsView {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: UI.screenSpacing) {
                 header
-                
+
                 if viewModel.isLoading {
                     ProgressView()
                         .frame(maxWidth: .infinity, minHeight: UI.loaderHeight)
@@ -84,14 +84,14 @@ private extension ReservationsView {
         }
         .background(Color("NeutralNeutral 100").ignoresSafeArea())
     }
-    
+
     private var header: some View {
         Text("Reservations")
             .font(.custom("Poppins-Regular", size: LayoutConstants.titleFontSize))
             .foregroundStyle(Color("NeutralNeutral 900"))
             .padding(.leading, UI.headerLeadingPadding)
     }
-    
+
     private var reservationsList: some View {
         VStack(spacing: UI.cardSpacing) {
             ForEach(viewModel.reservations, id: \.reservationId) { reservation in
@@ -110,29 +110,29 @@ private extension ReservationsView {
             }
         }
     }
-    
+
     private var emptyState: some View {
         VStack(spacing: UI.emptyStateSpacing) {
             Spacer(minLength: UI.emptyStateTopSpacing)
-            
+
             Image("reservation-empty")
                 .resizable()
                 .scaledToFit()
                 .frame(width: UI.emptyImageSize, height: UI.emptyImageSize)
-            
+
             VStack(spacing: UI.emptyStateTextSpacing) {
                 Text("No Reservations")
                     .font(.custom("Poppins-Medium", size: LayoutConstants.mainScreenTitle))
                     .foregroundStyle(Color("NeutralNeutral 900"))
-                
+
                 Text("Looks like you haven’t made any reservations yet.")
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("Neutral600"))
                     .multilineTextAlignment(.center)
             }
-            
+
             ConfirmationButton(title: "Book a Table") {
-                // TODO
+                // TODO: - ADD ACTION
             }
             .frame(maxWidth: .infinity, alignment: .center)
         }
@@ -145,8 +145,8 @@ private extension ReservationsView {
     ReservationsView(
         viewModel: ReservationsViewModel(
             coordinator: AppCoordinator(),
-            reservationsManager: MOCK_ReservationsManager(),
-            restaurantManager: MOCK_RestaurantManager()
+            reservationsManager: MockReservationsManager(),
+            restaurantManager: MockRestaurantManager()
         )
     )
 }

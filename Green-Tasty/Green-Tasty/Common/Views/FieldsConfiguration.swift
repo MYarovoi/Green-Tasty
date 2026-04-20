@@ -9,17 +9,17 @@ import SwiftUI
 
 enum FieldsConfiguration {
     typealias UI = LayoutConstants
-    
+
     case checkTable
     case bookTable
-    
+
     var color: Color {
         switch self {
         case .checkTable: return Color("NeutralNeutral 900")
         case .bookTable: return Color("Green200")
         }
     }
-    
+
     var font: Font {
         switch self {
         case .checkTable:

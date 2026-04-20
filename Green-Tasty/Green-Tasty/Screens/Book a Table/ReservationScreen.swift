@@ -9,15 +9,15 @@ import SwiftUI
 
 struct ReservationScreen: View {
     private typealias UI = LayoutConstants
-    
+
     @State var viewModel: BookTableViewModel
-    
+
     var body: some View {
         screen
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension ReservationScreen {
     private var header: some View {
         Header(title: "Make a Reservation", action: {
@@ -25,36 +25,36 @@ private extension ReservationScreen {
         })
         .padding(.bottom)
     }
-    
+
     @ViewBuilder
     private var textInfo: some View {
         Text("You are making a reservation at \(Text(viewModel.table.locationAddress).fontWeight(.semibold)), \(Text("Table \(viewModel.table.tableNumber)").fontWeight(.semibold)), for \(Text(viewModel.parameters.date).fontWeight(.semibold))")
             .font(.custom("Poppins-Light", size: UI.fontSize))
-        
+
         Text("Guests")
             .font(.custom("Poppins-Medium", size: UI.bigFontSize))
             .foregroundStyle(Color("NeutralNeutral 900"))
             .padding(.top)
-        
+
         VStack(alignment: .leading, spacing: UI.elementSpacing) {
             Text("Please specify the number of guests.")
             Text("Table seating capacity: \(viewModel.table.capacity) people")
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
-        
+
         GuestsPicker(viewModel: viewModel, fieldConfig: .bookTable)
-        
+
         VStack(alignment: .leading, spacing: UI.elementSpacing) {
             Text("Time")
                 .font(.custom("Poppins-Medium", size: UI.bigFontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
-            
+
             Text("Please choose your preferred time from the dropdowns below")
                 .font(.custom("Poppins-Light", size: UI.fontSize))
         }
         .padding(.vertical)
     }
-    
+
     private var dropdown: some View {
         VStack(spacing: UI.ReservationScreen.stackSpacing) {
             VStack(alignment: .leading, spacing: UI.ReservationScreen.spacing) {
@@ -63,7 +63,7 @@ private extension ReservationScreen {
                                     isExpanded: viewModel.timeFromIsExtended) {
                     viewModel.timeFromIsExtended.toggle()
                 }
-                
+
                 if viewModel.timeFromIsExtended {
                     TimeMenu(availableTime: viewModel.table.availableSlots,
                              action: { time in
@@ -72,7 +72,7 @@ private extension ReservationScreen {
                     })
                 }
             }
-            
+
             VStack(alignment: .leading, spacing: UI.elementSpacing) {
                 Text("To")
                 TimeMenuPlaceholder(lable: viewModel.parameters.timeTo,
@@ -85,7 +85,7 @@ private extension ReservationScreen {
             }
         }
     }
-    
+
     @ViewBuilder
     private var screen: some View {
         ScrollView {
@@ -98,9 +98,9 @@ private extension ReservationScreen {
         }
         .background(Color("NeutralNeutral 100"))
         .scrollIndicators(.hidden)
-        
+
         Spacer()
-        
+
         ConfirmationButton(title: "Make a Reservation") {
             Task {
                 try await viewModel.makeReservation()
@@ -110,10 +110,14 @@ private extension ReservationScreen {
 }
 
 #Preview {
+    let tm = AccessTokenManager()
+    let um = UserManager()
+    let coordinator = AppCoordinator()
+    
     NavigationStack {
         ReservationScreen(viewModel: BookTableViewModel(
-            bookingManager: MOCK_BookingManager(),
-            coordinator: AppCoordinator(),
+            bookingManager: LiveBookingManager(sessionManager: SessionManager(tokenManager: tm, userManager: um)),
+            coordinator: coordinator,
             parameters: ReservationParameters(
                 table: TableAvailability(
                     locationId: "loc-1",

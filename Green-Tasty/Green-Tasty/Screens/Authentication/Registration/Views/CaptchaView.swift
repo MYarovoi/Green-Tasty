@@ -9,17 +9,17 @@ import SwiftUI
 
 struct CaptchaView: View {
     private typealias UI = LayoutConstants.Captcha
-    
+
     let text: String
-    
+
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: UI.cornerRadius)
                 .fill(Color("GreenGreen 100"))
                 .frame(height: UI.imageHeight)
-            
+
             captchaLines
-            
+
             Text(text)
                 .font(.system(size: UI.titleFontSize, weight: .black, design: .rounded))
                 .tracking(UI.letterSpacing)
@@ -28,7 +28,7 @@ struct CaptchaView: View {
         }
         .frame(width: UI.maxWidth, alignment: .leading)
     }
-    
+
     private var captchaLines: some View {
         ZStack {
             Rectangle()
@@ -36,7 +36,7 @@ struct CaptchaView: View {
                 .frame(width: UI.firstLineWidth, height: UI.lineHeight)
                 .rotationEffect(.degrees(UI.firstLineRotation))
                 .offset(x: UI.firstLineOffsetX, y: UI.firstLineOffsetY)
-            
+
             Rectangle()
                 .fill(Color.black)
                 .frame(width: UI.secondLineWidth, height: UI.lineHeight)

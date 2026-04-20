@@ -9,7 +9,7 @@ import SwiftUI
 
 struct AuthNotificationBanner: View {
     private typealias UI = LayoutConstants.Banner
-    
+
     let title: String
     let message: String
     let backgroundColor: Color
@@ -18,7 +18,7 @@ struct AuthNotificationBanner: View {
     let actionTitle: String?
     let onAction: (() -> Void)?
     let onClose: () -> Void
-    
+
     init(
         title: String,
         message: String,
@@ -38,32 +38,32 @@ struct AuthNotificationBanner: View {
         self.onAction = onAction
         self.onClose = onClose
     }
-    
+
     var body: some View {
         HStack(alignment: .top, spacing: UI.contentSpacing) {
             if showsIcon {
                 Image("Check-Circle")
                     .frame(width: UI.iconSize, height: UI.iconSize)
             }
-            
+
             VStack(alignment: .leading, spacing: UI.contentSpacing) {
                 Text(title)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
-                
+
                 Text(message)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
-                
+
                 if let actionTitle, let onAction {
                     Button(actionTitle, action: onAction)
                         .font(.custom("Poppins-Regular", size: LayoutConstants.InputField.helperFontSize))
                         .foregroundStyle(borderColor)
                 }
             }
-            
+
             Spacer()
-            
+
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .foregroundStyle(Color("NeutralNeutral 900"))
@@ -93,7 +93,7 @@ struct AuthNotificationBanner: View {
     ZStack {
         Color("NeutralNeutral 0")
             .ignoresSafeArea()
-        
+
         VStack {
             AuthNotificationBanner(
                 title: "Login required",
@@ -105,7 +105,7 @@ struct AuthNotificationBanner: View {
                 onAction: {},
                 onClose: {}
             )
-            
+
             Spacer()
         }
         .padding()

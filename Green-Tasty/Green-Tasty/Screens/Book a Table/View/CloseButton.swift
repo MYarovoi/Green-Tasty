@@ -9,9 +9,9 @@ import SwiftUI
 
 struct CloseButton: View {
     private typealias UI = LayoutConstants
-    
+
     let action: () -> Void
-    
+
     var body: some View {
         Button {
             action()

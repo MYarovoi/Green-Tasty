@@ -9,30 +9,30 @@ import SwiftUI
 
 struct PasswordField: View {
     private typealias UI = LayoutConstants.InputField
-    
+
     let title: String
     let placeholder: String
     @Binding var text: String
     @Binding var isSecure: Bool
     var isError: Bool = false
-    var strengthText: String? = nil
+    var strengthText: String?
     var rules: [PasswordRule] = []
     var showValidation: Bool = false
-    var errorText: String? = nil
-    var hintText: String? = nil
-    var hintColor: Color? = nil
+    var errorText: String?
+    var hintText: String?
+    var hintColor: Color?
     var showsErrorBullet: Bool = false
-    var textContentType: UITextContentType? = nil
-    
+    var textContentType: UITextContentType?
+
     var body: some View {
         VStack(alignment: .leading, spacing: UI.verticalSpacing) {
             HStack {
                 Text(title)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundColor(.black)
-                
+
                 Spacer()
-                
+
                 if let strengthText, !text.isEmpty {
                     HStack(spacing: LayoutConstants.Authentication.accountRowSpacing) {
                         Circle()
@@ -41,14 +41,14 @@ struct PasswordField: View {
                                 width: UI.bulletSize,
                                 height: UI.bulletSize
                             )
-                        
+
                         Text(strengthText)
                             .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                             .foregroundColor(strengthColor(for: strengthText))
                     }
                 }
             }
-            
+
             HStack {
                 Group {
                     if isSecure {
@@ -63,26 +63,26 @@ struct PasswordField: View {
                 }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                
+
                 Button {
                     isSecure.toggle()
                 } label: {
                     Image(systemName: isSecure ? "eye.slash" : "eye")
                         .foregroundColor(.black)
-                    
+
                 }
             }
             .padding(.horizontal, UI.horizontalPadding)
             .frame(height: UI.fieldHeight)
             .background(Color(.systemGray6))
-            .overlay (
+            .overlay(
                 RoundedRectangle(cornerRadius: UI.cornerRadius)
                     .stroke(
                         isError ? Color("Red400") : Color("NeutralNeutral 200"),
                         lineWidth: LayoutConstants.buttonBorderLineWidth)
             )
             .cornerRadius(UI.cornerRadius)
-            
+
             if let errorText {
                 if showsErrorBullet {
                     HStack(alignment: .top, spacing: UI.verticalSpacing) {
@@ -93,7 +93,7 @@ struct PasswordField: View {
                                 height: UI.bulletSize
                             )
                             .padding(.top, UI.bulletTopPadding)
-                        
+
                         Text(errorText)
                             .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                             .foregroundStyle(Color("Red400"))
@@ -104,7 +104,7 @@ struct PasswordField: View {
                         .foregroundStyle(Color("Red400"))
                 }
             }
-            
+
             if let hintText, let hintColor {
                 HStack(alignment: .top, spacing: UI.verticalSpacing) {
                     Circle()
@@ -114,13 +114,13 @@ struct PasswordField: View {
                             height: UI.bulletSize
                         )
                         .padding(.top, UI.bulletTopPadding)
-                    
+
                     Text(hintText)
                         .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                         .foregroundColor(hintColor)
                 }
             }
-            
+
             if !rules.isEmpty {
                 VStack(alignment: .leading, spacing: UI.rowSpacing) {
                     ForEach(rules) { rule in
@@ -132,7 +132,7 @@ struct PasswordField: View {
                                     height: UI.bulletSize
                                 )
                                 .padding(.top, UI.bulletTopPadding)
-                            
+
                             Text(rule.title)
                                 .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                                 .foregroundColor(ruleColor(for: rule))
@@ -142,7 +142,7 @@ struct PasswordField: View {
             }
         }
     }
-    
+
     private func strengthColor(for strength: String) -> Color {
         switch strength {
         case "Strong":
@@ -153,12 +153,12 @@ struct PasswordField: View {
             return Color("Red400")
         }
     }
-    
+
     private func ruleColor(for rule: PasswordRule) -> Color {
         if text.isEmpty && !showValidation {
             return Color("NeutralNeutral 400")
         }
-        
+
         return rule.isValid ? Color("Green200") : Color("Red400")
     }
 }
@@ -178,7 +178,7 @@ struct PasswordField: View {
 private struct PasswordFieldDefaultPreview: View {
     @State private var password = ""
     @State private var isSecure = true
-    
+
     var body: some View {
         PasswordField(
             title: "Password",
@@ -205,7 +205,7 @@ private struct PasswordFieldDefaultPreview: View {
 private struct PasswordFieldValidationPreview: View {
     @State private var password = "abc123!"
     @State private var isSecure = true
-    
+
     var body: some View {
         PasswordField(
             title: "Password",
@@ -233,7 +233,7 @@ private struct PasswordFieldValidationPreview: View {
 private struct ConfirmPasswordFieldPreview: View {
     @State private var confirmPassword = "abc123!"
     @State private var isSecure = true
-    
+
     var body: some View {
         PasswordField(
             title: "Confirm Password",

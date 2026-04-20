@@ -22,20 +22,20 @@ struct ReservationItem: Codable, Hashable, Identifiable {
     let timeTo: String
     let guestsNumber: Int
     let status: String
-    
+
     let locationAddress: String?
     let feedbackSecretCode: String?
     let serviceFeedbackId: String?
     let cuisineFeedbackId: String?
-    
+
     var id: String {
         reservationId
     }
-    
+
     var reservationStatus: ReservationStatus {
         ReservationStatus(rawValue: status) ?? .reserved
     }
-    
+
     var displayStatus: ReservationStatus {
         switch reservationStatus {
         case .canceled:
@@ -48,49 +48,49 @@ struct ReservationItem: Codable, Hashable, Identifiable {
             guard let startDate = reservationStartDate, let endDate = reservationEndDate else {
                 return .reserved
             }
-            
+
             let now = Date()
-            
+
             if now >= endDate {
                 return .finished
             }
-            
+
             if now >= startDate && now < endDate {
                 return .inProgress
             }
-            
+
             return .reserved
         }
     }
-    
+
     var formattedDate: String {
         date.toReservationDisplayDate() ?? date
     }
-    
+
     var formattedTime: String {
         "\(timeFrom.toReservationDisplayTime()) - \(timeTo.toReservationDisplayTime())"
     }
-    
+
     var guestsText: String {
         "\(guestsNumber) Guests"
     }
-    
+
     var tableText: String {
         "Table #\(tableNumber)"
     }
-    
+
     var canBeDeleted: Bool {
         displayStatus == .reserved
     }
-    
+
     var shouldShowEditButton: Bool {
         displayStatus == .reserved
     }
-    
+
     var shouldShowLeaveFeedbackButton: Bool {
         displayStatus == .inProgress || displayStatus == .finished
     }
-    
+
     var feedbackButtonTitle: String {
         switch displayStatus {
         case .finished:
@@ -101,7 +101,7 @@ struct ReservationItem: Codable, Hashable, Identifiable {
             return ""
         }
     }
-    
+
     private var hasAnyFeedback: Bool {
         serviceFeedbackId != nil || cuisineFeedbackId != nil
     }
@@ -111,11 +111,11 @@ private extension ReservationItem {
     var reservationStartDate: Date? {
         Self.reservationDateFormatter.date(from: "\(date) \(timeFrom)")
     }
-    
+
     var reservationEndDate: Date? {
         Self.reservationDateFormatter.date(from: "\(date) \(timeTo)")
     }
-    
+
     static let reservationDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH:mm"

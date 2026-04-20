@@ -42,37 +42,37 @@ final class ProfileValidator: ProfileValidationProviding {
         if value.isEmpty {
             return "\(fieldName) is required. Please enter your \(fieldName.lowercased()) to continue."
         }
-        
+
         let pattern = "^[A-Za-z'-]{1,50}$"
         let isValid = value.range(of: pattern, options: .regularExpression) != nil
-        
+
         if !isValid {
             return "\(fieldName) must be up to 50 characters. Only Latin letters, hyphens, and apostrophes are allowed."
         }
-        
+
         return nil
     }
-    
+
     func validateOldPassword(_ value: String) -> String? {
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return "Old password is required."
         }
-        
+
         return nil
     }
-    
+
     func validateConfirmPassword(_ value: String, password: String) -> String? {
         if value.isEmpty {
             return "Confirm password is required."
         }
-        
+
         if value != password {
             return "Confirm password must match new password."
         }
-        
+
         return nil
     }
-    
+
     func passwordRules(for password: String, oldPassword: String) -> [PasswordRule] {
         [
             PasswordRule(
@@ -101,16 +101,16 @@ final class ProfileValidator: ProfileValidationProviding {
             )
         ]
     }
-    
+
     func isPasswordValid(_ password: String, oldPassword: String) -> Bool {
         passwordRules(for: password, oldPassword: oldPassword).allSatisfy(\.isValid)
     }
-    
+
     func passwordStrengthText(for password: String, oldPassword: String) -> String {
         let score = passwordRules(for: password, oldPassword: oldPassword)
             .filter(\.isValid)
             .count
-        
+
         switch score {
         case 0...2:
             return "Weak"
@@ -126,19 +126,19 @@ private extension ProfileValidator {
     func containsUppercase(_ value: String) -> Bool {
         value.range(of: "[A-Z]", options: .regularExpression) != nil
     }
-    
+
     func containsLowercase(_ value: String) -> Bool {
         value.range(of: "[a-z]", options: .regularExpression) != nil
     }
-    
+
     func containsDigit(_ value: String) -> Bool {
         value.range(of: "[0-9]", options: .regularExpression) != nil
     }
-    
+
     func containsSpecialCharacter(_ value: String) -> Bool {
         value.range(of: "[^A-Za-z0-9]", options: .regularExpression) != nil
     }
-    
+
     func isValidPasswordLength(_ value: String) -> Bool {
         value.count >= 8 && value.count <= 16
     }

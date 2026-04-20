@@ -14,15 +14,15 @@ enum FailScreenImage: String {
 
 struct FailScreen: View {
     private typealias UI = LayoutConstants
-    
+
     let image: FailScreenImage
-    
+
     var body: some View {
         VStack(spacing: 0) {
             Text("Opps, something went wrong")
                 .font(.custom("Poppins-Medium", size: UI.bigFontSize))
                 .padding(.bottom)
-            
+
             Image(image.rawValue)
                 .resizable()
                 .frame(width: image == .dish ? UI.FailScreen.smallWidth : UI.FailScreen.bigWidth, height: UI.FailScreen.height)

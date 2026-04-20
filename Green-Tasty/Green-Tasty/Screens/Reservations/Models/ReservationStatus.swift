@@ -12,7 +12,7 @@ enum ReservationStatus: String, Codable {
     case inProgress = "IN_PROGRESS"
     case finished = "FINISHED"
     case canceled = "CANCELED"
-    
+
     var badgeTitle: String {
         switch self {
         case .reserved:

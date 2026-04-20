@@ -11,7 +11,7 @@ struct RatingStarsView: View {
     private typealias UI = LayoutConstants.Feedback
     let rating: Int
     let onTap: (Int) -> Void
-    
+
     var body: some View {
         HStack(spacing: UI.starsSpacing) {
             ForEach(1...5, id: \.self) { value in

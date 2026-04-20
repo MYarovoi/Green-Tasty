@@ -12,21 +12,21 @@ import Foundation
 final class MenuViewModel {
     let coordinator: AppCoordinator
     private let restaurantManager: RestaurantManagerProtocol
-    
+
     var sortCriteria: SortByDish? = .popularity
     var selectedCourse: Courses? = .appetizers
-    
+
     private var dishes: [Dish] = []
     var sortedDishes: [Dish] {
         var filtered = dishes
-        
+
         if let course = selectedCourse {
             filtered = filtered.filter { dish in
                 guard let category = dish.category?.uppercased() else { return false }
                 return category.contains(course.sortingOption)
             }
         }
-        
+
         if let criteria = sortCriteria {
             switch criteria {
             case .dietary:
@@ -38,21 +38,21 @@ final class MenuViewModel {
             case .price:
                 filtered.sort { $0.price < $1.price }
             case .popularity:
-                //TODO: - ASK ABOUT POPULAIRTY
+                // TODO: - ASK ABOUT POPULAIRTY
                 break
             }
         }
-        
+
         return filtered
     }
-    
+
     var isLoadingDishes = false
-    
+
     init(coordinator: AppCoordinator, restaurantManager: RestaurantManagerProtocol) {
         self.coordinator = coordinator
         self.restaurantManager = restaurantManager
     }
-    
+
     func fetchDishes() async {
         isLoadingDishes = true
         do {
@@ -63,7 +63,7 @@ final class MenuViewModel {
             isLoadingDishes = false
         }
     }
-    
+
     func presentDishInfoScreen(_ dish: Dish) {
         coordinator.presentSheet(.dishInfo(dish: dish))
     }

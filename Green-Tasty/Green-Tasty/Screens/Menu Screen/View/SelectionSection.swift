@@ -9,14 +9,14 @@ import SwiftUI
 
 struct SelectionSection: View {
     private typealias UI = LayoutConstants
-    
+
     @Binding var sortCriteria: SortByDish?
     @Binding var selectedCourse: Courses?
-    
+
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
-                ForEach (Courses.allCases, id: \.self) { course in
+                ForEach(Courses.allCases, id: \.self) { course in
                     Button {
                         selectedCourse = course
                     } label: {
@@ -32,11 +32,11 @@ struct SelectionSection: View {
                                     .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
                             }
                             .foregroundStyle(selectedCourse == course ? .white : Color("Green200"))
-                        
+
                     }
                 }
             }
-            
+
             if let sortBinding = Binding($sortCriteria) {
                 SortMenuView(selectedOption: sortBinding)
                     .padding(.top)

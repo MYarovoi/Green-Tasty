@@ -11,7 +11,7 @@ enum Courses: String, CaseIterable {
     case appetizers = "Appetizers"
     case mains = "Main Cources"
     case desserts = "Desserts"
-    
+
     var sortingOption: String {
         switch self {
         case .appetizers: return "APPETIZERS"
@@ -25,7 +25,7 @@ enum SortByDish: String, CaseIterable {
     case dietary = "Dietary Preferences"
     case price = "Price"
     case popularity = "Popularity"
-    
+
     var sortingOption: String {
         switch self {
         case .dietary: return "DIETARY"
@@ -37,9 +37,9 @@ enum SortByDish: String, CaseIterable {
 
 struct MenuScreen: View {
     private typealias UI = LayoutConstants
-    
+
     @State var viewModel: MenuViewModel
-    
+
     var body: some View {
         screen
     }
@@ -57,7 +57,7 @@ private extension MenuScreen {
                     Spacer()
                 }
                 .padding(.top)
-                
+
                 HStack {
                     Text("Menu")
                         .font(.custom("Poppins-Medium", size: UI.titleFontSize))
@@ -78,7 +78,7 @@ private extension MenuScreen {
                 .ignoresSafeArea(edges: .top)
         }
     }
-    
+
     private var screen: some View {
         ScrollView {
             header
@@ -98,6 +98,6 @@ private extension MenuScreen {
 
 #Preview {
     let vm = MenuViewModel(coordinator: AppCoordinator(),
-                           restaurantManager: MOCK_RestaurantManager())
+                           restaurantManager: MockRestaurantManager())
     MenuScreen(viewModel: vm)
 }

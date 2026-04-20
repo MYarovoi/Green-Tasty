@@ -9,10 +9,10 @@ import SwiftUI
 
 struct TimeMenu: View {
     private typealias UI = LayoutConstants
-    
+
     let availableTime: [String]
     let action: (String) -> Void
-    
+
     var body: some View {
         ScrollView {
             LazyVStack {
