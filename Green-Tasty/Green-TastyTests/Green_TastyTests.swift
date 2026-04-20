@@ -64,8 +64,20 @@ struct Green_TastyTests {
             coordinator: coordinator
         )
         
+        viewModel.selectedRestaurant = Location(id: "loc-1",
+                                              name: "Starbucks",
+                                              address: "1 Deribasivska St, Odesa",
+                                              description: "",
+                                              photos: [""],
+                                              totalCapacity: 30,
+                                              averageOccupancy: 0.65,
+                                              imageUrl: "",
+                                              rating: 4.5,
+                                              timeFrom: "10:00",
+                                              timeTo: "23:00")
+        
         let calendar = Calendar.current
-        let testTime = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: Date())!
+        let testTime = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: Date())!
         await MainActor.run {
             viewModel.selectedTime = testTime
         }
@@ -76,7 +88,7 @@ struct Green_TastyTests {
         #expect(slots.count > 0, "Should have available time slots")
         
         let allSlotsValid = slots.allSatisfy { slot in
-            slot.startTime >= "18:00"
+            slot.startTime >= "12:00"
         }
         #expect(allSlotsValid, "All slots should start at or after selected time")
         
