@@ -98,6 +98,7 @@ final class LIVE_ReservationsManager: ReservationsManagerProtocol {
         guard (200...299).contains(httpResponse.statusCode) else {
             throw try mapError(data: data)
         }
+        print("DEBUG: reservations response body:", String(data: data, encoding: .utf8) ?? "nil")
         
         let reservationsResponse = try decoder.decode(ReservationsResponse.self, from: data)
         let locations = try? await restaurantManager.getListOfLocationsWithInfo()

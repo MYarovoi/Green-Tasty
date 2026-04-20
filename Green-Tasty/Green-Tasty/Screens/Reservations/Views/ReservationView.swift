@@ -19,6 +19,13 @@ struct ReservationsView: View {
                     await viewModel.onAppear()
                 }
             }
+            .onChange(of: viewModel.coordinator.sheet) { _, newValue in
+                guard newValue == nil else { return }
+
+                Task {
+                    await viewModel.fetchReservations()
+                }
+            }
             .alert(
                 "Delete Reservation",
                 isPresented: Binding(
@@ -146,7 +153,8 @@ private extension ReservationsView {
         viewModel: ReservationsViewModel(
             coordinator: AppCoordinator(),
             reservationsManager: MOCK_ReservationsManager(),
-            restaurantManager: MOCK_RestaurantManager()
+            restaurantManager: MOCK_RestaurantManager(),
+            feedbackManager: MOCK_FeedbackManager()
         )
     )
 }

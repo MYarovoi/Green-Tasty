@@ -35,13 +35,19 @@ struct GiveFeedbackView: View {
                     ServiceSegmentedControl(selectedTab: $viewModel.selectedTab)
                     
                     tabContent
+                    
+                    if let errorMessage = viewModel.errorMessage {
+                        Text(errorMessage)
+                            .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                            .foregroundStyle(Color("Red400"))
+                    }
                 }
                 .padding(.horizontal, UI.horizontalPadding)
                 .padding(.bottom, UI.bottomPadding)
             }
             .scrollIndicators(.hidden)
             
-            ConfirmationButton(title: "Submit Feedback") {
+            ConfirmationButton(title: viewModel.submitButtonTitle) {
                 Task {
                     await viewModel.submitFeedback()
                 }
@@ -66,40 +72,6 @@ struct GiveFeedbackView: View {
     
     private var serviceContent: some View {
         VStack(alignment: .leading, spacing: UI.sectionSpacing) {
-            if let feedback = viewModel.visitorFeedback {
-                HStack(spacing: UI.profileSpacing) {
-                    Image(feedback.waiterImageName)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(
-                            width: UI.avatarSize,
-                            height: UI.avatarSize
-                        )
-                        .clipShape(Circle())
-                    
-                    VStack(alignment: .leading, spacing: UI.smallSpacing) {
-                        Text(feedback.waiterName)
-                            .font(.custom("Poppins-Medium", size: LayoutConstants.bigFontSize))
-                            .foregroundStyle(Color("NeutralNeutral 900"))
-                        
-                        Text("Waiter")
-                            .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
-                            .foregroundStyle(Color("Neutral600"))
-                        
-                        HStack(spacing: UI.smallSpacing) {
-                            Text(feedback.serviceRating)
-                                .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
-                                .foregroundStyle(Color("NeutralNeutral 900"))
-                            
-                            Image("StarFill")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: UI.smallStar, height: UI.smallStar)
-                        }
-                    }
-                }
-            }
-            
             HStack(alignment: .center) {
                 RatingStarsView(rating: viewModel.serviceRating) { value in
                     viewModel.updateRating(value, for: .service)
@@ -147,16 +119,12 @@ private struct GiveFeedbackViewPreviewContainer: View {
             feedbackManager: MOCK_FeedbackManager(),
             coordinator: AppCoordinator(),
             reservationId: "672846d5c951184d705b65d7",
-            secretCode: "preview_secret_code"
+            reservationStatus: "FINISHED",
+            locationId: "loc-2",
+            serviceFeedbackId: nil,
+            cuisineFeedbackId: nil
         )
         
-        viewModel.visitorFeedback = VisitorFeedbackResponse(
-            accessToken: "mock_access_token",
-            reservationId: "672846d5c951184d705b65d7",
-            serviceRating: "4.96",
-            waiterImageName: "WaiterMock",
-            waiterName: "Mario Jast"
-        )
         viewModel.serviceRating = 4
         viewModel.cuisineRating = 4
         
