@@ -97,6 +97,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				1A597EA02F96592B00965B1E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				1A7F1B772F602AA100132C87 /* Green-Tasty */,
@@ -159,6 +160,9 @@
 			);
 			mainGroup = 1A7F1B6C2F602AA100132C87;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1A597E9E2F96591800965B1E /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1A7F1B762F602AA100132C87 /* Products */;
 			projectDirPath = "";
@@ -205,6 +209,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		1A597EA02F96592B00965B1E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1A597E9F2F96592B00965B1E /* SwiftLintBuildToolPlugin */;
+		};
 		1AA1F2832F88F37F00CB973B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 1A7F1B742F602AA100132C87 /* Green-Tasty */;
@@ -493,6 +501,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1A597E9E2F96591800965B1E /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.63.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1A597E9F2F96592B00965B1E /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A597E9E2F96591800965B1E /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1A7F1B6D2F602AA100132C87 /* Project object */;
 }
