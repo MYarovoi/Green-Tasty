@@ -11,7 +11,7 @@ struct TimeSlot: Identifiable, Hashable {
     let id: UUID = UUID()
     let startTime: String
     let endTime: String
-    
+
     init(startTime: String, endTime: String) {
         self.startTime = startTime
         self.endTime = endTime

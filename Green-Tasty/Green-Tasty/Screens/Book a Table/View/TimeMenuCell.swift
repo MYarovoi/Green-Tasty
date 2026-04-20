@@ -9,10 +9,10 @@ import SwiftUI
 
 struct TimeMenuCell: View {
     private typealias UI = LayoutConstants
-    
+
     let slotTime: String
     let action: (String) -> Void
-    
+
     var body: some View {
         Button {
             action(slotTime)
@@ -23,11 +23,11 @@ struct TimeMenuCell: View {
                     .resizable()
                     .frame(width: UI.TimeSlotCell.imageSize, height: UI.TimeSlotCell.imageSize)
                     .foregroundStyle(Color("Green200"))
-                
+
                 Text(slotTime)
                     .font(.custom("Poppins-Medium", size: UI.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
-                
+
                 Spacer()
             }
             .padding(.horizontal)

@@ -13,23 +13,23 @@ import Observation
 final class FeedbackViewModel {
     private let feedbackManager: FeedbackManagerProtocol
     let coordinator: AppCoordinator
-    
+
     let reservationId: String
     let secretCode: String
-    
+
     var selectedTab: CommentSelection = .service
-    
+
     var visitorFeedback: VisitorFeedbackResponse?
-    
+
     var serviceRating: Int = 0
     var serviceComment: String = ""
-    
+
     var cuisineRating: Int = 0
     var cuisineComment: String = ""
-    
+
     var isLoading: Bool = false
     var submitMessage: String?
-    
+
     init(
         feedbackManager: FeedbackManagerProtocol,
         coordinator: AppCoordinator,
@@ -41,13 +41,13 @@ final class FeedbackViewModel {
         self.reservationId = reservationId
         self.secretCode = secretCode
     }
-    
+
     func onAppear() async {
         guard visitorFeedback == nil else { return }
-        
+
         isLoading = true
         defer { isLoading = false }
-        
+
         do {
             let response = try await feedbackManager.getVisitorFeedback(
                 reservationId: reservationId,
@@ -58,7 +58,7 @@ final class FeedbackViewModel {
             print("DEBUG: Failed to load visitor feedback info: \(error)")
         }
     }
-    
+
     func updateRating(_ value: Int, for tab: CommentSelection) {
         switch tab {
         case .service:
@@ -67,7 +67,7 @@ final class FeedbackViewModel {
             cuisineRating = value
         }
     }
-    
+
     func submitFeedback() async {
         let request = LeaveFeedbackRequest(
             reservationId: visitorFeedback?.reservationId ?? reservationId,
@@ -76,7 +76,7 @@ final class FeedbackViewModel {
             cuisineRating: cuisineRating == 0 ? nil : String(cuisineRating),
             cuisineComment: cuisineComment.nilIfBlank
         )
-        
+
         do {
             submitMessage = try await feedbackManager.submitFeedback(request)
             coordinator.dismissSheet()

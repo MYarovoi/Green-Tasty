@@ -9,17 +9,17 @@ import SwiftUI
 
 struct DropdownAddressMenu: View {
     private typealias UI = LayoutConstants
-    
+
     @State var selectedOption: String = "All Locations"
-    
+
     var viewModel: CheckTablesViewModel
-    
+
     var body: some View {
         screen
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension DropdownAddressMenu {
     private var screen: some View {
         button
@@ -28,13 +28,13 @@ private extension DropdownAddressMenu {
                     VStack(spacing: UI.elementSpacing) {
                         Color.clear
                             .frame(height: UI.buttonHeight)
-                        
+
                         expanded
                     }
                 }
             }
     }
-    
+
     private var button: some View {
         Button {
             viewModel.isExpandedAddressMenu.toggle()
@@ -45,13 +45,12 @@ private extension DropdownAddressMenu {
                 Image("Location")
                     .resizable()
                     .frame(width: UI.cellImageSize, height: UI.cellImageSize)
-                
-                
+
                 Text(selectedOption)
                     .font(.custom("Poppins-Light", size: UI.fontSize))
-                
+
                 Spacer()
-                
+
                 Image(systemName: viewModel.isExpandedAddressMenu ? "chevron.up" : "chevron.down")
             }
             .padding(.horizontal)
@@ -65,14 +64,14 @@ private extension DropdownAddressMenu {
             }
         }
     }
-    
+
     private var expanded: some View {
         VStack(spacing: 0) {
             ForEach(viewModel.restaurants, id: \.self) { restaurant in
                 Button {
                     selectedOption = restaurant.address
                     viewModel.pendingRestaurant = restaurant
-                    
+
                     viewModel.isExpandedAddressMenu = false
                 } label: {
                     HStack {
@@ -80,7 +79,7 @@ private extension DropdownAddressMenu {
                             .foregroundStyle(Color("NeutralNeutral 900"))
                             .font(.custom("Poppins-Light", size: UI.fontSize))
                             .padding(.horizontal)
-                        
+
                         Spacer()
                     }
                     .frame(height: UI.DropdownAddressMenu.frameHeight)
@@ -97,5 +96,5 @@ private extension DropdownAddressMenu {
 }
 
 #Preview {
-    DropdownAddressMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
+    DropdownAddressMenu(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()))
 }

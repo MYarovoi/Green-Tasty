@@ -9,12 +9,12 @@ import SwiftUI
 
 struct ReservationCardView: View {
     private typealias UI = LayoutConstants.Reservations
-    
+
     let reservation: ReservationItem
     let onEditTapped: () -> Void
     let onDeleteTapped: () -> Void
     let onLeaveFeedbackTapped: () -> Void
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
             header
@@ -35,9 +35,9 @@ private extension ReservationCardView {
     private var header: some View {
         HStack(alignment: .top) {
             statusBadge
-            
+
             Spacer()
-            
+
             if reservation.canBeDeleted {
                 Button {
                     onDeleteTapped()
@@ -51,7 +51,7 @@ private extension ReservationCardView {
             }
         }
     }
-    
+
     private var statusBadge: some View {
         Text(reservation.displayStatus.badgeTitle)
             .font(.custom("Poppins-Regular", size: LayoutConstants.captionFontSize))
@@ -61,49 +61,49 @@ private extension ReservationCardView {
             .background(reservation.displayStatus.badgeBackgroundColor)
             .clipShape(Capsule())
     }
-    
+
     private var reservationInfo: some View {
         VStack(alignment: .leading, spacing: UI.infoSpacing) {
             reservationInfoRow(
                 imageName: "location-icon",
                 title: reservation.locationAddress ?? "Unknown location"
             )
-            
+
             reservationInfoRow(
                 imageName: "Calendar_booking",
                 title: reservation.formattedDate
             )
-            
+
             reservationInfoRow(
                 imageName: "Clock_booking",
                 title: reservation.formattedTime
             )
-            
+
             reservationInfoRow(
                 imageName: "People_booking",
                 title: reservation.guestsText
             )
-            
+
             reservationInfoRow(
                 imageName: "Table_booking",
                 title: reservation.tableText
             )
         }
     }
-    
+
     private func reservationInfoRow(imageName: String, title: String) -> some View {
         HStack(spacing: UI.infoRowSpacing) {
             Image(imageName)
                 .resizable()
                 .scaledToFit()
                 .frame(width: UI.infoIconSize, height: UI.infoIconSize)
-            
+
             Text(title)
                 .font(.custom("Poppins-Regular", size: LayoutConstants.bigFontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
         }
     }
-    
+
     @ViewBuilder
     private var actionButtons: some View {
         VStack(spacing: UI.buttonsSpacing) {
@@ -113,7 +113,7 @@ private extension ReservationCardView {
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
             }
-            
+
             if reservation.shouldShowLeaveFeedbackButton {
                 CancelButton(title: reservation.feedbackButtonTitle) {
                     onLeaveFeedbackTapped()
@@ -137,7 +137,7 @@ private extension ReservationStatus {
             return Color("Red100")
         }
     }
-    
+
     var badgeTextColor: Color {
         switch self {
         case .reserved:

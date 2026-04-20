@@ -9,9 +9,9 @@ import SwiftUI
 
 struct MainScreen: View {
     private typealias UI = LayoutConstants
-    
+
     @State var viewModel: MainScreenViewModel
-    
+
     var body: some View {
         screen
     }
@@ -24,13 +24,13 @@ private extension MainScreen {
             VStack(spacing: UI.MainScreen.smollSpacing) {
                 VStack(alignment: .leading, spacing: UI.MainScreen.spacing) {
                     Text("A network of restaurants in Tbilisi, Georgia, offering fresh, locally sourced dishes with a focus on health and sustainability.")
-                    
+
                     Text("Our diverse menu includes vegetarian and vegan options, crafted to highlight the rich flavors of Georgian cuisine with a modern twist.")
                 }
                 .padding(.horizontal)
                 .font(.custom("Poppins-Light", size: UI.fontSize))
                 .foregroundStyle(Color.white)
-                
+
                 ConfirmationButton(title: "View Menu") {
                     viewModel.presentMenu()
                 }
@@ -39,7 +39,7 @@ private extension MainScreen {
             .padding(.top, UI.MainScreen.topPadding)
             .background(Color("NeutralNeutral 900"))
             .zIndex(1)
-            
+
             Image("bookingScreenBackground")
                 .resizable()
                 .aspectRatio(contentMode: .fill)
@@ -48,7 +48,7 @@ private extension MainScreen {
                 .clipped()
         }
     }
-    
+
     private var screen: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -72,5 +72,5 @@ private extension MainScreen {
 
 #Preview {
     MainScreen(viewModel: MainScreenViewModel(coordinator: AppCoordinator(),
-                                              restaurantManager: MOCK_RestaurantManager()))
+                                              restaurantManager: MockRestaurantManager()))
 }

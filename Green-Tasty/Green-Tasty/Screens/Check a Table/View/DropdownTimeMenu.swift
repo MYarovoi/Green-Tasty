@@ -9,16 +9,16 @@ import SwiftUI
 
 struct DropdownTimeMenu: View {
     private typealias UI = LayoutConstants
-    
+
     @State var selectedOption: String = "Select a Time"
     @Bindable var viewModel: CheckTablesViewModel
-    
+
     var body: some View {
         screen
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension DropdownTimeMenu {
     private var screen: some View {
         button
@@ -27,7 +27,7 @@ private extension DropdownTimeMenu {
                     VStack(spacing: UI.elementSpacing) {
                         Color.clear
                             .frame(height: UI.buttonHeight)
-                        
+
                         expandedView
                     }
                 }
@@ -36,7 +36,7 @@ private extension DropdownTimeMenu {
                 viewModel.hasSelectedTime = false
             }
     }
-    
+
     private var button: some View {
         TimeMenuPlaceholder(lable: viewModel.hasSelectedTime ? viewModel.selectedTime.toString : selectedOption,
                             isExpanded: viewModel.isExpandedTimeMenu) {
@@ -45,12 +45,12 @@ private extension DropdownTimeMenu {
             viewModel.isExpandedAddressMenu = false
         }
     }
-    
+
     private var expandedView: some View {
         VStack {
             HStack {
                 Spacer()
-                
+
                 Button("Done") {
                     viewModel.hasSelectedTime = true
                     viewModel.isExpandedTimeMenu = false
@@ -58,7 +58,7 @@ private extension DropdownTimeMenu {
                 .frame(width: 80, height: 80)
                 .contentShape(Rectangle())
             }
-            
+
             DatePicker("",
                        selection: $viewModel.selectedTime,
                        in: viewModel.availableTimeRange,
@@ -76,7 +76,6 @@ private extension DropdownTimeMenu {
     }
 }
 
-
 #Preview {
-    DropdownTimeMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
+    DropdownTimeMenu(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()))
 }

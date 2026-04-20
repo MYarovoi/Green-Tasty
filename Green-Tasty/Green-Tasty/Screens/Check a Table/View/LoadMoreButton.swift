@@ -9,9 +9,9 @@ import SwiftUI
 
 struct LoadMoreButton: View {
     private typealias UI = LayoutConstants
-    
+
     let viewModel: CheckTablesViewModel
-    
+
     var body: some View {
         Button {
             viewModel.isExpandedMoreButton.toggle()
@@ -20,7 +20,7 @@ struct LoadMoreButton: View {
                 Image(systemName: viewModel.isExpandedMoreButton ? "minus" : "plus")
                     .font(.system(size: UI.TimeSlotCell.imageSize))
                     .foregroundColor(Color("Green200"))
-                
+
                 Text(viewModel.isExpandedMoreButton ? "Hide" : "Show all")
                     .font(.custom("Poppins-Regular", size: UI.fontSize))
                     .fontWeight(.medium)
@@ -38,5 +38,5 @@ struct LoadMoreButton: View {
 }
 
 #Preview {
-    LoadMoreButton(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
+    LoadMoreButton(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()))
 }

@@ -9,10 +9,10 @@ import SwiftUI
 
 struct LocationScreen: View {
     private typealias UI = LayoutConstants
-    
+
     @State var viewModel: LocationScreenViewModel
     let restaurant: Location
-    
+
     var body: some View {
         screen
     }
@@ -29,60 +29,60 @@ private extension LocationScreen {
             }
         }
     }
-    
+
     @ViewBuilder
     private var info: some View {
         HStack {
             Image("Location")
                 .renderingMode(.template)
                 .foregroundStyle(Color("Green200"))
-            
-            Text (restaurant.address)
-            
+
+            Text(restaurant.address)
+
             Spacer()
-            
+
             Text(String(format: "%.1f", restaurant.rating))
-            
+
             Image(systemName: "star.fill")
                 .font(.system(size: 20))
                 .foregroundStyle(Color("Orange400"))
-            
+
         }
         .font(.custom("Poppins-Medium", size: UI.fontSize))
         .foregroundStyle(Color("NeutralNeutral 900"))
-        
+
         Text(restaurant.description)
             .font(.custom("Poppins-Light", size: UI.fontSize))
             .foregroundStyle(Color("NeutralNeutral 900"))
             .padding(.vertical)
     }
-    
-    //TODO: - REFACTOR TO COMPONENT
+
+    // TODO: - REFACTOR TO COMPONENT
     private var image: some View {
         AsyncImage(url: URL(string: restaurant.imageUrl)) { phase in
             switch phase {
             case .empty:
                 ProgressView()
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
-                
+
             case .success(let image):
                 image
                     .resizable()
                     .scaledToFill()
                     .frame(height: 251)
                     .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
-                
+
             case .failure:
                 Image(systemName: "photo")
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
                     .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))
-                
+
             @unknown default:
                 EmptyView()
             }
         }
     }
-    
+
     private var screen: some View {
         ScrollView {
             VStack(alignment: .center, spacing: 0) {
@@ -115,7 +115,7 @@ private extension LocationScreen {
 #Preview {
     LocationScreen(viewModel: LocationScreenViewModel(restaurantId: "loc-1",
                                                       coordinator: AppCoordinator(),
-                                                      restaurantManager: LIVE_RestaurantManager()),
+                                                      restaurantManager: LiveRestaurantManager()),
                    restaurant: Location(id: "loc-1",
                                         name: "Avi Place",
                                         address: "48 Rustaveli Avenue",

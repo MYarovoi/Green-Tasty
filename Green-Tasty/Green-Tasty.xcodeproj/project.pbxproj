@@ -72,6 +72,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				1AA1FC5E2F963EA100CB973B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				1A7F1B772F602AA100132C87 /* Green-Tasty */,
@@ -107,6 +108,9 @@
 			);
 			mainGroup = 1A7F1B6C2F602AA100132C87;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1AA1FC5C2F963E8700CB973B /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1A7F1B762F602AA100132C87 /* Products */;
 			projectDirPath = "";
@@ -136,6 +140,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1AA1FC5E2F963EA100CB973B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1AA1FC5D2F963EA100CB973B /* SwiftLintBuildToolPlugin */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		1A7F1B7E2F602AA200132C87 /* Debug */ = {
@@ -176,7 +187,7 @@
 				DEVELOPMENT_TEAM = 7F2CPDQXT8;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -241,7 +252,7 @@
 				DEVELOPMENT_TEAM = 7F2CPDQXT8;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -359,6 +370,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1AA1FC5C2F963E8700CB973B /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.63.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1AA1FC5D2F963EA100CB973B /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1AA1FC5C2F963E8700CB973B /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1A7F1B6D2F602AA100132C87 /* Project object */;
 }

@@ -9,20 +9,20 @@ import SwiftUI
 
 struct ValidatedTextField: View {
     private typealias UI = LayoutConstants.InputField
-    
+
     let title: String
     let placeholder: String
     @Binding var text: String
     let helperText: String
     let errorText: String?
     var keyboardType: UIKeyboardType = .default
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: UI.verticalSpacing) {
             Text(title)
                 .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                 .foregroundStyle(Color(.black))
-            
+
             TextField(placeholder, text: $text)
                 .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                 .keyboardType(keyboardType)
@@ -38,7 +38,7 @@ struct ValidatedTextField: View {
                             lineWidth: LayoutConstants.buttonBorderLineWidth)
                 )
                 .cornerRadius(UI.cornerRadius)
-            
+
             Text(errorText ?? helperText)
                 .font(.custom("Poppins-Regular", size: UI.helperFontSize))
                 .foregroundColor(errorText == nil ? Color("NeutralNeutral 400") : Color("Red400"))
@@ -56,7 +56,7 @@ struct ValidatedTextField: View {
 
 private struct ValidatedTextFieldDefaultPreview: View {
     @State private var text = ""
-    
+
     var body: some View {
         ValidatedTextField(
             title: "Email",
@@ -73,7 +73,7 @@ private struct ValidatedTextFieldDefaultPreview: View {
 
 private struct ValidatedTextFieldErrorPreview: View {
     @State private var text = "john@"
-    
+
     var body: some View {
         ValidatedTextField(
             title: "Email",

@@ -22,7 +22,7 @@ final class RegistrationValidator: AuthValidationProviding {
             return nil
         }
     }
-    
+
     func passwordRules(for password: String) -> [PasswordRule] {
         [
             PasswordRule(
@@ -61,7 +61,7 @@ private extension RegistrationValidator {
         }
         return nil
     }
-    
+
     func validateLastName(_ value: String) -> AuthValidationError? {
         if value.isEmpty {
             return .emptyLastName
@@ -71,7 +71,7 @@ private extension RegistrationValidator {
         }
         return nil
     }
-    
+
     func validateEmail(_ value: String) -> AuthValidationError? {
         if value.isEmpty {
             return .emptyEmail
@@ -81,7 +81,7 @@ private extension RegistrationValidator {
         }
         return nil
     }
-    
+
     func validateConfirmPassword(_ confirmPassword: String, password: String) -> AuthValidationError? {
         if confirmPassword.isEmpty {
             return .emptyConfirmPassword
@@ -91,33 +91,33 @@ private extension RegistrationValidator {
         }
         return nil
     }
-    
+
     func isValidName(_ value: String) -> Bool {
         let pattern = "^[A-Za-z'-]{1,50}$"
         return value.range(of: pattern, options: .regularExpression) != nil
     }
-    
+
     func isValidEmail(_ value: String) -> Bool {
         let pattern = "^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
         return value.range(of: pattern, options: .regularExpression) != nil
     }
-    
+
     func containsUppercase(_ value: String) -> Bool {
         value.range(of: "[A-Z]", options: .regularExpression) != nil
     }
-    
+
     func containsLowercase(_ value: String) -> Bool {
         value.range(of: "[a-z]", options: .regularExpression) != nil
     }
-    
+
     func containsDigit(_ value: String) -> Bool {
         value.range(of: "[0-9]", options: .regularExpression) != nil
     }
-    
+
     func containsSpecialCharacter(_ value: String) -> Bool {
         value.range(of: "[^A-Za-z0-9]", options: .regularExpression) != nil
     }
-    
+
     func isValidPasswordLength(_ value: String) -> Bool {
         value.count >= 8 && value.count <= 16
     }

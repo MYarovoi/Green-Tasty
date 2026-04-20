@@ -9,15 +9,15 @@ import SwiftUI
 
 struct MainHeader: View {
     private typealias UI = LayoutConstants
-    
+
     let title: String
-    
+
     var body: some View {
         HStack {
             Text(title)
                 .foregroundStyle(Color("Green200"))
                 .font(.custom("Poppins-Medium", size: UI.titleFontSize))
-            
+
             Spacer()
         }
     }

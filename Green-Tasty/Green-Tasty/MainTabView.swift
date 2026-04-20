@@ -13,7 +13,7 @@ struct MainTabView: View {
     let bookingViewModel: CheckTablesViewModel
     let reservationsViewModel: ReservationsViewModel
     let sessionManager: SessionManager
-    
+
     var body: some View {
         TabView(selection: $selectedTab) {
             MainScreen(viewModel: homeViewModel)
@@ -25,7 +25,7 @@ struct MainTabView: View {
                     }
                 }
                 .tag(MainTab.home)
-            
+
             StartBookingScreen(viewModel: bookingViewModel)
                 .tabItem {
                     Label {
@@ -35,7 +35,7 @@ struct MainTabView: View {
                     }
                 }
                 .tag(MainTab.bookTable)
-            
+
             Text("Cart View")
                 .tabItem {
                     Label {
@@ -45,7 +45,7 @@ struct MainTabView: View {
                     }
                 }
                 .tag(MainTab.cart)
-            
+
             ReservationsView(viewModel: reservationsViewModel)
                 .tabItem {
                     Label {
@@ -55,12 +55,12 @@ struct MainTabView: View {
                     }
                 }
                 .tag(MainTab.reservations)
-            
+
             ProfileView(
                 viewModel: ProfileViewModel(
                     sessionManager: sessionManager,
                     validator: ProfileValidator(),
-                    profileManager: LIVE_ProfileManager(sessionManager: sessionManager),
+                    profileManager: LiveProfileManager(sessionManager: sessionManager),
                 )
             )
             .tabItem {

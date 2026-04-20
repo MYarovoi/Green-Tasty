@@ -9,9 +9,9 @@ import SwiftUI
 
 struct CreateAccountView: View {
     private typealias UI = LayoutConstants.Authentication
-    
+
     @State var viewModel: CreateAccountViewModel
-    
+
     var body: some View {
         ScrollView {
             content
@@ -20,7 +20,7 @@ struct CreateAccountView: View {
         .background(Color("NeutralNeutral 100"))
         .navigationBarBackButtonHidden(true)
     }
-    
+
     private var content: some View {
         VStack(alignment: .leading, spacing: UI.contentSpacing) {
             header
@@ -38,7 +38,7 @@ struct CreateAccountView: View {
         .padding(.horizontal, UI.horizontalPadding)
         .padding(.vertical, UI.verticalPadding)
     }
-    
+
     private var header: some View {
         HStack(spacing: UI.headerSpacing) {
             Image("GreenTastyLogo")
@@ -48,14 +48,14 @@ struct CreateAccountView: View {
                     width: UI.logoSize,
                     height: UI.logoSize
                 )
-            
+
             Spacer()
-            
+
             Text("Create an Account")
                 .font(.custom("Poppins-Regular", size: UI.headerTitleFontSize))
-            
+
             Spacer()
-            
+
             Color.clear
                 .frame(
                     width: UI.logoSize,
@@ -63,7 +63,7 @@ struct CreateAccountView: View {
                 )
         }
     }
-    
+
     private var firstNameField: some View {
         ValidatedTextField(
             title: "First Name",
@@ -73,7 +73,7 @@ struct CreateAccountView: View {
             errorText: viewModel.firstNameError
         )
     }
-    
+
     private var lastNameField: some View {
         ValidatedTextField(
             title: "Last Name",
@@ -83,7 +83,7 @@ struct CreateAccountView: View {
             errorText: viewModel.lastNameError
         )
     }
-    
+
     private var emailField: some View {
         ValidatedTextField(
             title: "Email",
@@ -97,7 +97,7 @@ struct CreateAccountView: View {
             viewModel.clearEmailServerErrorIfNeeded()
         }
     }
-    
+
     private var passwordField: some View {
         PasswordField(
             title: "Password",
@@ -112,7 +112,7 @@ struct CreateAccountView: View {
             textContentType: .newPassword
         )
     }
-    
+
     private var confirmPasswordField: some View {
         PasswordField(
             title: "Confirm Password",
@@ -126,11 +126,11 @@ struct CreateAccountView: View {
             textContentType: .oneTimeCode
         )
     }
-    
+
     private var captchaBlock: some View {
         CaptchaView(text: viewModel.captchaText)
     }
-    
+
     private var reloadCaptchaButton: some View {
         Button("Reload Captcha") {
             viewModel.reloadCaptcha()
@@ -138,7 +138,7 @@ struct CreateAccountView: View {
         .font(.custom("Poppins-Regular", size: UI.captionFontSize))
         .foregroundStyle(Color("Blue400"))
     }
-    
+
     private var securityTextField: some View {
         ValidatedTextField(
             title: "Security Text",
@@ -151,24 +151,24 @@ struct CreateAccountView: View {
             viewModel.clearCaptchaErrorIfNeeded()
         }
     }
-    
+
     private var createAccountButton: some View {
         ConfirmationButton(title: "Create an Account") {
             viewModel.createAccountTapped()
         }
         .padding(.top, UI.buttonTopPadding)
     }
-    
+
     private var footer: some View {
         HStack(spacing: UI.accountRowSpacing) {
             Text("Already have an account?")
                 .foregroundStyle(Color("NeutralNeutral 900"))
-            
+
             Button("Login") {
                 viewModel.loginTapped()
             }
             .foregroundStyle(Color("Blue400"))
-            
+
             Text("instead")
                 .foregroundStyle(Color("NeutralNeutral 900"))
         }
@@ -179,10 +179,9 @@ struct CreateAccountView: View {
 #Preview {
     CreateAccountView(
         viewModel: CreateAccountViewModel(
-            authManager: MOCK_AuthManager(),
+            authManager: MockAuthManager(),
             validator: RegistrationValidator(),
             authCoordinator: AuthCoordinator()
         )
     )
 }
-

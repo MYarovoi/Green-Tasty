@@ -12,21 +12,21 @@ import Foundation
 final class LocationScreenViewModel {
     let coordinator: AppCoordinator
     private let restaurantManager: RestaurantManagerProtocol
-    
+
     let restaurantId: String
     var sortCriteria: SortByComments = .topRatedFirst
     var selectedTab: CommentSelection = .cuisine
-    
+
     private(set) var specialDishes: [Dish] = []
     private(set) var allFeedbacks: [Feedback] = []
-    
+
     var isLoadingDishes = false
-    
+
     var feedbacks: [Feedback] {
         let filtered = allFeedbacks.filter { feedback in
             feedback.type == selectedTab.rawValue
         }
-        
+
         return filtered.sorted { (feedback1: Feedback, feedback2: Feedback) in
             switch sortCriteria {
             case .topRatedFirst:
@@ -40,16 +40,16 @@ final class LocationScreenViewModel {
             }
         }
     }
-    
+
     init(restaurantId: String, coordinator: AppCoordinator, restaurantManager: RestaurantManagerProtocol) {
         self.restaurantId = restaurantId
         self.coordinator = coordinator
         self.restaurantManager = restaurantManager
     }
-    
+
     func fetchData() async {
         isLoadingDishes = true
-        
+
         async let dishesTask = restaurantManager.getListOfSpecialDishes(locationId: restaurantId)
         async let feedbacksTask = restaurantManager.getFeedbacks(locationId: restaurantId)
 
@@ -61,7 +61,7 @@ final class LocationScreenViewModel {
 
             isLoadingDishes = false
     }
-    
+
     func presentDishInfoScreen(_ dish: Dish) {
         coordinator.presentSheet(.dishInfo(dish: dish))
     }

@@ -12,7 +12,7 @@ enum SortByComments: String, CaseIterable {
     case lowRatedFirst = "Low Rated First"
     case newestFirst = "Newest First"
     case oldestFirst = "Oldest First"
-    
+
     var requestParameter: String {
         switch self {
         case .topRatedFirst:
@@ -29,12 +29,12 @@ enum SortByComments: String, CaseIterable {
 
 struct CustomerReviewScreen: View {
     private typealias UI = LayoutConstants
-    
+
     @Binding var sortCriteria: SortByComments
     @Binding var selectedTab: CommentSelection
-    
+
     let viewModel: LocationScreenViewModel
-    
+
     var body: some View {
         screen
     }
@@ -47,13 +47,13 @@ private extension CustomerReviewScreen {
             .foregroundStyle(Color("NeutralNeutral 900"))
             .padding(.vertical)
     }
-    
+
     private var comments: some View {
         ForEach(viewModel.feedbacks) { review in
             ReviewCell(review: review)
         }
     }
-    
+
     private var screen: some View {
         VStack(alignment: .leading) {
             title
@@ -68,5 +68,5 @@ private extension CustomerReviewScreen {
 }
 
 #Preview {
-    CustomerReviewScreen(sortCriteria: .constant(.topRatedFirst), selectedTab: .constant(.cuisine), viewModel: LocationScreenViewModel(restaurantId: "loc-1", coordinator: AppCoordinator(), restaurantManager: LIVE_RestaurantManager()))
+    CustomerReviewScreen(sortCriteria: .constant(.topRatedFirst), selectedTab: .constant(.cuisine), viewModel: LocationScreenViewModel(restaurantId: "loc-1", coordinator: AppCoordinator(), restaurantManager: LiveRestaurantManager()))
 }

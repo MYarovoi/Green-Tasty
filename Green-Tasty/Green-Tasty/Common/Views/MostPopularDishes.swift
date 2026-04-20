@@ -15,20 +15,20 @@ enum HeaderType {
 
 struct MostPopularDishes: View {
     private typealias UI = LayoutConstants
-    
+
     @Binding var sortCriteria: SortByDish?
     @Binding var selectedCourse: Courses?
     @Binding var isLoadingDishes: Bool
-    
+
     let dishes: [Dish]
     let headerType: HeaderType
     let redirectToDishAction: (_ dish: Dish) -> Void
-    
+
     private let columns = [
         GridItem(.flexible(), spacing: 3),
         GridItem(.flexible(), spacing: 3)
     ]
-    
+
     init(
         sortCriteria: Binding<SortByDish?> = .constant(nil),
         selectedCourse: Binding<Courses?> = .constant(nil),
@@ -44,7 +44,7 @@ struct MostPopularDishes: View {
         self.headerType = headerType
         self._isLoadingDishes = isLoadingDishes
     }
-    
+
     var body: some View {
         screen
     }
@@ -62,7 +62,7 @@ private extension MostPopularDishes {
             SelectionSection(sortCriteria: $sortCriteria, selectedCourse: $selectedCourse)
         }
     }
-    
+
     @ViewBuilder
     private var dishesView: some View {
         if isLoadingDishes {
@@ -73,13 +73,13 @@ private extension MostPopularDishes {
             dishesGrid
         }
     }
-    
+
     private var loadingView: some View {
         ProgressView()
             .scaleEffect(1.5)
             .frame(maxWidth: .infinity, minHeight: UI.loaderSize)
     }
-    
+
     private var dishesGrid: some View {
         LazyVGrid(columns: columns, spacing: UI.MostPopularDishes.spacing) {
             ForEach(dishes, id: \.self) { dish in
@@ -92,7 +92,7 @@ private extension MostPopularDishes {
             }
         }
     }
-    
+
     private var screen: some View {
         VStack(alignment: .leading) {
             title
@@ -100,7 +100,7 @@ private extension MostPopularDishes {
         }
         .background(Color("NeutralNeutral 100"))
     }
-    
+
     private func titleText(_ text: String) -> some View {
         Text(text)
             .font(.custom("Poppins-Medium", size: UI.mainScreenTitle))

@@ -9,16 +9,16 @@ import SwiftUI
 
 struct DropdownDateMenu: View {
     private typealias UI = LayoutConstants
-    
+
     @State var selectedOption: String = "Select a Date"
     @Bindable var viewModel: CheckTablesViewModel
-    
+
     var body: some View {
         screen
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension DropdownDateMenu {
     private var screen: some View {
         button
@@ -27,13 +27,13 @@ private extension DropdownDateMenu {
                     VStack(spacing: UI.elementSpacing) {
                         Color.clear
                             .frame(height: UI.buttonHeight)
-                        
+
                         expanded
                     }
                 }
             }
     }
-    
+
     private var button: some View {
         Button {
             viewModel.isExpandedDateMenu.toggle()
@@ -44,12 +44,12 @@ private extension DropdownDateMenu {
                 Image("Calendar")
                     .resizable()
                     .frame(width: UI.cellImageSize, height: UI.cellImageSize)
-                
+
                 Text(viewModel.hasSelectedDate ? viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US"))) : selectedOption)
                     .font(.custom("Poppins-Light", size: UI.fontSize))
-                
+
                 Spacer()
-                
+
                 Image(systemName: viewModel.isExpandedDateMenu ? "chevron.up" : "chevron.down")
             }
             .padding(.horizontal)
@@ -63,19 +63,19 @@ private extension DropdownDateMenu {
             }
         }
     }
-    
+
     private var expanded: some View {
         VStack {
             HStack {
                 Spacer()
-                
+
                 Button("Done") {
                     viewModel.hasSelectedDate = true
                     viewModel.isExpandedDateMenu = false
                 }
                 .padding()
             }
-            
+
             DatePicker("",
                        selection: $viewModel.selectedDate,
                        in: Calendar.current.startOfDay(for: Date())...,
@@ -92,5 +92,5 @@ private extension DropdownDateMenu {
 }
 
 #Preview {
-    DropdownDateMenu(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
+    DropdownDateMenu(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()))
 }
