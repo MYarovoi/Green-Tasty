@@ -10,7 +10,7 @@ import Foundation
 enum FeedbackTab: String, CaseIterable, Hashable {
     case service
     case cuisine
-    
+
     var title: String {
         switch self {
         case .service:

@@ -16,7 +16,7 @@ struct ReservationParameters: Hashable, Codable {
         guard let date = timeFrom.toDate() else {
             return ""
         }
-        
+
         let endDate = date.addingTimeInterval(90 * 60)
         return endDate.toString
     }

@@ -10,22 +10,22 @@ import Foundation
 @Observable
 final class EditReservationViewModel {
     let reservation: ReservationItem
-    
+
     var timeFrom: String
     var timeTo: String
-    
+
     var timeFromIsExtended: Bool = false
     var timeToIsExtended: Bool = false
-    
+
     let availableTime: [String]
     var maxGuests: Int
     var isLoadingCapacity: Bool = false
-    
+
     private let restaurantManager: RestaurantManagerProtocol
     private var guestCountValue: Int
     private let onSave: (ReservationItem) -> Void
     private let onClose: () -> Void
-    
+
     init(
         reservation: ReservationItem,
         restaurantManager: RestaurantManagerProtocol,
@@ -36,7 +36,7 @@ final class EditReservationViewModel {
     ) {
         let resolvedAvailableTime = availableTime ?? ReservationEditMockData.availableTimes
         let resolvedMaxGuests = maxGuests ?? ReservationEditMockData.maxGuests
-        
+
         self.reservation = reservation
         self.restaurantManager = restaurantManager
         self.timeFrom = reservation.timeFrom
@@ -49,11 +49,11 @@ final class EditReservationViewModel {
             Set(resolvedAvailableTime + [reservation.timeFrom, reservation.timeTo])
         ).sorted()
     }
-    
+
     func onAppear() async {
         isLoadingCapacity = true
         defer { isLoadingCapacity = false }
-        
+
         do {
             let response = try await restaurantManager.getTableAvailability(
                 locationId: reservation.locationId,
@@ -61,7 +61,7 @@ final class EditReservationViewModel {
                 time: reservation.timeFrom,
                 guests: String(reservation.guestsNumber)
             )
-            
+
             if let matchedTable = response.data.first(where: { $0.tableNumber == reservation.tableNumber }) {
                 maxGuests = max(matchedTable.capacity, reservation.guestsNumber)
             }
@@ -69,7 +69,7 @@ final class EditReservationViewModel {
             print("DEBUG: Failed to load table capacity: \(error)")
         }
     }
-    
+
     var updatedReservation: ReservationItem {
         ReservationItem(
             reservationId: reservation.reservationId,
@@ -97,18 +97,18 @@ extension EditReservationViewModel: GuestsPickerProtocol {
             }
         }
     }
-    
+
     func incrementGuestCount() {
         if guestCountValue < maxGuests {
             guestCountValue += 1
         }
     }
-    
+
     func decrementGuestCount() {
         guard guestCountValue > 1 else { return }
         guestCountValue -= 1
     }
-    
+
     func saveChanges() {
         guard timeFrom < timeTo else { return }
         onSave(updatedReservation)

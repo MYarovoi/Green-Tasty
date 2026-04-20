@@ -11,10 +11,10 @@ import UniformTypeIdentifiers
 
 struct ProfileView: View {
     private typealias UI = LayoutConstants.Profile
-    
+
     @State var viewModel: ProfileViewModel
     @State private var selectedPhotoItem: PhotosPickerItem?
-    
+
     private var confirmPasswordHintColor: Color {
         if viewModel.confirmNewPassword.isEmpty && !viewModel.showPasswordValidation {
             return Color("NeutralNeutral 400")
@@ -22,16 +22,16 @@ struct ProfileView: View {
 
         return viewModel.confirmNewPassword == viewModel.newPassword ? Color("Green200") : Color("Red400")
     }
-    
+
     var body: some View {
         ZStack(alignment: .top) {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: UI.screenSpacing) {
                     header
-                    
+
                     profileCard
                     passwordCard
-                    
+
                     CancelButton(title: "Sign Out") {
                         Task {
                             await viewModel.signOutTapped()
@@ -45,7 +45,7 @@ struct ProfileView: View {
                 .padding(.bottom, UI.bottomPadding)
             }
             .background(Color("NeutralNeutral 100"))
-            
+
             if viewModel.showsSuccessBanner {
                 AuthNotificationBanner(
                     title: "Success",
@@ -64,14 +64,14 @@ struct ProfileView: View {
             await viewModel.loadProfileIfNeeded()
         }
     }
-    
+
     private var header: some View {
         Text("Profile")
             .font(.custom("Poppins-Regular", size: LayoutConstants.titleFontSize))
             .foregroundStyle(Color("NeutralNeutral 900"))
             .padding(.leading, UI.headerLeadingPadding)
     }
-    
+
     private var profileCard: some View {
         VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
             VStack(spacing: UI.photoSectionSpacing) {
@@ -79,7 +79,7 @@ struct ProfileView: View {
                     Circle()
                         .fill(Color("NeutralNeutral 400"))
                         .frame(width: UI.avatarSize, height: UI.avatarSize)
-                    
+
                     if let photoURLString = viewModel.uploadedPhotoURL,
                        let photoURL = URL(string: photoURLString) {
                         AsyncImage(url: photoURL) { phase in
@@ -90,11 +90,11 @@ struct ProfileView: View {
                                     .scaledToFill()
                                     .frame(width: UI.avatarSize, height: UI.avatarSize)
                                     .clipShape(Circle())
-                                
+
                             case .empty:
                                 ProgressView()
                                     .frame(width: UI.avatarSize, height: UI.avatarSize)
-                                
+
                             case .failure:
                                 if let photoData = viewModel.uploadedPhotoData,
                                    let uiImage = UIImage(data: photoData) {
@@ -110,7 +110,7 @@ struct ProfileView: View {
                                         .frame(width: UI.avatarIconSize, height: UI.avatarIconSize)
                                         .foregroundStyle(Color("NeutralNeutral 0"))
                                 }
-                                
+
                             @unknown default:
                                 Image("Person")
                                     .resizable()
@@ -121,7 +121,7 @@ struct ProfileView: View {
                         }
                         .frame(width: UI.avatarSize, height: UI.avatarSize)
                         .id(photoURLString)
-                        
+
                     } else if let photoData = viewModel.uploadedPhotoData,
                               let uiImage = UIImage(data: photoData) {
                         Image(uiImage: uiImage)
@@ -137,7 +137,7 @@ struct ProfileView: View {
                             .foregroundStyle(Color("NeutralNeutral 0"))
                     }
                 }
-                
+
                 PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                     Text("Upload Photo")
                         .font(.custom("Poppins-Regular", size: LayoutConstants.bigFontSize))
@@ -159,17 +159,17 @@ struct ProfileView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.top, UI.avatarTopPadding)
-            
+
             VStack(alignment: .leading, spacing: UI.identitySpacing) {
                 Text(viewModel.fullName)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.bigFontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
-                
+
                 Text(viewModel.email)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("Neutral600"))
             }
-            
+
             VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
                 ValidatedTextField(
                     title: "First Name",
@@ -193,13 +193,13 @@ struct ProfileView: View {
                     viewModel.profileFieldsDidChange()
                 }
             }
-            
+
             if let warningText = viewModel.profileChangeWarning {
                 Text(warningText)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                     .foregroundStyle(Color("Red400"))
             }
-            
+
             if let errorText = viewModel.profileErrorMessage {
                 Text(errorText)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
@@ -224,14 +224,14 @@ struct ProfileView: View {
         .clipShape(RoundedRectangle(cornerRadius: UI.cardCornerRadius))
         .padding(.horizontal, UI.cardHorizontalInset)
     }
-    
+
     private var passwordCard: some View {
         VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
             Text("Change password")
                 .font(.custom("Poppins-Regular", size: LayoutConstants.mainScreenTitle))
                 .foregroundStyle(Color("NeutralNeutral 900"))
                 .frame(maxWidth: .infinity, alignment: .center)
-            
+
             VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
                 PasswordField(
                     title: "Old Password",
@@ -240,7 +240,7 @@ struct ProfileView: View {
                     isSecure: $viewModel.isOldPasswordSecure,
                     textContentType: .password
                 )
-                
+
                 PasswordField(
                     title: "New Password",
                     placeholder: "Enter new password",
@@ -251,7 +251,7 @@ struct ProfileView: View {
                     showValidation: viewModel.showPasswordValidation,
                     textContentType: .newPassword
                 )
-                
+
                 PasswordField(
                     title: "Confirm New Password",
                     placeholder: "Confirm new password",
@@ -263,7 +263,7 @@ struct ProfileView: View {
                     textContentType: .none
                 )
             }
-            
+
             if let errorText = viewModel.passwordErrorMessage {
                 Text(errorText)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
@@ -289,7 +289,7 @@ struct ProfileView: View {
         viewModel: ProfileViewModel(
             sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
             validator: ProfileValidator(),
-            profileManager: MOCK_ProfileManager(),
+            profileManager: MockProfileManager(),
         )
     )
 }

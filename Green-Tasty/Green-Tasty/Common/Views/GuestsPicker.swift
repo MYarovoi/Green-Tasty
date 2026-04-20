@@ -17,30 +17,30 @@ struct GuestsPicker: View {
     private typealias UI = LayoutConstants
     var viewModel: GuestsPickerProtocol
     let fieldConfig: FieldsConfiguration
-    
+
     var body: some View {
         screen
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension GuestsPicker {
     private var buttonSection: some View {
         HStack(spacing: UI.GuestsPicker.spacing) {
             GuestsPickerButton(image: "minus") {
                 viewModel.decrementGuestCount()
             }
-            
+
             Text(viewModel.guestsString)
                 .font(.custom("Poppins-Medium", size: UI.fontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
-            
+
             GuestsPickerButton(image: "plus") {
                 viewModel.incrementGuestCount()
             }
         }
     }
-    
+
     private var componentSection: some View {
         HStack {
             Image("People")
@@ -48,18 +48,18 @@ private extension GuestsPicker {
                 .renderingMode(.template)
                 .frame(width: UI.cellImageSize, height: UI.cellImageSize)
                 .foregroundStyle(fieldConfig.color)
-            
+
             Text("Guests")
                 .font(fieldConfig.font)
-            
+
             Spacer()
-            
+
             buttonSection
         }
         .frame(height: UI.GuestsPicker.frameHeight)
         .padding(.horizontal)
     }
-    
+
     private var screen: some View {
         VStack {
             componentSection
@@ -75,7 +75,7 @@ private extension GuestsPicker {
 
 #Preview {
     GuestsPicker(
-        viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(),
+        viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(),
                                         coordinator: AppCoordinator()),
                                         fieldConfig: .checkTable
     )

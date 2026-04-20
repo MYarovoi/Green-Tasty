@@ -9,12 +9,12 @@ import SwiftUI
 
 struct TimeSlotCell: View {
     private typealias UI = LayoutConstants
-    
+
     let viewModel: CheckTablesViewModel
     let startTime: String
     let endTime: String
     let table: TableAvailability
-    
+
     var body: some View {
         Button {
             presentReservationForm()
@@ -25,11 +25,11 @@ struct TimeSlotCell: View {
                     .resizable()
                     .frame(width: UI.TimeSlotCell.imageSize, height: UI.TimeSlotCell.imageSize)
                     .foregroundStyle(Color("Green200"))
-                
+
                 Text("\(viewModel.formatSlot(startTime)) - \(viewModel.formatSlot(endTime))")
                     .font(.custom("Poppins-Medium", size: UI.fontSize))
                     .foregroundStyle(Color("NeutralNeutral 900"))
-                
+
                 Spacer()
             }
             .padding(.horizontal)
@@ -41,9 +41,9 @@ struct TimeSlotCell: View {
             }
         }
     }
-    
+
     // MARK: - Private Methods
-    
+
     private func presentReservationForm() {
         let parameters = viewModel.makeReservationParameters(for: table, timeFrom: startTime)
         let reservationRoute = AppRoute.reservationForm(reservationParameters: parameters)
@@ -52,7 +52,7 @@ struct TimeSlotCell: View {
 }
 
 #Preview {
-    TimeSlotCell(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()),
+    TimeSlotCell(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()),
                  startTime: "12:00",
                  endTime: "13:30",
                  table: TableAvailability(locationId: "loc-1",

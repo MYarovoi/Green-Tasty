@@ -9,9 +9,9 @@ import SwiftUI
 
 struct DishCell: View {
     private typealias UI = LayoutConstants
-    
+
     let dish: Dish
-    
+
     var body: some View {
         screen
     }
@@ -24,24 +24,24 @@ private extension DishCell {
             case .empty:
                 ProgressView()
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
-                
+
             case .success(let image):
                 image
                     .resizable()
                     .scaledToFill()
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
                     .clipped()
-                
+
             case .failure:
                 Image(systemName: "photo")
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
-                
+
             @unknown default:
                 EmptyView()
             }
         }
     }
-    
+
     private var dishName: some View {
         Text(dish.name)
             .font(.custom("Poppins-Medium", size: UI.fontSize))
@@ -49,7 +49,7 @@ private extension DishCell {
             .multilineTextAlignment(.leading)
             .frame(height: UI.DishCell.dishNameHeight, alignment: .topLeading)
     }
-    
+
     private var dishParameters: some View {
         HStack {
             Text(String(format: "%.2f$", dish.price))
@@ -58,7 +58,7 @@ private extension DishCell {
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
     }
-    
+
     private var screen: some View {
         VStack(alignment: .leading) {
             image

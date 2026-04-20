@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SortMenuView<Option: Hashable & CaseIterable & RawRepresentable>: View where Option.RawValue == String {
     private typealias UI = LayoutConstants
-    
+
     @Binding var selectedOption: Option
 
     var body: some View {

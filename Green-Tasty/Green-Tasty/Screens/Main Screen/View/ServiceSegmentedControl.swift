@@ -10,7 +10,7 @@ import SwiftUI
 enum CommentSelection: String, CaseIterable, Codable {
     case service = "SERVICE"
     case cuisine = "CUISINE"
-    
+
     var title: String {
         switch self {
         case .service:
@@ -19,7 +19,7 @@ enum CommentSelection: String, CaseIterable, Codable {
             return "Cuisine experience"
         }
     }
-    
+
     var requestParameter: String {
         return self.rawValue
     }
@@ -27,9 +27,9 @@ enum CommentSelection: String, CaseIterable, Codable {
 
 struct ServiceSegmentedControl: View {
     private typealias UI = LayoutConstants
-    
+
     @Binding var selectedTab: CommentSelection
-    
+
     var body: some View {
         HStack(spacing: UI.ServiceSegmentedControl.spacing) {
             ForEach(CommentSelection.allCases, id: \.self) { tab in
@@ -48,7 +48,7 @@ struct ServiceSegmentedControl: View {
                 }
                 .buttonStyle(.plain)
             }
-            
+
             Spacer()
         }
         .background(alignment: .bottom) {

@@ -9,10 +9,10 @@ import SwiftUI
 
 struct FeedbackCommentField: View {
     private typealias UI = LayoutConstants.Feedback
-    
+
     @Binding var text: String
     let placeholder: String
-    
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: UI.commentCornerRadius)
@@ -21,7 +21,7 @@ struct FeedbackCommentField: View {
                     RoundedRectangle(cornerRadius: UI.commentCornerRadius)
                         .fill(Color("NeutralNeutral 0"))
                 )
-            
+
             if text.isEmpty {
                 Text(placeholder)
                     .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
@@ -29,7 +29,7 @@ struct FeedbackCommentField: View {
                     .padding(.horizontal, UI.placeholderHorizontalPadding)
                     .padding(.vertical, UI.placeholderVerticalPadding)
             }
-            
+
             TextEditor(text: $text)
                 .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
                 .scrollContentBackground(.hidden)

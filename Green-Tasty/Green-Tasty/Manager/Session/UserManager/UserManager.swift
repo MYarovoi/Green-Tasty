@@ -17,11 +17,11 @@ final class UserManager: UserManagerProtocol {
     func setUser(_ isUserAuthorized: Bool) {
         UserDefaults.standard.set(isUserAuthorized, forKey: "authorizedUser")
     }
-    
+
     func getUser() -> Bool {
         return UserDefaults.standard.bool(forKey: "authorizedUser")
     }
-    
+
     func removeUser() {
         UserDefaults.standard.removeObject(forKey: "authorizedUser")
     }

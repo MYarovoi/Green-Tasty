@@ -27,22 +27,22 @@ private extension LoginValidator {
         if value.isEmpty {
             return .emptyEmail
         }
-        
+
         let pattern = "^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
         let isValid = value.range(of: pattern, options: .regularExpression) != nil
-        
+
         if !isValid {
             return .invalidEmail
         }
-        
+
         return nil
     }
-    
+
     func validatePassword(_ value: String) -> AuthValidationError? {
         if value.isEmpty {
             return .emptyPassword
         }
-        
+
         return nil
     }
 }

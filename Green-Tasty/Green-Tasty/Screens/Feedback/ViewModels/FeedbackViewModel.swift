@@ -13,7 +13,7 @@ import Observation
 final class FeedbackViewModel {
     private let feedbackManager: FeedbackManagerProtocol
     let coordinator: AppCoordinator
-    
+
     let reservationId: String
     let reservationStatus: String
     let locationId: String?
@@ -21,13 +21,13 @@ final class FeedbackViewModel {
     var cuisineFeedbackId: String?
     
     var selectedTab: CommentSelection = .service
-    
+
     var serviceRating: Int = 0
     var serviceComment: String = ""
-    
+
     var cuisineRating: Int = 0
     var cuisineComment: String = ""
-    
+
     var isLoading: Bool = false
     var submitMessage: String?
     var errorMessage: String?
@@ -39,7 +39,7 @@ final class FeedbackViewModel {
     private var hasExistingFeedback: Bool {
         serviceFeedbackId != nil || cuisineFeedbackId != nil
     }
-    
+
     init(
         feedbackManager: FeedbackManagerProtocol,
         coordinator: AppCoordinator,
@@ -57,11 +57,11 @@ final class FeedbackViewModel {
         self.serviceFeedbackId = serviceFeedbackId
         self.cuisineFeedbackId = cuisineFeedbackId
     }
-    
+
     func onAppear() async {
         isLoading = true
         defer { isLoading = false }
-        
+
         do {
             let feedbacks = try await feedbackManager.getFeedbacks(reservationId: reservationId)
             
@@ -83,7 +83,7 @@ final class FeedbackViewModel {
             print("DEBUG: Failed to load feedbacks: \(error)")
         }
     }
-    
+
     func updateRating(_ value: Int, for tab: CommentSelection) {
         switch tab {
         case .service:
@@ -92,12 +92,13 @@ final class FeedbackViewModel {
             cuisineRating = value
         }
     }
-    
+
     func submitFeedback() async {
         guard serviceRating > 0 || cuisineRating > 0 else {
             submitMessage = "Please rate at least one category"
             return
         }
+
         do {
             if serviceRating > 0 {
                 if let serviceFeedbackId {

@@ -9,11 +9,11 @@ import SwiftUI
 
 struct AvailableTablesView: View {
     let viewModel: CheckTablesViewModel
-    
+
     var body: some View {
         VStack(alignment: .leading) {
             Text("^[\(viewModel.availableTables.count) table](inflect: true) available")
-            
+
             content
         }
         .frame(maxWidth: .infinity)
@@ -22,7 +22,7 @@ struct AvailableTablesView: View {
     }
 }
 
-//MARK: - Private UI components
+// MARK: - Private UI components
 private extension AvailableTablesView {
     @ViewBuilder
     var content: some View {
@@ -42,5 +42,5 @@ private extension AvailableTablesView {
 }
 
 #Preview {
-    AvailableTablesView(viewModel: CheckTablesViewModel(restaurantManager: MOCK_RestaurantManager(), coordinator: AppCoordinator()))
+    AvailableTablesView(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()))
 }

@@ -9,9 +9,9 @@ import SwiftUI
 
 struct VerificationCodeView: View {
     private typealias UI = LayoutConstants.Authentication
-    
+
     @State var viewModel: VerificationCodeViewModel
-    
+
     var body: some View {
         ScrollView {
             content
@@ -26,7 +26,7 @@ struct VerificationCodeView: View {
             viewModel.onDisappear()
         }
     }
-    
+
     private var content: some View {
         VStack(alignment: .leading, spacing: UI.contentSpacing) {
             header
@@ -41,7 +41,7 @@ struct VerificationCodeView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.isCodeExpired)
         .animation(.easeInOut(duration: 0.2), value: viewModel.generalErrorMessage)
     }
-    
+
     private var header: some View {
         HStack(spacing: UI.headerSpacing) {
             Image("GreenTastyLogo")
@@ -51,15 +51,15 @@ struct VerificationCodeView: View {
                     width: UI.logoSize,
                     height: UI.logoSize
                 )
-            
+
             Spacer()
-            
+
             Text("Enter Verification Code")
                 .font(.custom("Poppins-Regular", size: UI.headerTitleFontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
-            
+
             Spacer()
-            
+
             Color.clear
                 .frame(
                     width: UI.logoSize,
@@ -67,13 +67,13 @@ struct VerificationCodeView: View {
                 )
         }
     }
-    
+
     private var descriptionText: some View {
         Text(viewModel.descriptionText)
             .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
             .foregroundStyle(Color("NeutralNeutral 900"))
     }
-    
+
     private var codeField: some View {
         ValidatedTextField(
             title: "Verification Code",
@@ -86,14 +86,14 @@ struct VerificationCodeView: View {
             viewModel.clearErrorIfNeeded()
         }
     }
-    
+
     @ViewBuilder
     private var resendSection: some View {
         if viewModel.isCodeExpired {
             HStack(spacing: UI.accountRowSpacing) {
                 Text("Not received yet?")
                     .foregroundStyle(Color("NeutralNeutral 900"))
-                
+
                 Button("Resend") {
                     viewModel.resendTapped()
                 }
@@ -106,19 +106,19 @@ struct VerificationCodeView: View {
                 .foregroundStyle(Color("NeutralNeutral 400"))
         }
     }
-    
+
     private var continueButton: some View {
         ConfirmationButton(title: "Continue") {
             viewModel.continueTapped()
         }
         .padding(.top, UI.buttonTopPadding)
     }
-    
+
     private var footer: some View {
         HStack(spacing: UI.accountRowSpacing) {
             Text("Already have an account?")
                 .foregroundStyle(Color("NeutralNeutral 900"))
-            
+
             Button("Login") {
                 viewModel.loginTapped()
             }
@@ -128,12 +128,11 @@ struct VerificationCodeView: View {
     }
 }
 
-
 #Preview("Default") {
     VerificationCodeView(
         viewModel: VerificationCodeViewModel(
             email: "username@domain.com",
-            authManager: MOCK_AuthManager(),
+            authManager: MockAuthManager(),
             authCoordinator: AuthCoordinator()
         )
     )
@@ -142,13 +141,13 @@ struct VerificationCodeView: View {
 #Preview("Expired") {
     let viewModel = VerificationCodeViewModel(
         email: "username@domain.com",
-        authManager: MOCK_AuthManager(),
+        authManager: MockAuthManager(),
         authCoordinator: AuthCoordinator()
     )
     viewModel.code = "5LFrgbT6dP89"
     viewModel.showValidation = true
     viewModel.generalErrorMessage = "The verification code has expired"
     viewModel.isCodeExpired = true
-    
+
     return VerificationCodeView(viewModel: viewModel)
 }

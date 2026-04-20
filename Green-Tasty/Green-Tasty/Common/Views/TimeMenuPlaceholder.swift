@@ -9,11 +9,11 @@ import SwiftUI
 
 struct TimeMenuPlaceholder: View {
     private typealias UI = LayoutConstants
-    
+
     var lable: String
     var isExpanded: Bool
     let action: () -> Void
-    
+
     var body: some View {
         Button {
             action()
@@ -22,12 +22,12 @@ struct TimeMenuPlaceholder: View {
                 Image("Clock")
                     .resizable()
                     .frame(width: UI.cellImageSize, height: UI.cellImageSize)
-                
+
                 Text(lable)
                     .font(.custom("Poppins-Light", size: UI.fontSize))
-                
+
                 Spacer()
-                
+
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
             }
             .padding(.horizontal)

@@ -19,15 +19,15 @@ enum AuthValidationError: LocalizedError, Equatable {
     case emptyEmail
     case invalidEmail
     case emptyPassword
-    
+
     case emptyFirstName
     case invalidFirstName
     case emptyLastName
     case invalidLastName
-    
+
     case emptyConfirmPassword
     case passwordsDoNotMatch
-    
+
     var errorDescription: String? {
         switch self {
         case .emptyEmail:
@@ -36,17 +36,17 @@ enum AuthValidationError: LocalizedError, Equatable {
             return "Invalid email address. Please ensure it follows the format: username@domain.com"
         case .emptyPassword:
             return "Password is required. Please enter your password to continue."
-            
+
         case .emptyFirstName:
             return "First name is required. Please enter your first name to continue."
         case .invalidFirstName:
             return "First name must be up to 50 characters. Only Latin letters, hyphens, and apostrophes are allowed."
-            
+
         case .emptyLastName:
             return "Last name is required. Please enter your last name to continue."
         case .invalidLastName:
             return "Last name must be up to 50 characters. Only Latin letters, hyphens, and apostrophes are allowed."
-            
+
         case .emptyConfirmPassword:
             return "Confirm password is required."
         case .passwordsDoNotMatch:
@@ -64,14 +64,14 @@ protocol AuthValidationProviding {
 
 extension AuthValidationProviding {
     func passwordRules(for password: String) -> [PasswordRule] { [] }
-    
+
     func isPasswordValid(_ password: String) -> Bool {
         passwordRules(for: password).allSatisfy(\.isValid)
     }
-    
+
     func passwordStrengthText(for password: String) -> String {
         let score = passwordRules(for: password).filter(\.isValid).count
-        
+
         switch score {
         case 0...2:
             return "Weak"
