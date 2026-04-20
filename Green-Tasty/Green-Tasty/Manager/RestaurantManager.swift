@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol RestaurantManagerProtocol {
     func getListOfLocations() async throws -> [Location]
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse
