@@ -117,7 +117,7 @@ struct GiveFeedbackView: View {
 private struct GiveFeedbackViewPreviewContainer: View {
     @State private var viewModel: FeedbackViewModel = {
         let viewModel = FeedbackViewModel(
-            feedbackManager: MOCK_FeedbackManager(),
+            feedbackManager: MockFeedbackManager(),
             coordinator: AppCoordinator(),
             reservationId: "672846d5c951184d705b65d7",
             reservationStatus: "FINISHED",

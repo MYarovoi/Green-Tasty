@@ -37,7 +37,7 @@ struct ReviewCell: View {
 
 private extension ReviewCell {
     private var image: some View {
-        AsyncImage(url: URL(string: review.userAvatarUrl)) { phase in
+        AsyncImage(url: URL(string: review.userAvatarUrl ?? "")) { phase in
             switch phase {
             case .empty:
                 ProgressView()
@@ -63,7 +63,7 @@ private extension ReviewCell {
 
     private var userInfo: some View {
         VStack(alignment: .leading, spacing: UI.ReviewCell.spacing) {
-            Text(review.userName)
+            Text(review.userName ?? "Anonymous")
                 .font(.custom("Poppins-Medium", size: UI.fontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
 

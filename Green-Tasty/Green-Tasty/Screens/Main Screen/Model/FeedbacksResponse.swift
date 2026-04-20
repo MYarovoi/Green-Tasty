@@ -27,8 +27,8 @@ struct Feedback: Codable, Identifiable {
     let id: String
     let rate: Int
     let comment: String
-    let userName: String
-    let userAvatarUrl: String
+    let userName: String?
+    let userAvatarUrl: String?
     let date: String
     let type: String
     let locationId: String

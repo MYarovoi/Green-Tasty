@@ -187,7 +187,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
 
     private func performFetchProfileRequest(accessToken: String) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile")
-        print("FETCH PROFILE URL:", url.absoluteString)
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "GET"
@@ -202,7 +201,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
         accessToken: String
     ) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile")
-        print("UPDATE PROFILE URL:", url.absoluteString)
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "PUT"
@@ -210,8 +208,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         urlRequest.httpBody = try encoder.encode(request)
-
-        print("UPDATE PROFILE BODY:", String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil")
 
         return try await URLSession.shared.data(for: urlRequest)
     }
@@ -221,7 +217,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
         accessToken: String
     ) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile/change-password")
-        print("CHANGE PASSWORD URL:", url.absoluteString)
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
@@ -229,8 +224,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         urlRequest.httpBody = try encoder.encode(request)
-
-        print("CHANGE PASSWORD BODY:", String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil")
 
         return try await URLSession.shared.data(for: urlRequest)
     }
@@ -246,7 +239,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
                 URLQueryItem(name: "contentType", value: contentType)
             ]
         )
-        print("UPLOAD PHOTO URL:", url.absoluteString)
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
@@ -254,9 +246,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         urlRequest.httpBody = data
-
-        print("UPLOAD PHOTO SIZE:", data.count)
-        print("UPLOAD PHOTO CONTENT TYPE:", contentType)
 
         return try await URLSession.shared.data(for: urlRequest)
     }
@@ -297,10 +286,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
     private func handlePhotoUploadResponse(data: Data, response: URLResponse) throws -> UploadPhotoResponse {
         let httpResponse = try validatedHTTPResponse(response)
 
-        print("UPLOAD PHOTO STATUS:", httpResponse.statusCode)
-        print("UPLOAD PHOTO HEADERS:", httpResponse.allHeaderFields)
-        print("UPLOAD PHOTO RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
-
         switch httpResponse.statusCode {
         case 200...299:
             if data.isEmpty {
@@ -324,8 +309,6 @@ final class LiveProfileManager: ProfileManagerProtocol {
         let httpResponse = try validatedHTTPResponse(response)
 
         print("FETCH PROFILE STATUS:", httpResponse.statusCode)
-        print("FETCH PROFILE HEADERS:", httpResponse.allHeaderFields)
-        print("FETCH PROFILE RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
 
         switch httpResponse.statusCode {
         case 200...299:

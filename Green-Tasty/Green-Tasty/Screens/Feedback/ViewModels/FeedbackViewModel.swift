@@ -66,13 +66,13 @@ final class FeedbackViewModel {
             let feedbacks = try await feedbackManager.getFeedbacks(reservationId: reservationId)
             
             
-            if let serviceFeedback = feedbacks.first(where: { $0.type == FeedbackType.service.rawValue }) {
+            if let serviceFeedback = feedbacks.first(where: { $0.type == CommentSelection.service.rawValue }) {
                 serviceFeedbackId = serviceFeedback.id
                 serviceRating = serviceFeedback.rate
                 serviceComment = serviceFeedback.comment ?? ""
             }
 
-            if let cuisineFeedback = feedbacks.first(where: { $0.type == FeedbackType.cuisine.rawValue }) {
+            if let cuisineFeedback = feedbacks.first(where: { $0.type == CommentSelection.cuisine.rawValue }) {
                 cuisineFeedbackId = cuisineFeedback.id
                 cuisineRating = cuisineFeedback.rate
                 cuisineComment = cuisineFeedback.comment ?? ""
@@ -117,10 +117,10 @@ final class FeedbackViewModel {
                     let request = FeedbackRequest(
                         reservationId: reservationId,
                         reservationStatus: reservationStatus,
-                        type: FeedbackType.service.rawValue,
+                        type: CommentSelection.service.rawValue,
                         rating: serviceRating,
                         comment: serviceComment.nilIfBlank,
-                        locationId: nil
+                        locationId: locationId
                     )
                     
                     let createdFeedback = try await feedbackManager.createFeedback(request)
@@ -145,7 +145,7 @@ final class FeedbackViewModel {
                     let request = FeedbackRequest(
                         reservationId: reservationId,
                         reservationStatus: reservationStatus,
-                        type: FeedbackType.cuisine.rawValue,
+                        type: CommentSelection.cuisine.rawValue,
                         rating: cuisineRating,
                         comment: cuisineComment.nilIfBlank,
                         locationId: locationId

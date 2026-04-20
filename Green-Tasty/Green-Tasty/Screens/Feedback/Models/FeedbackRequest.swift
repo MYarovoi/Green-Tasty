@@ -7,11 +7,6 @@
 
 import Foundation
 
-enum FeedbackType: String, Codable, Hashable {
-    case service = "SERVICE"
-    case cuisine = "CUISINE"
-}
-
 struct FeedbackRequest: Encodable, Hashable {
     let reservationId: String
     let reservationStatus: String

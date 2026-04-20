@@ -30,7 +30,7 @@ enum FeedbackRequestError: LocalizedError {
     }
 }
 
-final class MOCK_FeedbackManager: FeedbackManagerProtocol {
+final class MockFeedbackManager: FeedbackManagerProtocol {
     func getFeedbacks(reservationId: String) async throws -> [ReservationFeedbackResponse] {
         _ = reservationId
         return []
@@ -55,7 +55,7 @@ final class MOCK_FeedbackManager: FeedbackManagerProtocol {
             reservationId: request.reservationId,
             locationId: nil,
             dishId: nil,
-            type: FeedbackType.service.rawValue,
+            type: CommentSelection.service.rawValue,
             rate: request.rating ?? 0,
             comment: request.comment,
             date: ISO8601DateFormatter().string(from: Date())
@@ -63,7 +63,7 @@ final class MOCK_FeedbackManager: FeedbackManagerProtocol {
     }
 }
 
-final class LIVE_FeedbackManager: FeedbackManagerProtocol {
+final class LiveFeedbackManager: FeedbackManagerProtocol {
     private let baseURL = "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api"
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
@@ -148,7 +148,7 @@ private struct MessageOnlyApiResponseWrapper: Decodable {
 
 private struct EmptyData: Decodable {}
 
-private extension LIVE_FeedbackManager {
+private extension LiveFeedbackManager {
     func authorizedRequest(
         path: String,
         method: String,
@@ -166,7 +166,7 @@ private extension LIVE_FeedbackManager {
         )
         
         if let httpResponse = firstAttempt.1 as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 500 {
             try await sessionManager.refreshToken()
             
             guard let newAccessToken = sessionManager.token?.accessToken else {

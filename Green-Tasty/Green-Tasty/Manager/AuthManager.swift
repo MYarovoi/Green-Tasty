@@ -99,7 +99,6 @@ final class LiveAuthManager: AuthManagerProtocol {
 
     func signIn(request: SignInRequest) async throws -> SignInResponse {
         let url = try makeURL(path: "/auth/signin")
-        print("SIGN IN URL:", url.absoluteString)
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"

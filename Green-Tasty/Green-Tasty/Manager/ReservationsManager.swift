@@ -36,7 +36,7 @@ final class MockReservationsManager: ReservationsManagerProtocol {
 
     func cancelReservation(id: String) async throws {
         guard let index = mockReservations.firstIndex(where: { $0.reservationId == id }) else {
-            throw NSError(domain: "MOCK_ReservationsManager", code: 404)
+            throw NSError(domain: "MockReservationsManager", code: 404)
         }
 
         let currentReservation = mockReservations[index]
@@ -60,11 +60,11 @@ final class MockReservationsManager: ReservationsManagerProtocol {
 
     func editReservation(_ reservation: ReservationItem) async throws -> ReservationItem {
         guard reservation.guestsNumber > 0 else {
-            throw NSError(domain: "MOCK_ReservationsManager", code: 400)
+            throw NSError(domain: "MockReservationsManager", code: 400)
         }
 
         guard let index = mockReservations.firstIndex(where: { $0.reservationId == reservation.reservationId }) else {
-            throw NSError(domain: "MOCK_ReservationsManager", code: 404)
+            throw NSError(domain: "MockReservationsManager", code: 404)
         }
 
         mockReservations[index] = reservation

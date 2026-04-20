@@ -153,8 +153,8 @@ private extension ReservationsView {
         viewModel: ReservationsViewModel(
             coordinator: AppCoordinator(),
             reservationsManager: MockReservationsManager(),
-            restaurantManager: MOCK_RestaurantManager(),
-            feedbackManager: MOCK_FeedbackManager()
+            restaurantManager: MockRestaurantManager(),
+            feedbackManager: MockFeedbackManager()
         )
     )
 }

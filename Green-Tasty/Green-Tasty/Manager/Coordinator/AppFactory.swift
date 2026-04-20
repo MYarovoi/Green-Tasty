@@ -122,7 +122,7 @@ struct AppFactory {
                     restaurantManager: LiveRestaurantManager()
                 ),
                 restaurantManager: LiveRestaurantManager(),
-                feedbackManager: LIVE_FeedbackManager(sessionManager: sessionManager)
+                feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
             ),
             sessionManager: sessionManager
         )
@@ -160,7 +160,7 @@ struct AppFactory {
         cuisineFeedbackId: String?
     ) -> some View {
         let viewModel = FeedbackViewModel(
-            feedbackManager: LIVE_FeedbackManager(sessionManager: sessionManager),
+            feedbackManager: LiveFeedbackManager(sessionManager: sessionManager),
             coordinator: coordinator,
             reservationId: reservationId,
             reservationStatus: reservationStatus,
@@ -180,7 +180,7 @@ struct AppFactory {
                 restaurantManager: LiveRestaurantManager()
             ),
             restaurantManager: LiveRestaurantManager(),
-            feedbackManager: LIVE_FeedbackManager(sessionManager: sessionManager)
+            feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
         )
 
         return ReservationsView(viewModel: viewModel)
