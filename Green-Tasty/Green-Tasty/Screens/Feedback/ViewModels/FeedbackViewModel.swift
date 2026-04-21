@@ -64,8 +64,7 @@ final class FeedbackViewModel {
 
         do {
             let feedbacks = try await feedbackManager.getFeedbacks(reservationId: reservationId)
-            
-            
+                        
             if let serviceFeedback = feedbacks.first(where: { $0.type == CommentSelection.service.rawValue }) {
                 serviceFeedbackId = serviceFeedback.id
                 serviceRating = serviceFeedback.rate
@@ -100,66 +99,72 @@ final class FeedbackViewModel {
         }
 
         do {
-            if serviceRating > 0 {
-                if let serviceFeedbackId {
-                    let request = FeedbackUpdateRequest(
-                        reservationId: reservationId,
-                        reservationStatus: reservationStatus,
-                        rating: serviceRating,
-                        comment: serviceComment.nilIfBlank
-                    )
-                    
-                    _ = try await feedbackManager.updateFeedback(
-                        feedbackId: serviceFeedbackId,
-                        request: request
-                    )
-                } else {
-                    let request = FeedbackRequest(
-                        reservationId: reservationId,
-                        reservationStatus: reservationStatus,
-                        type: CommentSelection.service.rawValue,
-                        rating: serviceRating,
-                        comment: serviceComment.nilIfBlank,
-                        locationId: locationId
-                    )
-                    
-                    let createdFeedback = try await feedbackManager.createFeedback(request)
-                    serviceFeedbackId = createdFeedback.id
-                }
-            }
-            
-            if cuisineRating > 0 {
-                if let cuisineFeedbackId {
-                    let request = FeedbackUpdateRequest(
-                        reservationId: reservationId,
-                        reservationStatus: reservationStatus,
-                        rating: cuisineRating,
-                        comment: cuisineComment.nilIfBlank
-                    )
-                    
-                    _ = try await feedbackManager.updateFeedback(
-                        feedbackId: cuisineFeedbackId,
-                        request: request
-                    )
-                } else {
-                    let request = FeedbackRequest(
-                        reservationId: reservationId,
-                        reservationStatus: reservationStatus,
-                        type: CommentSelection.cuisine.rawValue,
-                        rating: cuisineRating,
-                        comment: cuisineComment.nilIfBlank,
-                        locationId: locationId
-                    )
-                    
-                    let createdFeedback = try await feedbackManager.createFeedback(request)
-                    cuisineFeedbackId = createdFeedback.id
-                }
-            }
-            
+            try await submitServiceFeedbackIfNeeded()
+            try await submitCuisineFeedbackIfNeeded()
             coordinator.dismissSheet()
         } catch {
             errorMessage = error.localizedDescription
             print("DEBUG: Failed to submit feedback: \(error)")
+        }
+    }
+
+    private func submitServiceFeedbackIfNeeded() async throws {
+        guard serviceRating > 0 else { return }
+
+        if let serviceFeedbackId {
+            let request = FeedbackUpdateRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                rating: serviceRating,
+                comment: serviceComment.nilIfBlank
+            )
+
+            _ = try await feedbackManager.updateFeedback(
+                feedbackId: serviceFeedbackId,
+                request: request
+            )
+        } else {
+            let request = FeedbackRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                type: CommentSelection.service.rawValue,
+                rating: serviceRating,
+                comment: serviceComment.nilIfBlank,
+                locationId: locationId
+            )
+
+            let createdFeedback = try await feedbackManager.createFeedback(request)
+            serviceFeedbackId = createdFeedback.id
+        }
+    }
+
+    private func submitCuisineFeedbackIfNeeded() async throws {
+        guard cuisineRating > 0 else { return }
+
+        if let cuisineFeedbackId {
+            let request = FeedbackUpdateRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                rating: cuisineRating,
+                comment: cuisineComment.nilIfBlank
+            )
+
+            _ = try await feedbackManager.updateFeedback(
+                feedbackId: cuisineFeedbackId,
+                request: request
+            )
+        } else {
+            let request = FeedbackRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                type: CommentSelection.cuisine.rawValue,
+                rating: cuisineRating,
+                comment: cuisineComment.nilIfBlank,
+                locationId: locationId
+            )
+
+            let createdFeedback = try await feedbackManager.createFeedback(request)
+            cuisineFeedbackId = createdFeedback.id
         }
     }
 }
