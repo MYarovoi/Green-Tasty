@@ -41,9 +41,21 @@ struct AppFactory {
 
         case .reservationSuccess(let bookingResponse, let viewModel):
             makeConfirmationView(with: bookingResponse, viewModel: viewModel)
-
-        case .giveFeedback(let reservationId, let secretCode):
-            makeGiveFeedbackView(reservationId: reservationId, secretCode: secretCode)
+            
+        case .giveFeedback(
+            let reservationId,
+            let reservationStatus,
+            let locationId,
+            let serviceFeedbackId,
+            let cuisineFeedbackId
+        ):
+            makeGiveFeedbackView(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                locationId: locationId,
+                serviceFeedbackId: serviceFeedbackId,
+                cuisineFeedbackId: cuisineFeedbackId
+            )
 
         case .reservations:
             makeReservationsView()
@@ -109,7 +121,8 @@ struct AppFactory {
                     sessionManager: sessionManager,
                     restaurantManager: LiveRestaurantManager()
                 ),
-                restaurantManager: LiveRestaurantManager()
+                restaurantManager: LiveRestaurantManager(),
+                feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
             ),
             sessionManager: sessionManager
         )
@@ -138,13 +151,22 @@ struct AppFactory {
         let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator, restaurantManager: LiveRestaurantManager())
         return LocationScreen(viewModel: vm, restaurant: location)
     }
-
-    private func makeGiveFeedbackView(reservationId: String, secretCode: String) -> some View {
+    
+    private func makeGiveFeedbackView(
+        reservationId: String,
+        reservationStatus: String,
+        locationId: String?,
+        serviceFeedbackId: String?,
+        cuisineFeedbackId: String?
+    ) -> some View {
         let viewModel = FeedbackViewModel(
-            feedbackManager: MockFeedbackManager(),
+            feedbackManager: LiveFeedbackManager(sessionManager: sessionManager),
             coordinator: coordinator,
             reservationId: reservationId,
-            secretCode: secretCode
+            reservationStatus: reservationStatus,
+            locationId: locationId,
+            serviceFeedbackId: serviceFeedbackId,
+            cuisineFeedbackId: cuisineFeedbackId
         )
 
         return GiveFeedbackView(viewModel: viewModel)
@@ -157,7 +179,8 @@ struct AppFactory {
                 sessionManager: sessionManager,
                 restaurantManager: LiveRestaurantManager()
             ),
-            restaurantManager: LiveRestaurantManager()
+            restaurantManager: LiveRestaurantManager(),
+            feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
         )
 
         return ReservationsView(viewModel: viewModel)

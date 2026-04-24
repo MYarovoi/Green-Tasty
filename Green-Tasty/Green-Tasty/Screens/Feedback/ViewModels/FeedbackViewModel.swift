@@ -15,11 +15,12 @@ final class FeedbackViewModel {
     let coordinator: AppCoordinator
 
     let reservationId: String
-    let secretCode: String
-
+    let reservationStatus: String
+    let locationId: String?
+    var serviceFeedbackId: String?
+    var cuisineFeedbackId: String?
+    
     var selectedTab: CommentSelection = .service
-
-    var visitorFeedback: VisitorFeedbackResponse?
 
     var serviceRating: Int = 0
     var serviceComment: String = ""
@@ -29,33 +30,56 @@ final class FeedbackViewModel {
 
     var isLoading: Bool = false
     var submitMessage: String?
+    var errorMessage: String?
+
+    var submitButtonTitle: String {
+        hasExistingFeedback ? "Update Feedback" : "Submit Feedback"
+    }
+
+    private var hasExistingFeedback: Bool {
+        serviceFeedbackId != nil || cuisineFeedbackId != nil
+    }
 
     init(
         feedbackManager: FeedbackManagerProtocol,
         coordinator: AppCoordinator,
         reservationId: String,
-        secretCode: String
+        reservationStatus: String,
+        locationId: String?,
+        serviceFeedbackId: String?,
+        cuisineFeedbackId: String?
     ) {
         self.feedbackManager = feedbackManager
         self.coordinator = coordinator
         self.reservationId = reservationId
-        self.secretCode = secretCode
+        self.reservationStatus = reservationStatus
+        self.locationId = locationId
+        self.serviceFeedbackId = serviceFeedbackId
+        self.cuisineFeedbackId = cuisineFeedbackId
     }
 
     func onAppear() async {
-        guard visitorFeedback == nil else { return }
-
         isLoading = true
         defer { isLoading = false }
 
         do {
-            let response = try await feedbackManager.getVisitorFeedback(
-                reservationId: reservationId,
-                secretCode: secretCode
-            )
-            visitorFeedback = response
+            let feedbacks = try await feedbackManager.getFeedbacks(reservationId: reservationId)
+                        
+            if let serviceFeedback = feedbacks.first(where: { $0.type == CommentSelection.service.rawValue }) {
+                serviceFeedbackId = serviceFeedback.id
+                serviceRating = serviceFeedback.rate
+                serviceComment = serviceFeedback.comment ?? ""
+            }
+
+            if let cuisineFeedback = feedbacks.first(where: { $0.type == CommentSelection.cuisine.rawValue }) {
+                cuisineFeedbackId = cuisineFeedback.id
+                cuisineRating = cuisineFeedback.rate
+                cuisineComment = cuisineFeedback.comment ?? ""
+            }
+            
         } catch {
-            print("DEBUG: Failed to load visitor feedback info: \(error)")
+            errorMessage = "Failed to load feedbacks."
+            print("DEBUG: Failed to load feedbacks: \(error)")
         }
     }
 
@@ -69,19 +93,78 @@ final class FeedbackViewModel {
     }
 
     func submitFeedback() async {
-        let request = LeaveFeedbackRequest(
-            reservationId: visitorFeedback?.reservationId ?? reservationId,
-            serviceRating: serviceRating == 0 ? nil : String(serviceRating),
-            serviceComment: serviceComment.nilIfBlank,
-            cuisineRating: cuisineRating == 0 ? nil : String(cuisineRating),
-            cuisineComment: cuisineComment.nilIfBlank
-        )
+        guard serviceRating > 0 || cuisineRating > 0 else {
+            submitMessage = "Please rate at least one category"
+            return
+        }
 
         do {
-            submitMessage = try await feedbackManager.submitFeedback(request)
+            try await submitServiceFeedbackIfNeeded()
+            try await submitCuisineFeedbackIfNeeded()
             coordinator.dismissSheet()
         } catch {
+            errorMessage = error.localizedDescription
             print("DEBUG: Failed to submit feedback: \(error)")
+        }
+    }
+
+    private func submitServiceFeedbackIfNeeded() async throws {
+        guard serviceRating > 0 else { return }
+
+        if let serviceFeedbackId {
+            let request = FeedbackUpdateRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                rating: serviceRating,
+                comment: serviceComment.nilIfBlank
+            )
+
+            _ = try await feedbackManager.updateFeedback(
+                feedbackId: serviceFeedbackId,
+                request: request
+            )
+        } else {
+            let request = FeedbackRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                type: CommentSelection.service.rawValue,
+                rating: serviceRating,
+                comment: serviceComment.nilIfBlank,
+                locationId: locationId
+            )
+
+            let createdFeedback = try await feedbackManager.createFeedback(request)
+            serviceFeedbackId = createdFeedback.id
+        }
+    }
+
+    private func submitCuisineFeedbackIfNeeded() async throws {
+        guard cuisineRating > 0 else { return }
+
+        if let cuisineFeedbackId {
+            let request = FeedbackUpdateRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                rating: cuisineRating,
+                comment: cuisineComment.nilIfBlank
+            )
+
+            _ = try await feedbackManager.updateFeedback(
+                feedbackId: cuisineFeedbackId,
+                request: request
+            )
+        } else {
+            let request = FeedbackRequest(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                type: CommentSelection.cuisine.rawValue,
+                rating: cuisineRating,
+                comment: cuisineComment.nilIfBlank,
+                locationId: locationId
+            )
+
+            let createdFeedback = try await feedbackManager.createFeedback(request)
+            cuisineFeedbackId = createdFeedback.id
         }
     }
 }

@@ -212,7 +212,6 @@ final class ProfileViewModel {
             }
 
             uploadedPhotoURL = resolvedPhotoURL
-            print("PROFILE PHOTO URL:", resolvedPhotoURL ?? "nil")
         } catch {
             print("LOAD PROFILE ERROR:", error.localizedDescription)
         }
