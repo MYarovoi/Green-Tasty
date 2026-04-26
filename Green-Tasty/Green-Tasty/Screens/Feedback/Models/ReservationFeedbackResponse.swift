@@ -15,7 +15,7 @@ struct ReservationFeedbackResponse: Codable, Hashable {
     let type: String
     let rate: Int
     let comment: String?
-    let date: String
+    let date: String?
 }
 
 struct ReservationFeedbackListResponseWrapper: Decodable {

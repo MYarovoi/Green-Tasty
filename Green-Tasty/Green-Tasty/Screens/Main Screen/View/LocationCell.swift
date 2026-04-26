@@ -101,7 +101,7 @@ private extension LocationCell {
                                     totalCapacity: 30,
                                     averageOccupancy: 0.65,
                                     imageUrl: "",
-                                    rating: 4.5,
+                                    stars: 4.5,
                                     timeFrom: "10:00",
                                     timeTo: "18:00"))
 }

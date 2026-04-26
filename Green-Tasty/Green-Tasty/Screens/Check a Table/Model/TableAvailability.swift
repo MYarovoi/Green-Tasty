@@ -10,7 +10,7 @@ import Foundation
 struct TablesResponse: Decodable, Hashable {
     let message: String
     let data: [TableAvailability]
-    let errors: String?
+    let errors: [String: String]?
 }
 
 struct TableAvailability: Codable, Hashable {

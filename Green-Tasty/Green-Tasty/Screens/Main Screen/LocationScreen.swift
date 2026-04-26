@@ -41,7 +41,7 @@ private extension LocationScreen {
 
             Spacer()
 
-            Text(String(format: "%.1f", restaurant.rating))
+            Text(String(format: "%.1f", restaurant.stars ?? 0))
 
             Image(systemName: "star.fill")
                 .font(.system(size: 20))
@@ -124,7 +124,7 @@ private extension LocationScreen {
                                         totalCapacity: 30,
                                         averageOccupancy: 50,
                                         imageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800",
-                                        rating: 5,
+                                        stars: 5,
                                         timeFrom: "10:00",
                                         timeTo: "18:00"))
 }

@@ -12,11 +12,15 @@ struct ReviewCell: View {
 
     let review: Feedback
     private var formattedDate: String {
+        guard let rawDate = review.date, !rawDate.isEmpty else {
+            return ""
+        }
+
         let isoFormatter = ISO8601DateFormatter()
         isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
 
-        guard let date = isoFormatter.date(from: review.date) else {
-            return review.date
+        guard let date = isoFormatter.date(from: rawDate) else {
+            return rawDate
         }
 
         let outputFormatter = DateFormatter()

@@ -34,9 +34,9 @@ final class LocationScreenViewModel {
             case .lowRatedFirst:
                 return feedback1.rate < feedback2.rate
             case .newestFirst:
-                return feedback1.date > feedback2.date
+                return (feedback1.date ?? "") > (feedback2.date ?? "")
             case .oldestFirst:
-                return feedback1.date < feedback2.date
+                return (feedback1.date ?? "") < (feedback2.date ?? "")
             }
         }
     }

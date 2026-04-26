@@ -47,7 +47,7 @@ final class LiveBookingManager: BookingManagerProtocol {
 
             let (data, response) = try await performRequest(with: accessToken, parameter: parameter)
 
-            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 500 {
+            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
                 try await sessionManager.refreshToken()
 
                 guard let newAccessToken = sessionManager.token?.accessToken else { throw URLError(.badServerResponse) }
@@ -76,7 +76,7 @@ final class LiveBookingManager: BookingManagerProtocol {
     }
 
     func cancelReservation(reservationId: String) async throws {
-            guard let url = URL(string: "https://jzg0mqc190.execute-api.eu-west-2.amazonaws.com/dev2/reservations/\(reservationId)") else {
+            guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/reservations/\(reservationId)") else {
                 throw URLError(.badURL)
             }
 
@@ -105,7 +105,7 @@ final class LiveBookingManager: BookingManagerProtocol {
 
 extension LiveBookingManager {
     func performRequest(with token: String, parameter: ReservationParameters) async throws -> (Data, URLResponse) {
-        guard let url = URL(string: "https://jzg0mqc190.execute-api.eu-west-2.amazonaws.com/dev2/bookings/client") else {
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/bookings/client") else {
             throw URLError(.badURL)
         }
 

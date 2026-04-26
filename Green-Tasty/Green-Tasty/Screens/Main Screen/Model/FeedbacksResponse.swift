@@ -9,18 +9,8 @@ import Foundation
 
 struct FeedbacksResponse: Codable {
     let message: String
-    let data: FeedbacksData
-    let errors: String?
-}
-
-struct FeedbacksData: Codable {
-    let content: [Feedback]
-    let totalElements: Int
-    let totalPages: Int
-    let page: Int
-    let size: Int
-    let averageRating: Double
-    let ratingBreakdown: [String: Int]
+    let data: [Feedback]
+    let errors: [String: String]?
 }
 
 struct Feedback: Codable, Identifiable {
@@ -29,7 +19,7 @@ struct Feedback: Codable, Identifiable {
     let comment: String
     let userName: String?
     let userAvatarUrl: String?
-    let date: String
+    let date: String?
     let type: String
     let locationId: String
 }

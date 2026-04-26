@@ -10,7 +10,7 @@ import Foundation
 struct LocationsWithInfo: Codable {
     let message: String
     let data: [Location]
-    let error: String?
+    let errors: [String: String]?
 }
 
 struct Location: Hashable, Identifiable, Codable {
@@ -22,7 +22,7 @@ struct Location: Hashable, Identifiable, Codable {
     let totalCapacity: Int
     let averageOccupancy: Double
     let imageUrl: String
-    let rating: Double
+    let stars: Double?
     let timeFrom: String
     let timeTo: String
 }

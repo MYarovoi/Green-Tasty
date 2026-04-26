@@ -64,7 +64,7 @@ final class MockFeedbackManager: FeedbackManagerProtocol {
 }
 
 final class LiveFeedbackManager: FeedbackManagerProtocol {
-    private let baseURL = "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api"
+    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api"
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
     private let sessionManager: SessionManager
@@ -166,7 +166,7 @@ private extension LiveFeedbackManager {
         )
         
         if let httpResponse = firstAttempt.1 as? HTTPURLResponse,
-           httpResponse.statusCode == 500 {
+           httpResponse.statusCode == 401 {
             try await sessionManager.refreshToken()
             
             guard let newAccessToken = sessionManager.token?.accessToken else {

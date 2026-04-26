@@ -88,11 +88,11 @@ struct ReservationItem: Codable, Hashable, Identifiable {
     }
 
     var shouldShowLeaveFeedbackButton: Bool {
-        displayStatus == .inProgress || displayStatus == .finished
+        reservationStatus == .inProgress || reservationStatus == .finished
     }
 
     var feedbackButtonTitle: String {
-        switch displayStatus {
+        switch reservationStatus {
         case .finished:
             return hasAnyFeedback ? "Update Feedback" : "Leave Feedback"
         case .inProgress:
