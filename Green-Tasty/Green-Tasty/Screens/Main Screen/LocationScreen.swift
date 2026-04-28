@@ -19,6 +19,11 @@ struct LocationScreen: View {
 }
 
 private extension LocationScreen {
+    
+    private var currentRestaurant: Location {
+        viewModel.restaurant ?? restaurant
+    }
+    
     private var backButton: some View {
         HStack {
             Button {
@@ -37,11 +42,11 @@ private extension LocationScreen {
                 .renderingMode(.template)
                 .foregroundStyle(Color("Green200"))
 
-            Text(restaurant.address)
+            Text(currentRestaurant.address)
 
             Spacer()
 
-            Text(String(format: "%.1f", restaurant.stars ?? 0))
+            Text(String(format: "%.1f", currentRestaurant.displayRating))
 
             Image(systemName: "star.fill")
                 .font(.system(size: 20))
@@ -51,7 +56,7 @@ private extension LocationScreen {
         .font(.custom("Poppins-Medium", size: UI.fontSize))
         .foregroundStyle(Color("NeutralNeutral 900"))
 
-        Text(restaurant.description)
+        Text(currentRestaurant.description)
             .font(.custom("Poppins-Light", size: UI.fontSize))
             .foregroundStyle(Color("NeutralNeutral 900"))
             .padding(.vertical)
@@ -59,7 +64,7 @@ private extension LocationScreen {
 
     // TODO: - REFACTOR TO COMPONENT
     private var image: some View {
-        AsyncImage(url: URL(string: restaurant.imageUrl)) { phase in
+        AsyncImage(url: URL(string: currentRestaurant.imageUrl)) { phase in
             switch phase {
             case .empty:
                 ProgressView()
@@ -124,7 +129,8 @@ private extension LocationScreen {
                                         totalCapacity: 30,
                                         averageOccupancy: 50,
                                         imageUrl: "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800",
-                                        stars: 5,
+                                        stars: 4,
+                                        rating: 5,
                                         timeFrom: "10:00",
                                         timeTo: "18:00"))
 }

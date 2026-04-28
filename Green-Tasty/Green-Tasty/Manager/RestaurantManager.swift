@@ -13,9 +13,10 @@ protocol RestaurantManagerProtocol {
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse
     func getListOfPopularDishes() async throws -> [Dish]
     func getListOfLocationsWithInfo() async throws -> [Location]
+    func getLocationDetails(locationId: String) async throws -> Location
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish]
     func getFeedbacks(locationId: String) async throws -> [Feedback]
-    func getMenu() async throws -> [Dish]
+    func getMenu(category: String?) async throws -> [Dish]
 }
 
 final class MockRestaurantManager: RestaurantManagerProtocol {
@@ -89,6 +90,14 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
             return []
         }
     }
+    
+    func getLocationDetails(locationId: String) async throws -> Location {
+        guard let location = try await getListOfLocationsWithInfo().first(where: { $0.id == locationId }) else {
+            throw URLError(.badServerResponse)
+        }
+
+        return location
+    }
 
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
         guard let url = Bundle.main.url(forResource: "special_dishes_mock", withExtension: "json") else {
@@ -127,7 +136,7 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
         }
     }
 
-    func getMenu() async throws -> [Dish] {
+    func getMenu(category: String?) async throws -> [Dish] {
         guard let url = Bundle.main.url(forResource: "MenuFile", withExtension: "json") else {
             fatalError("JSON file not found")
         }
@@ -136,7 +145,10 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
             let data = try Data(contentsOf: url)
 
             if let response = try? JSONDecoder().decode(DishList.self, from: data) {
-                return response.data
+                guard let category else {
+                    return response.data
+                }
+                return response.data.filter { $0.category == category }
             }
 
             print("DEBUG: Unable to decode dishes")
@@ -302,6 +314,42 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
             throw error
         }
     }
+    
+    func getLocationDetails(locationId: String) async throws -> Location {
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/locations/\(locationId)") else {
+            throw URLError(.badURL)
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        let (data, response) = try await authorizedData(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Location details error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+
+        do {
+            let decodedResponse = try JSONDecoder().decode(LocationDetailsResponse.self, from: data)
+
+            if let errors = decodedResponse.errors, !errors.isEmpty {
+                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
+            }
+
+            return decodedResponse.data
+        } catch {
+            print("DEBUG: Location details decoding error: \(error)")
+            throw error
+        }
+    }
 
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
         guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/locations/\(locationId)/speciality-dishes") else { throw URLError(.badURL) }
@@ -377,9 +425,23 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         }
     }
 
-    func getMenu() async throws -> [Dish] {
-        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/menu") else { throw URLError(.badURL) }
-
+    func getMenu(category: String?) async throws -> [Dish] {
+        guard var components = URLComponents(
+            string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/menu"
+        ) else {
+            throw URLError(.badURL)
+        }
+        
+        if let category {
+            components.queryItems = [
+                URLQueryItem(name: "category", value: category)
+            ]
+        }
+        
+        guard let url = components.url else {
+            throw URLError(.badURL)
+        }
+        
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
