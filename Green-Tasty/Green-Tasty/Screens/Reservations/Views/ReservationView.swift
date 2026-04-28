@@ -46,27 +46,6 @@ struct ReservationsView: View {
             } message: { _ in
                 Text("Are you sure you want to delete your reservation?")
             }
-            .sheet(
-                item: Binding(
-                    get: { viewModel.reservationToEdit },
-                    set: { newValue in
-                        viewModel.reservationToEdit = newValue
-                    }
-                )
-            ) { reservation in
-                EditReservationView(
-                    reservation: reservation,
-                    restaurantManager: viewModel.restaurantManager,
-                    onSave: { updatedReservation in
-                        Task {
-                            await viewModel.saveEditedReservation(updatedReservation)
-                        }
-                    },
-                    onClose: {
-                        viewModel.reservationToEdit = nil
-                    }
-                )
-            }
     }
 }
 
@@ -153,7 +132,6 @@ private extension ReservationsView {
         viewModel: ReservationsViewModel(
             coordinator: AppCoordinator(),
             reservationsManager: MockReservationsManager(),
-            restaurantManager: MockRestaurantManager(),
             feedbackManager: MockFeedbackManager()
         )
     )

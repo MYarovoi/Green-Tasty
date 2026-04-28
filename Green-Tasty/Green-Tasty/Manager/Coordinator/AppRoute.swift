@@ -24,6 +24,7 @@ enum AppRoute: Hashable {
         serviceFeedbackId: String?,
         cuisineFeedbackId: String?
     )
+    case editReservation(reservation: ReservationItem)
     case dishInfo(dish: Dish)
     case reservations
     case profile

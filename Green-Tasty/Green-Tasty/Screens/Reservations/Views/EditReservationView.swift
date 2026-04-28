@@ -10,23 +10,7 @@ import SwiftUI
 struct EditReservationView: View {
     private typealias UI = LayoutConstants
 
-    @State private var viewModel: EditReservationViewModel
-
-    init(
-        reservation: ReservationItem,
-        restaurantManager: RestaurantManagerProtocol,
-        onSave: @escaping (ReservationItem) -> Void,
-        onClose: @escaping () -> Void
-    ) {
-        _viewModel = State(
-            initialValue: EditReservationViewModel(
-                reservation: reservation,
-                restaurantManager: restaurantManager,
-                onSave: onSave,
-                onClose: onClose
-            )
-        )
-    }
+    @State var viewModel: EditReservationViewModel
 
     var body: some View {
         screen
@@ -132,7 +116,9 @@ private extension EditReservationView {
             .scrollIndicators(.hidden)
 
             ConfirmationButton(title: "Save Changes") {
-                viewModel.saveChanges()
+                Task {
+                    await viewModel.saveChanges()
+                }
             }
             .padding()
             .background(Color("NeutralNeutral 100"))

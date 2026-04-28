@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 @Observable
 final class EditReservationViewModel {
     let reservation: ReservationItem
@@ -22,15 +23,15 @@ final class EditReservationViewModel {
     var isLoadingCapacity: Bool = false
 
     private let restaurantManager: RestaurantManagerProtocol
+    private let reservationsManager: ReservationsManagerProtocol
+    private let coordinator: AppCoordinator
     private var guestCountValue: Int
-    private let onSave: (ReservationItem) -> Void
-    private let onClose: () -> Void
 
     init(
         reservation: ReservationItem,
         restaurantManager: RestaurantManagerProtocol,
-        onSave: @escaping (ReservationItem) -> Void,
-        onClose: @escaping () -> Void,
+        reservationsManager: ReservationsManagerProtocol,
+        coordinator: AppCoordinator,
         availableTime: [String]? = nil,
         maxGuests: Int? = nil
     ) {
@@ -39,12 +40,12 @@ final class EditReservationViewModel {
 
         self.reservation = reservation
         self.restaurantManager = restaurantManager
+        self.reservationsManager = reservationsManager
+        self.coordinator = coordinator
         self.timeFrom = reservation.timeFrom
         self.timeTo = reservation.timeTo
         self.guestCountValue = reservation.guestsNumber
         self.maxGuests = max(resolvedMaxGuests, reservation.guestsNumber)
-        self.onSave = onSave
-        self.onClose = onClose
         self.availableTime = Array(
             Set(resolvedAvailableTime + [reservation.timeFrom, reservation.timeTo])
         ).sorted()
@@ -109,12 +110,18 @@ extension EditReservationViewModel: GuestsPickerProtocol {
         guestCountValue -= 1
     }
 
-    func saveChanges() {
+    func saveChanges() async {
         guard timeFrom < timeTo else { return }
-        onSave(updatedReservation)
+
+        do {
+            _ = try await reservationsManager.editReservation(updatedReservation)
+            coordinator.dismissSheet()
+        } catch {
+            print("DEBUG: Failed to update reservation: \(error)")
+        }
     }
 
     func close() {
-        onClose()
+        coordinator.dismissSheet()
     }
 }
