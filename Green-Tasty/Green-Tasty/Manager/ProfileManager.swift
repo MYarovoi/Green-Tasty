@@ -75,7 +75,7 @@ final class MockProfileManager: ProfileManagerProtocol {
 }
 
 final class LiveProfileManager: ProfileManagerProtocol {
-    private let baseURL = "https://ejd67tq0ba.execute-api.eu-west-2.amazonaws.com/api"
+    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api"
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     private let sessionManager: SessionManager
@@ -233,21 +233,50 @@ final class LiveProfileManager: ProfileManagerProtocol {
         contentType: String,
         accessToken: String
     ) async throws -> (Data, URLResponse) {
-        let url = try makeURL(
-            path: "/profile/photo",
-            queryItems: [
-                URLQueryItem(name: "contentType", value: contentType)
-            ]
-        )
+        let boundary = UUID().uuidString
+        let url = try makeURL(path: "/profile/photo")
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
-        urlRequest.setValue(contentType, forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-        urlRequest.httpBody = data
+        urlRequest.httpBody = makeMultipartBody(
+            data: data,
+            boundary: boundary,
+            fileName: "profile-photo.\(fileExtension(for: contentType))",
+            contentType: contentType
+        )
 
         return try await URLSession.shared.data(for: urlRequest)
+    }
+    
+    private func makeMultipartBody(
+        data: Data,
+        boundary: String,
+        fileName: String,
+        contentType: String
+    ) -> Data {
+        var body = Data()
+        let lineBreak = "\r\n"
+
+        body.append(Data("--\(boundary)\(lineBreak)".utf8))
+        body.append(Data("Content-Disposition: form-data; name=\"file\"; filename=\"\(fileName)\"\(lineBreak)".utf8))
+        body.append(Data("Content-Type: \(contentType)\(lineBreak)\(lineBreak)".utf8))
+        body.append(data)
+        body.append(Data(lineBreak.utf8))
+        body.append(Data("--\(boundary)--\(lineBreak)".utf8))
+
+        return body
+    }
+
+    private func fileExtension(for contentType: String) -> String {
+        switch contentType {
+        case "image/png":
+            return "png"
+        default:
+            return "jpg"
+        }
     }
 
     private func makeURL(path: String, queryItems: [URLQueryItem] = []) throws -> URL {

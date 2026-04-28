@@ -110,18 +110,18 @@ struct AppFactory {
 
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
-            homeViewModel: MainScreenViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager()),
+            homeViewModel: MainScreenViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)),
             bookingViewModel: CheckTablesViewModel(
-                restaurantManager: LiveRestaurantManager(),
+                restaurantManager: LiveRestaurantManager(sessionManager: sessionManager),
                 coordinator: coordinator
             ),
             reservationsViewModel: ReservationsViewModel(
                 coordinator: coordinator,
                 reservationsManager: LiveReservationsManager(
                     sessionManager: sessionManager,
-                    restaurantManager: LiveRestaurantManager()
+                    restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)
                 ),
-                restaurantManager: LiveRestaurantManager(),
+                restaurantManager: LiveRestaurantManager(sessionManager: sessionManager),
                 feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
             ),
             sessionManager: sessionManager
@@ -143,12 +143,12 @@ struct AppFactory {
     }
 
     private func makeMenuView() -> some View {
-        let vm = MenuViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager())
+        let vm = MenuViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager(sessionManager: sessionManager))
         return MenuScreen(viewModel: vm)
     }
 
     private func makeRestaurantDetailsView(_ location: Location) -> some View {
-        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator, restaurantManager: LiveRestaurantManager())
+        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator, restaurantManager: LiveRestaurantManager(sessionManager: sessionManager))
         return LocationScreen(viewModel: vm, restaurant: location)
     }
     
@@ -177,9 +177,9 @@ struct AppFactory {
             coordinator: coordinator,
             reservationsManager: LiveReservationsManager(
                 sessionManager: sessionManager,
-                restaurantManager: LiveRestaurantManager()
+                restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)
             ),
-            restaurantManager: LiveRestaurantManager(),
+            restaurantManager: LiveRestaurantManager(sessionManager: sessionManager),
             feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
         )
 

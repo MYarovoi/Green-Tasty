@@ -10,7 +10,7 @@ import Foundation
 struct CreateBookingResponse: Codable {
     let message: String
     let data: BookingResponse
-    let errors: String?
+    let errors: [String: String]?
 }
 
 struct BookingResponse: Codable, Hashable {

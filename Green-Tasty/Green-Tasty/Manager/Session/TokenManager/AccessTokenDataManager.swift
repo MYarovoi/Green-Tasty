@@ -46,7 +46,7 @@ final class AccessTokenManager: AccessTokenDataManager {
     }
 
     func refreshToken(_ refreshToken: String) async throws -> StoredToken {
-        guard let url = URL(string: "https://ejd67tq0ba.execute-api.eu-west-2.amazonaws.com/api/auth/refresh") else {
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/auth/refresh") else {
             throw URLError(.badURL)
         }
 
@@ -64,10 +64,12 @@ final class AccessTokenManager: AccessTokenDataManager {
 
         let decoded = try JSONDecoder().decode(TokenResponse.self, from: data)
         let accessToken = decoded.accessToken
+        let resolvedRefreshToken = decoded.refreshToken ?? refreshToken
 
         saveToken(accessToken, forKey: "accessToken")
+        saveToken(resolvedRefreshToken, forKey: "refreshToken")
 
-        return StoredToken(accessToken: accessToken, refreshToken: refreshToken)
+        return StoredToken(accessToken: accessToken, refreshToken: resolvedRefreshToken)
     }
 
     private func saveToken(_ token: String, forKey key: String) {

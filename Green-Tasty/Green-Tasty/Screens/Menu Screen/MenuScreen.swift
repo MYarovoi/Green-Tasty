@@ -9,7 +9,7 @@ import SwiftUI
 
 enum Courses: String, CaseIterable {
     case appetizers = "Appetizers"
-    case mains = "Main Cources"
+    case mains = "Main Courses"
     case desserts = "Desserts"
 
     var sortingOption: String {
@@ -88,6 +88,11 @@ private extension MenuScreen {
         }
         .task {
             await viewModel.fetchDishes()
+        }
+        .onChange(of: viewModel.selectedCourse) {
+            Task {
+                await viewModel.fetchDishes()
+            }
         }
         .background(Color.neutralNeutral100)
         .scrollIndicators(.hidden)

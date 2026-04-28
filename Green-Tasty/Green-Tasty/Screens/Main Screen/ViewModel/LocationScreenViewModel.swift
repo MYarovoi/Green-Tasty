@@ -17,6 +17,7 @@ final class LocationScreenViewModel {
     var sortCriteria: SortByComments = .topRatedFirst
     var selectedTab: CommentSelection = .cuisine
 
+    private(set) var restaurant: Location?
     private(set) var specialDishes: [Dish] = []
     private(set) var allFeedbacks: [Feedback] = []
 
@@ -34,9 +35,9 @@ final class LocationScreenViewModel {
             case .lowRatedFirst:
                 return feedback1.rate < feedback2.rate
             case .newestFirst:
-                return feedback1.date > feedback2.date
+                return (feedback1.date ?? "") > (feedback2.date ?? "")
             case .oldestFirst:
-                return feedback1.date < feedback2.date
+                return (feedback1.date ?? "") < (feedback2.date ?? "")
             }
         }
     }
@@ -50,16 +51,19 @@ final class LocationScreenViewModel {
     func fetchData() async {
         isLoadingDishes = true
 
+        async let restaurantTask = restaurantManager.getLocationDetails(locationId: restaurantId)
         async let dishesTask = restaurantManager.getListOfSpecialDishes(locationId: restaurantId)
         async let feedbacksTask = restaurantManager.getFeedbacks(locationId: restaurantId)
 
+        let restaurant = try? await restaurantTask
         let dishes = try? await dishesTask
         let feedbacks = try? await feedbacksTask
 
-            self.specialDishes = dishes ?? []
-            self.allFeedbacks = feedbacks ?? []
+        self.restaurant = restaurant
+        self.specialDishes = dishes ?? []
+        self.allFeedbacks = feedbacks ?? []
 
-            isLoadingDishes = false
+        isLoadingDishes = false
     }
 
     func presentDishInfoScreen(_ dish: Dish) {

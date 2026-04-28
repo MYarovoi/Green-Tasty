@@ -10,7 +10,7 @@ import Foundation
 struct DishList: Hashable, Codable {
     let message: String
     let data: [Dish]
-    let error: String?
+    let errors: [String: String]?
 }
 
 struct Dish: Hashable, Codable {

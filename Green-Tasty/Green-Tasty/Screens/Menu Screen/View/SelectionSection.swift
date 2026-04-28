@@ -18,7 +18,7 @@ struct SelectionSection: View {
             HStack {
                 ForEach(Courses.allCases, id: \.self) { course in
                     Button {
-                        selectedCourse = course
+                        selectedCourse = selectedCourse == course ? nil : course
                     } label: {
                         Text(course.rawValue)
                             .font(.custom("Poppins-Medium", size: UI.fontSize))

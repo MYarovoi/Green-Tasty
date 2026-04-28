@@ -10,7 +10,7 @@ import Foundation
 struct CancelationResponse: Decodable {
     let message: String
     let data: CancelationResponseData
-    let errors: String?
+    let errors: [String: String]?
 }
 
 struct CancelationResponseData: Decodable {

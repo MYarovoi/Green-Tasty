@@ -77,7 +77,7 @@ final class LiveReservationsManager: ReservationsManagerProtocol {
     private let restaurantManager: RestaurantManagerProtocol
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
-    private let baseURL = "https://jzg0mqc190.execute-api.eu-west-2.amazonaws.com/dev2"
+    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api"
 
     init(
         sessionManager: SessionManager,

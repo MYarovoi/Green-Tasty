@@ -54,7 +54,7 @@ final class ReservationsViewModel {
         coordinator.presentSheet(
             .giveFeedback(
                 reservationId: reservation.reservationId,
-                reservationStatus: reservation.displayStatus.rawValue,
+                reservationStatus: reservation.reservationStatus.rawValue,
                 locationId: reservation.locationId,
                 serviceFeedbackId: reservation.serviceFeedbackId,
                 cuisineFeedbackId: reservation.cuisineFeedbackId
@@ -127,7 +127,7 @@ final class ReservationsViewModel {
         updatedReservations.reserveCapacity(reservations.count)
         
         for reservation in reservations {
-            guard reservation.displayStatus == .inProgress || reservation.displayStatus == .finished else {
+            guard reservation.reservationStatus == .inProgress || reservation.reservationStatus == .finished else {
                 updatedReservations.append(reservation)
                 continue
             }
