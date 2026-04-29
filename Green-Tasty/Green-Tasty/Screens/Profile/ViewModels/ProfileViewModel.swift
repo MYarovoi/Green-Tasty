@@ -214,10 +214,11 @@ final class ProfileViewModel {
             }
 
             uploadedPhotoURL = resolvedPhotoURL
+            
+            isLoading = false
         } catch {
             print("LOAD PROFILE ERROR:", error.localizedDescription)
         }
-        isLoading = false
     }
 
     private func updateProfile() async {
@@ -229,9 +230,7 @@ final class ProfileViewModel {
         }
 
         isSavingProfile = true
-        defer { isSavingProfile = false
-            isLoading = false
-        }
+        defer { isSavingProfile = false }
 
         do {
             let request = UpdateProfileRequest(
