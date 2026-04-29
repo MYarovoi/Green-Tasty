@@ -45,7 +45,15 @@ struct TimeSlotCell: View {
     // MARK: - Private Methods
 
     private func presentReservationForm() {
-        let parameters = viewModel.makeReservationParameters(for: table, timeFrom: startTime)
+        var timeTo: String {
+            guard let date = startTime.toDate() else {
+                return ""
+            }
+
+            let endDate = date.addingTimeInterval(90 * 60)
+            return endDate.toString
+        }
+        let parameters = viewModel.makeReservationParameters(for: table, timeFrom: startTime, timeTo: timeTo)
         let reservationRoute = AppRoute.reservationForm(reservationParameters: parameters)
         viewModel.coordinator.presentSheet(reservationRoute)
     }

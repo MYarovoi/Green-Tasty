@@ -81,6 +81,19 @@ final class CheckTablesViewModel {
     var timeString: String { slotInputFormatter.string(from: selectedTime) }
 
     var hasSelectedTime = false
+    
+    var selectedTimeTo: Date = Date()
+    var timeToString: String { slotInputFormatter.string(from: selectedTimeTo) }
+    
+    var maximumTimeTo: Date {
+        selectedTime.addingTimeInterval(4 * 60 * 60) // 4 часа в секундах
+    }
+    
+    var availableTimeToRange: ClosedRange<Date> {
+        let minTimeTo = selectedTime.addingTimeInterval(30 * 60) // минимум 30 минут от старта
+        let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60) // максимум 4 часа от старта
+        return minTimeTo...maxTimeTo
+    }
 
     var guestCount: Int = 1
 
@@ -116,17 +129,51 @@ final class CheckTablesViewModel {
         return slotOutputFormatter.string(from: date)
     }
 
-    func makeReservationParameters(for table: TableAvailability, timeFrom: String) -> ReservationParameters {
+    func makeReservationParameters(for table: TableAvailability, timeFrom: String, timeTo: String) -> ReservationParameters {
         ReservationParameters(
             table: table,
             date: dateString,
             guestsNumber: guestCount,
-            timeFrom: timeFrom
+            timeFrom: timeFrom,
+            timeTo: timeTo
         )
+    }
+    
+    func validateTimeTo(_ timeTo: Date) -> Bool {
+        let minTimeTo = selectedTime.addingTimeInterval(30 * 60)
+        let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60)
+        return timeTo >= minTimeTo && timeTo <= maxTimeTo
+    }
+    
+    func updateSelectedTime(_ newTime: Date) {
+        selectedTime = newTime
+        
+        let minTimeTo = newTime.addingTimeInterval(30 * 60)
+        let maxTimeTo = newTime.addingTimeInterval(4 * 60 * 60)
+        
+        if selectedTimeTo < minTimeTo {
+            selectedTimeTo = newTime.addingTimeInterval(90 * 60)
+        } else if selectedTimeTo > maxTimeTo {
+            selectedTimeTo = maxTimeTo
+        }
     }
 
     func confirmSelection() {
         selectedRestaurant = pendingRestaurant
+    }
+
+    func getTimeSlots(for table: TableAvailability) -> [TimeSlot] {
+        let slots = table.availableSlots.sorted()
+        let selectedTimeString = timeString
+
+        return slots
+            .filter { $0 >= selectedTimeString }
+            .map { start in
+                let startDate = start.toDate()!
+                let endDate = startDate.addingTimeInterval(90 * 60)
+
+                return TimeSlot(startTime: start, endTime: endDate.toString)
+            }
     }
 }
 

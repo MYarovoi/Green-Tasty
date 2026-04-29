@@ -12,6 +12,9 @@ struct AvailableTablesCell: View {
 
     let viewModel: CheckTablesViewModel
     let table: TableAvailability
+    private var tableSlotPairs: [TimeSlot] {
+        viewModel.getTimeSlots(for: table)
+    }
 
     var body: some View {
         screen
@@ -31,13 +34,13 @@ private extension AvailableTablesCell {
 
     var availableTableSection: some View {
         VStack(alignment: .leading, spacing: UI.bottomStackSpacing) {
-            Text("^[\(viewModel.availableTables.flatMap { $0.availableSlots }.count) slot](inflect: true) available for \(viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US")))):")
+            Text("^[\(table.availableSlots.count) slot](inflect: true) available for \(viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US")))):")
 
-            ForEach(viewModel.isExpandedMoreButton ? viewModel.slotPairs : Array(viewModel.slotPairs.prefix(UI.numberOfRows))) { slot in
+            ForEach(viewModel.isExpandedMoreButton ? tableSlotPairs : Array(tableSlotPairs.prefix(UI.numberOfRows))) { slot in
                 TimeSlotCell(viewModel: viewModel, startTime: slot.startTime, endTime: slot.endTime, table: table)
             }
 
-            if viewModel.slotPairs.count > UI.numberOfRows {
+            if tableSlotPairs.count > UI.numberOfRows {
                 LoadMoreButton(viewModel: viewModel)
             }
         }

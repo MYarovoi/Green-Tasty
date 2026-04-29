@@ -76,12 +76,17 @@ private extension ReservationScreen {
             VStack(alignment: .leading, spacing: UI.elementSpacing) {
                 Text("To")
                 TimeMenuPlaceholder(lable: viewModel.parameters.timeTo,
-                                    isExpanded: false) {
+                                    isExpanded: viewModel.timeToIsExtended) {
+                    viewModel.timeToIsExtended.toggle()
                 }
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                                            .fill(Color("NeutralNeutral 400").opacity(0.2)) // ✅
-                                    }
+                
+                if viewModel.timeToIsExtended {
+                    TimeMenu(availableTime: viewModel.availableEndTimeSlots,
+                             action: { time in
+                        viewModel.timeTo = time
+                        viewModel.timeToIsExtended = false
+                    })
+                }
             }
         }
     }
@@ -128,7 +133,8 @@ private extension ReservationScreen {
                 ),
                 date: "2026-03-14",
                 guestsNumber: 2,
-                timeFrom: "12:00"
+                timeFrom: "12:00",
+                timeTo: "12:00"
             )
         ))
     }

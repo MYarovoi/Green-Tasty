@@ -12,12 +12,5 @@ struct ReservationParameters: Hashable, Codable {
     let date: String
     let guestsNumber: Int
     let timeFrom: String
-    var timeTo: String {
-        guard let date = timeFrom.toDate() else {
-            return ""
-        }
-
-        let endDate = date.addingTimeInterval(90 * 60)
-        return endDate.toString
-    }
+    var timeTo: String
 }
