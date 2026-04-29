@@ -93,13 +93,12 @@ final class MockAuthManager: AuthManagerProtocol {
 }
 
 final class LiveAuthManager: AuthManagerProtocol {
-    private let baseURL = "https://ejd67tq0ba.execute-api.eu-west-2.amazonaws.com/api"
+    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api"
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
 
     func signIn(request: SignInRequest) async throws -> SignInResponse {
         let url = try makeURL(path: "/auth/signin")
-        print("SIGN IN URL:", url.absoluteString)
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
@@ -122,7 +121,6 @@ final class LiveAuthManager: AuthManagerProtocol {
         urlRequest.httpBody = try encoder.encode(request)
 
         let body = String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil"
-        print("SIGN UP BODY:", body)
 
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
         return try handleSignUpResponse(data: data, response: response)

@@ -12,11 +12,15 @@ struct ReviewCell: View {
 
     let review: Feedback
     private var formattedDate: String {
+        guard let rawDate = review.date, !rawDate.isEmpty else {
+            return ""
+        }
+
         let isoFormatter = ISO8601DateFormatter()
         isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
 
-        guard let date = isoFormatter.date(from: review.date) else {
-            return review.date
+        guard let date = isoFormatter.date(from: rawDate) else {
+            return rawDate
         }
 
         let outputFormatter = DateFormatter()
@@ -37,7 +41,7 @@ struct ReviewCell: View {
 
 private extension ReviewCell {
     private var image: some View {
-        AsyncImage(url: URL(string: review.userAvatarUrl)) { phase in
+        AsyncImage(url: URL(string: review.userAvatarUrl ?? "")) { phase in
             switch phase {
             case .empty:
                 ProgressView()
@@ -63,7 +67,7 @@ private extension ReviewCell {
 
     private var userInfo: some View {
         VStack(alignment: .leading, spacing: UI.ReviewCell.spacing) {
-            Text(review.userName)
+            Text(review.userName ?? "Anonymous")
                 .font(.custom("Poppins-Medium", size: UI.fontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
 

@@ -41,9 +41,24 @@ struct AppFactory {
 
         case .reservationSuccess(let bookingResponse, let viewModel):
             makeConfirmationView(with: bookingResponse, viewModel: viewModel)
+            
+        case .giveFeedback(
+            let reservationId,
+            let reservationStatus,
+            let locationId,
+            let serviceFeedbackId,
+            let cuisineFeedbackId
+        ):
+            makeGiveFeedbackView(
+                reservationId: reservationId,
+                reservationStatus: reservationStatus,
+                locationId: locationId,
+                serviceFeedbackId: serviceFeedbackId,
+                cuisineFeedbackId: cuisineFeedbackId
+            )
 
-        case .giveFeedback(let reservationId, let secretCode):
-            makeGiveFeedbackView(reservationId: reservationId, secretCode: secretCode)
+        case .editReservation(let reservation):
+            makeEditReservationView(with: reservation)
 
         case .reservations:
             makeReservationsView()
@@ -98,18 +113,18 @@ struct AppFactory {
 
     private func makeMainTabsView() -> some View {
         MainTabsContainerView(
-            homeViewModel: MainScreenViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager()),
+            homeViewModel: MainScreenViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)),
             bookingViewModel: CheckTablesViewModel(
-                restaurantManager: LiveRestaurantManager(),
+                restaurantManager: LiveRestaurantManager(sessionManager: sessionManager),
                 coordinator: coordinator
             ),
             reservationsViewModel: ReservationsViewModel(
                 coordinator: coordinator,
                 reservationsManager: LiveReservationsManager(
                     sessionManager: sessionManager,
-                    restaurantManager: LiveRestaurantManager()
+                    restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)
                 ),
-                restaurantManager: LiveRestaurantManager()
+                feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
             ),
             sessionManager: sessionManager
         )
@@ -130,24 +145,49 @@ struct AppFactory {
     }
 
     private func makeMenuView() -> some View {
-        let vm = MenuViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager())
+        let vm = MenuViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager(sessionManager: sessionManager))
         return MenuScreen(viewModel: vm)
     }
 
     private func makeRestaurantDetailsView(_ location: Location) -> some View {
-        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator, restaurantManager: LiveRestaurantManager())
+        let vm = LocationScreenViewModel(restaurantId: location.id, coordinator: coordinator, restaurantManager: LiveRestaurantManager(sessionManager: sessionManager))
         return LocationScreen(viewModel: vm, restaurant: location)
     }
-
-    private func makeGiveFeedbackView(reservationId: String, secretCode: String) -> some View {
+    
+    private func makeGiveFeedbackView(
+        reservationId: String,
+        reservationStatus: String,
+        locationId: String?,
+        serviceFeedbackId: String?,
+        cuisineFeedbackId: String?
+    ) -> some View {
         let viewModel = FeedbackViewModel(
-            feedbackManager: MockFeedbackManager(),
+            feedbackManager: LiveFeedbackManager(sessionManager: sessionManager),
             coordinator: coordinator,
             reservationId: reservationId,
-            secretCode: secretCode
+            reservationStatus: reservationStatus,
+            locationId: locationId,
+            serviceFeedbackId: serviceFeedbackId,
+            cuisineFeedbackId: cuisineFeedbackId
         )
 
         return GiveFeedbackView(viewModel: viewModel)
+    }
+    
+    private func makeEditReservationView(with reservation: ReservationItem) -> some View {
+        let restaurantManager = LiveRestaurantManager(sessionManager: sessionManager)
+
+        let viewModel = EditReservationViewModel(
+            reservation: reservation,
+            restaurantManager: restaurantManager,
+            reservationsManager: LiveReservationsManager(
+                sessionManager: sessionManager,
+                restaurantManager: restaurantManager
+            ),
+            coordinator: coordinator
+        )
+
+        return EditReservationView(viewModel: viewModel)
     }
 
     private func makeReservationsView() -> some View {
@@ -155,9 +195,9 @@ struct AppFactory {
             coordinator: coordinator,
             reservationsManager: LiveReservationsManager(
                 sessionManager: sessionManager,
-                restaurantManager: LiveRestaurantManager()
+                restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)
             ),
-            restaurantManager: LiveRestaurantManager()
+            feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
         )
 
         return ReservationsView(viewModel: viewModel)

@@ -16,7 +16,7 @@ public extension View {
             let skeletonShape: AnyShape = if let shape {
                 AnyShape(shape)
             } else {
-                AnyShape(Rectangle())
+                AnyShape(RoundedRectangle(cornerRadius: 8))
             }
             
             self.opacity(0)

@@ -10,7 +10,7 @@ import Foundation
 struct ReservationsResponse: Codable {
     let message: String
     let data: [ReservationItem]
-    let errors: String?
+    let errors: [String: String]?
 }
 
 struct ReservationItem: Codable, Hashable, Identifiable {
@@ -88,15 +88,15 @@ struct ReservationItem: Codable, Hashable, Identifiable {
     }
 
     var shouldShowLeaveFeedbackButton: Bool {
-        displayStatus == .inProgress || displayStatus == .finished
+        reservationStatus == .inProgress || reservationStatus == .finished
     }
 
     var feedbackButtonTitle: String {
-        switch displayStatus {
+        switch reservationStatus {
         case .finished:
             return hasAnyFeedback ? "Update Feedback" : "Leave Feedback"
         case .inProgress:
-            return "Leave Feedback"
+            return hasAnyFeedback ? "Update Feedback" : "Leave Feedback"
         case .reserved, .canceled:
             return ""
         }
@@ -122,4 +122,26 @@ private extension ReservationItem {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter
     }()
+}
+
+extension ReservationItem {
+    func withFeedbackIds(
+        serviceFeedbackId: String?,
+        cuisineFeedbackId: String?
+    ) -> ReservationItem {
+        ReservationItem(
+            reservationId: reservationId,
+            locationId: locationId,
+            tableNumber: tableNumber,
+            date: date,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            guestsNumber: guestsNumber,
+            status: status,
+            locationAddress: locationAddress,
+            feedbackSecretCode: feedbackSecretCode,
+            serviceFeedbackId: serviceFeedbackId,
+            cuisineFeedbackId: cuisineFeedbackId
+        )
+    }
 }

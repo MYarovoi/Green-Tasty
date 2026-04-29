@@ -42,6 +42,7 @@ final class ProfileViewModel {
     var isUploadingPhoto = false
     var uploadedPhotoURL: String?
     var uploadedPhotoData: Data?
+    var isLoading: Bool = false
 
     private let sessionManager: SessionManager
 
@@ -189,6 +190,7 @@ final class ProfileViewModel {
     }
 
     private func loadProfile() async {
+        isLoading = true
         guard let accessToken = sessionManager.token?.accessToken,
               !accessToken.isEmpty else {
             return
@@ -212,13 +214,14 @@ final class ProfileViewModel {
             }
 
             uploadedPhotoURL = resolvedPhotoURL
-            print("PROFILE PHOTO URL:", resolvedPhotoURL ?? "nil")
         } catch {
             print("LOAD PROFILE ERROR:", error.localizedDescription)
         }
+        isLoading = false
     }
 
     private func updateProfile() async {
+        isLoading = true
         guard let accessToken = sessionManager.token?.accessToken,
               !accessToken.isEmpty else {
             profileErrorMessage = ProfileError.unauthorized.errorDescription
@@ -226,7 +229,9 @@ final class ProfileViewModel {
         }
 
         isSavingProfile = true
-        defer { isSavingProfile = false }
+        defer { isSavingProfile = false
+            isLoading = false
+        }
 
         do {
             let request = UpdateProfileRequest(

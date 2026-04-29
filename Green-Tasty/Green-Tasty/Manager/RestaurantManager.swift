@@ -13,9 +13,10 @@ protocol RestaurantManagerProtocol {
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse
     func getListOfPopularDishes() async throws -> [Dish]
     func getListOfLocationsWithInfo() async throws -> [Location]
+    func getLocationDetails(locationId: String) async throws -> Location
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish]
     func getFeedbacks(locationId: String) async throws -> [Feedback]
-    func getMenu() async throws -> [Dish]
+    func getMenu(category: String?) async throws -> [Dish]
 }
 
 final class MockRestaurantManager: RestaurantManagerProtocol {
@@ -45,7 +46,7 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
 
             guard let guestsCount = Int(guests) else { return TablesResponse(message: "Invalid guests count",
                                                                              data: [],
-                                                                             errors: "Guests value is not a valid number") }
+                                                                             errors: ["guests": "Guests value is not a valid number"]) }
 
             let filteredTables = response.data.filter {
                 $0.locationId == locationId &&
@@ -56,7 +57,7 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
             return TablesResponse(message: response.message, data: filteredTables, errors: nil)
         } catch {
             print("DEBUG: Decoding error:", error)
-            return TablesResponse(message: "Failed to load tables", data: [], errors: error.localizedDescription)
+            return TablesResponse(message: "Failed to load tables", data: [], errors: ["message": error.localizedDescription])
         }
     }
 
@@ -89,6 +90,14 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
             return []
         }
     }
+    
+    func getLocationDetails(locationId: String) async throws -> Location {
+        guard let location = try await getListOfLocationsWithInfo().first(where: { $0.id == locationId }) else {
+            throw URLError(.badServerResponse)
+        }
+
+        return location
+    }
 
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
         guard let url = Bundle.main.url(forResource: "special_dishes_mock", withExtension: "json") else {
@@ -119,7 +128,7 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
             let data = try Data(contentsOf: url)
             let response = try JSONDecoder().decode(FeedbacksResponse.self, from: data)
 
-            let filteredFeedbacks = response.data.content.filter { $0.locationId == locationId }
+            let filteredFeedbacks = response.data.filter { $0.locationId == locationId }
             return filteredFeedbacks
         } catch {
             print("DEBUG: Decoding error:", error)
@@ -127,7 +136,7 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
         }
     }
 
-    func getMenu() async throws -> [Dish] {
+    func getMenu(category: String?) async throws -> [Dish] {
         guard let url = Bundle.main.url(forResource: "MenuFile", withExtension: "json") else {
             fatalError("JSON file not found")
         }
@@ -136,7 +145,10 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
             let data = try Data(contentsOf: url)
 
             if let response = try? JSONDecoder().decode(DishList.self, from: data) {
-                return response.data
+                guard let category else {
+                    return response.data
+                }
+                return response.data.filter { $0.category == category }
             }
 
             print("DEBUG: Unable to decode dishes")
@@ -149,8 +161,14 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
 }
 
 final class LiveRestaurantManager: RestaurantManagerProtocol {
+    private let sessionManager: SessionManager?
+    
+    init(sessionManager: SessionManager? = nil) {
+        self.sessionManager = sessionManager
+    }
+    
     func getListOfLocations() async throws -> [Location] {
-        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations") else {
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/locations") else {
             throw URLError(.badURL)
         }
 
@@ -158,7 +176,7 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await authorizedData(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
@@ -183,7 +201,7 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
     }
 
     func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse {
-        guard var components = URLComponents(string: "https://jzg0mqc190.execute-api.eu-west-2.amazonaws.com/dev2/bookings/tables") else {
+        guard var components = URLComponents(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/bookings/tables") else {
             throw URLError(.badURL)
         }
 
@@ -200,7 +218,7 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await authorizedData(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
@@ -224,12 +242,13 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
     }
 
     func getListOfPopularDishes() async throws -> [Dish] {
-        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/dishes/popular") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/dishes/popular") else { throw URLError(.badURL) }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await authorizedData(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
@@ -247,8 +266,8 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         do {
             let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
 
-            if let error = decodedResponse.error {
-                throw NSError(domain: error, code: 0)
+            if let errors = decodedResponse.errors, !errors.isEmpty {
+                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
             }
 
             return decodedResponse.data
@@ -260,12 +279,13 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
     }
 
     func getListOfLocationsWithInfo() async throws -> [Location] {
-        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/locations") else { throw URLError(.badURL) }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await authorizedData(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
@@ -283,8 +303,8 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         do {
             let decodedResponse = try JSONDecoder().decode(LocationsWithInfo.self, from: data)
 
-            if let error = decodedResponse.error {
-                throw NSError(domain: error, code: 0)
+            if let errors = decodedResponse.errors, !errors.isEmpty {
+                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
             }
 
             return decodedResponse.data
@@ -294,14 +314,51 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
             throw error
         }
     }
-
-    func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
-        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations/\(locationId)/speciality-dishes") else { throw URLError(.badURL) }
+    
+    func getLocationDetails(locationId: String) async throws -> Location {
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/locations/\(locationId)") else {
+            throw URLError(.badURL)
+        }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await authorizedData(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+
+        guard (200...299).contains(httpResponse.statusCode) else {
+            if let errorString = String(data: data, encoding: .utf8) {
+                print("DEBUG: Location details error response: \(errorString)")
+            }
+            throw URLError(.badServerResponse)
+        }
+
+        do {
+            let decodedResponse = try JSONDecoder().decode(LocationDetailsResponse.self, from: data)
+
+            if let errors = decodedResponse.errors, !errors.isEmpty {
+                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
+            }
+
+            return decodedResponse.data
+        } catch {
+            print("DEBUG: Location details decoding error: \(error)")
+            throw error
+        }
+    }
+
+    func getListOfSpecialDishes(locationId: String) async throws -> [Dish] {
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/locations/\(locationId)/speciality-dishes") else { throw URLError(.badURL) }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        let (data, response) = try await authorizedData(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
@@ -319,8 +376,8 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         do {
             let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
 
-            if let error = decodedResponse.error {
-                throw NSError(domain: error, code: 0)
+            if let errors = decodedResponse.errors, !errors.isEmpty {
+                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
             }
 
             return decodedResponse.data
@@ -332,13 +389,13 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
     }
 
     func getFeedbacks(locationId: String) async throws -> [Feedback] {
-        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/locations/\(locationId)/feedbacks") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/locations/\(locationId)/feedbacks") else { throw URLError(.badURL) }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await authorizedData(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
@@ -356,11 +413,11 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         do {
             let decodedResponse = try JSONDecoder().decode(FeedbacksResponse.self, from: data)
 
-            if let error = decodedResponse.errors {
-                throw NSError(domain: error, code: 0)
+            if let errors = decodedResponse.errors, !errors.isEmpty {
+                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
             }
 
-            return decodedResponse.data.content
+            return decodedResponse.data
 
         } catch {
             print("DEBUG: Decoding error: \(error)")
@@ -368,13 +425,28 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         }
     }
 
-    func getMenu() async throws -> [Dish] {
-        guard let url = URL(string: "https://y5mkzcei1h.execute-api.eu-west-2.amazonaws.com/api/menu") else { throw URLError(.badURL) }
-
+    func getMenu(category: String?) async throws -> [Dish] {
+        guard var components = URLComponents(
+            string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/menu"
+        ) else {
+            throw URLError(.badURL)
+        }
+        
+        if let category {
+            components.queryItems = [
+                URLQueryItem(name: "category", value: category)
+            ]
+        }
+        
+        guard let url = components.url else {
+            throw URLError(.badURL)
+        }
+        
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-
-        let (data, response) = try await URLSession.shared.data(for: request)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        
+        let (data, response) = try await authorizedData(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
@@ -392,8 +464,8 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
         do {
             let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
 
-            if let error = decodedResponse.error {
-                throw NSError(domain: error, code: 0)
+            if let errors = decodedResponse.errors, !errors.isEmpty {
+                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
             }
 
             return decodedResponse.data
@@ -402,5 +474,31 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
             print("DEBUG: Decoding error: \(error)")
             throw error
         }
+    }
+    
+    private func authorizedData(for request: URLRequest) async throws -> (Data, URLResponse) {
+        guard let sessionManager,
+              let accessToken = sessionManager.token?.accessToken else {
+            throw URLError(.userAuthenticationRequired)
+        }
+
+        var authorizedRequest = request
+        authorizedRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+
+        let firstAttempt = try await URLSession.shared.data(for: authorizedRequest)
+
+        if let httpResponse = firstAttempt.1 as? HTTPURLResponse,
+           httpResponse.statusCode == 401 {
+            try await sessionManager.refreshToken()
+
+            guard let newAccessToken = sessionManager.token?.accessToken else {
+                throw URLError(.userAuthenticationRequired)
+            }
+
+            authorizedRequest.setValue("Bearer \(newAccessToken)", forHTTPHeaderField: "Authorization")
+            return try await URLSession.shared.data(for: authorizedRequest)
+        }
+
+        return firstAttempt
     }
 }

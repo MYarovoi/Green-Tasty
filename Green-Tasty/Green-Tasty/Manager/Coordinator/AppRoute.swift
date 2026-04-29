@@ -17,7 +17,14 @@ enum AppRoute: Hashable {
     case availableTables
     case reservationForm(reservationParameters: ReservationParameters)
     case reservationSuccess(bookingResponse: BookingResponse, viewModel: BookTableViewModel)
-    case giveFeedback(reservationId: String, secretCode: String)
+    case giveFeedback(
+        reservationId: String,
+        reservationStatus: String,
+        locationId: String?,
+        serviceFeedbackId: String?,
+        cuisineFeedbackId: String?
+    )
+    case editReservation(reservation: ReservationItem)
     case dishInfo(dish: Dish)
     case reservations
     case profile
