@@ -13,6 +13,7 @@ import Observation
 final class VerificationCodeViewModel {
     private enum Constants {
         static let resendSeconds = 59
+        static let expirationSeconds = 15 * 60
     }
 
     let email: String
@@ -24,16 +25,19 @@ final class VerificationCodeViewModel {
     var remainingSeconds = Constants.resendSeconds
     var isCodeExpired = false
 
+    private let purpose: VerificationPurpose
     private let authManager: AuthManagerProtocol
     private let authCoordinator: AuthCoordinator
-    private var countdownTask: Task<Void, Never>?
+    private var resendCountdownTask: Task<Void, Never>?
+    private var expirationCountdownTask: Task<Void, Never>?
 
     init(
-        email: String,
+        context: VerificationContext,
         authManager: AuthManagerProtocol,
         authCoordinator: AuthCoordinator
     ) {
-        self.email = email
+        self.email = context.email
+        self.purpose = context.purpose
         self.authManager = authManager
         self.authCoordinator = authCoordinator
     }
@@ -54,20 +58,29 @@ final class VerificationCodeViewModel {
         return nil
     }
 
+    var canResend: Bool {
+        remainingSeconds == 0
+    }
+
     var resendText: String {
         "Not received yet? Resend in \(remainingSeconds) seconds"
     }
 
     var descriptionText: String {
-        "The verification code has been sent to your email to {\(email)}. Please enter the code from the email."
+        "The verification code has been sent to your email to {\(email)}."
+    }
+
+    var showsFooter: Bool {
+        purpose == .registration
     }
 
     func onAppear() {
-        startCountdown()
+        startCountdowns()
     }
 
     func onDisappear() {
-        countdownTask?.cancel()
+        resendCountdownTask?.cancel()
+        expirationCountdownTask?.cancel()
     }
 
     func continueTapped() {
@@ -83,19 +96,27 @@ final class VerificationCodeViewModel {
             return
         }
 
-        Task {
-            await confirmEmail()
+        switch purpose {
+        case .registration:
+            Task {
+                await confirmEmail()
+            }
+        case .passwordReset:
+            authCoordinator.push(
+                .resetPassword(
+                    email: email,
+                    code: code.trimmingCharacters(in: .whitespacesAndNewlines)
+                )
+            )
         }
     }
 
     func resendTapped() {
-        code = ""
-        showValidation = false
-        generalErrorMessage = nil
-        isCodeExpired = false
-        remainingSeconds = Constants.resendSeconds
+        guard canResend else { return }
 
-        startCountdown()
+        Task {
+            await resendCode()
+        }
     }
 
     func loginTapped() {
@@ -128,10 +149,38 @@ final class VerificationCodeViewModel {
         }
     }
 
-    private func startCountdown() {
-        countdownTask?.cancel()
+    private func resendCode() async {
+        isLoading = true
+        defer { isLoading = false }
 
-        countdownTask = Task { [weak self] in
+        do {
+            try await authManager.resendCode(
+                request: ResendCodeRequest(email: email)
+            )
+
+            code = ""
+            showValidation = false
+            generalErrorMessage = nil
+            isCodeExpired = false
+            remainingSeconds = Constants.resendSeconds
+
+            startCountdowns()
+        } catch let error as AuthError {
+            generalErrorMessage = error.errorDescription
+        } catch {
+            generalErrorMessage = error.localizedDescription
+        }
+    }
+
+    private func startCountdowns() {
+        startResendCountdown()
+        startExpirationCountdown()
+    }
+
+    private func startResendCountdown() {
+        resendCountdownTask?.cancel()
+
+        resendCountdownTask = Task { [weak self] in
             guard let self else { return }
 
             while !Task.isCancelled && remainingSeconds > 0 {
@@ -139,7 +188,16 @@ final class VerificationCodeViewModel {
                 guard !Task.isCancelled else { return }
                 remainingSeconds -= 1
             }
+        }
+    }
 
+    private func startExpirationCountdown() {
+        expirationCountdownTask?.cancel()
+
+        expirationCountdownTask = Task { [weak self] in
+            guard let self else { return }
+
+            try? await Task.sleep(for: .seconds(Constants.expirationSeconds))
             guard !Task.isCancelled else { return }
 
             isCodeExpired = true

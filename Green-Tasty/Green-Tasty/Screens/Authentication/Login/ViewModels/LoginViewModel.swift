@@ -21,6 +21,7 @@ final class LoginViewModel {
     var isAccountLocked = false
     var isLoading = false
     var showsRegistrationSuccessBanner: Bool
+    var showsPasswordResetSuccessBanner: Bool
 
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
@@ -32,17 +33,23 @@ final class LoginViewModel {
         validator: AuthValidationProviding,
         sessionManager: SessionManager,
         authCoordinator: AuthCoordinator,
-        showsRegistrationSuccessBanner: Bool = false
+        showsRegistrationSuccessBanner: Bool = false,
+        showsPasswordResetSuccessBanner: Bool = false
     ) {
         self.authManager = authManager
         self.validator = validator
         self.sessionManager = sessionManager
         self.authCoordinator = authCoordinator
         self.showsRegistrationSuccessBanner = showsRegistrationSuccessBanner
+        self.showsPasswordResetSuccessBanner = showsPasswordResetSuccessBanner
     }
 
     func dismissRegistrationSuccessBanner() {
         showsRegistrationSuccessBanner = false
+    }
+    
+    func dismissPasswordResetSuccessBanner() {
+        showsPasswordResetSuccessBanner = false
     }
 
     var emailError: String? {
@@ -117,6 +124,10 @@ final class LoginViewModel {
 
     func createAccountTapped() {
         authCoordinator.push(.registration)
+    }
+    
+    func forgotPasswordTapped() {
+        authCoordinator.push(.forgotPassword)
     }
 
     func clearServerErrorIfNeeded() {

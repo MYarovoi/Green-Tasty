@@ -33,6 +33,7 @@ struct LayoutConstants {
         static let captionFontSize: CGFloat = 12
         static let accountRowSpacing: CGFloat = 4
         static let bannerPadding: CGFloat = 12
+        static let passwordResetEmailImageSize: CGFloat = 96
     }
 
     enum InputField {
