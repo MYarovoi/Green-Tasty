@@ -11,24 +11,20 @@ import Foundation
 @Observable
 final class ReservationsViewModel {
     let coordinator: AppCoordinator
-    let restaurantManager: RestaurantManagerProtocol
     private let reservationsManager: ReservationsManagerProtocol
     private let feedbackManager: FeedbackManagerProtocol
 
     var reservations: [ReservationItem] = []
     var isLoading: Bool = false
     var reservationToDelete: ReservationItem?
-    var reservationToEdit: ReservationItem?
 
     init(
         coordinator: AppCoordinator,
         reservationsManager: ReservationsManagerProtocol,
-        restaurantManager: RestaurantManagerProtocol,
         feedbackManager: FeedbackManagerProtocol
     ) {
         self.coordinator = coordinator
         self.reservationsManager = reservationsManager
-        self.restaurantManager = restaurantManager
         self.feedbackManager = feedbackManager
     }
 
@@ -63,17 +59,7 @@ final class ReservationsViewModel {
     }
 
     func editTapped(for reservation: ReservationItem) {
-        reservationToEdit = reservation
-    }
-
-    func saveEditedReservation(_ reservation: ReservationItem) async {
-        do {
-            _ = try await reservationsManager.editReservation(reservation)
-            reservationToEdit = nil
-            await fetchReservations()
-        } catch {
-            print("DEBUG: Failed to update reservation: \(error)")
-        }
+        coordinator.presentSheet(.editReservation(reservation: reservation))
     }
 
     func deleteTapped(for reservation: ReservationItem) {

@@ -57,6 +57,9 @@ struct AppFactory {
                 cuisineFeedbackId: cuisineFeedbackId
             )
 
+        case .editReservation(let reservation):
+            makeEditReservationView(with: reservation)
+
         case .reservations:
             makeReservationsView()
 
@@ -121,7 +124,6 @@ struct AppFactory {
                     sessionManager: sessionManager,
                     restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)
                 ),
-                restaurantManager: LiveRestaurantManager(sessionManager: sessionManager),
                 feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
             ),
             sessionManager: sessionManager
@@ -171,6 +173,22 @@ struct AppFactory {
 
         return GiveFeedbackView(viewModel: viewModel)
     }
+    
+    private func makeEditReservationView(with reservation: ReservationItem) -> some View {
+        let restaurantManager = LiveRestaurantManager(sessionManager: sessionManager)
+
+        let viewModel = EditReservationViewModel(
+            reservation: reservation,
+            restaurantManager: restaurantManager,
+            reservationsManager: LiveReservationsManager(
+                sessionManager: sessionManager,
+                restaurantManager: restaurantManager
+            ),
+            coordinator: coordinator
+        )
+
+        return EditReservationView(viewModel: viewModel)
+    }
 
     private func makeReservationsView() -> some View {
         let viewModel = ReservationsViewModel(
@@ -179,7 +197,6 @@ struct AppFactory {
                 sessionManager: sessionManager,
                 restaurantManager: LiveRestaurantManager(sessionManager: sessionManager)
             ),
-            restaurantManager: LiveRestaurantManager(sessionManager: sessionManager),
             feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
         )
 
