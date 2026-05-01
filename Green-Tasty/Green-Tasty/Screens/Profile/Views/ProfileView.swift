@@ -31,6 +31,7 @@ struct ProfileView: View {
 
                     profileCard
                     passwordCard
+                    emailCard
 
                     CancelButton(title: "Sign Out") {
                         Task {
@@ -282,12 +283,105 @@ struct ProfileView: View {
         .clipShape(RoundedRectangle(cornerRadius: UI.cardCornerRadius))
         .padding(.horizontal, UI.cardHorizontalInset)
     }
+    
+    private var emailCard: some View {
+        VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
+            Text("Change Email")
+                .font(.custom("Poppins-Regular", size: LayoutConstants.mainScreenTitle))
+                .foregroundStyle(Color("NeutralNeutral 900"))
+                .frame(maxWidth: .infinity, alignment: .center)
+
+            if viewModel.isEmailCodeSent {
+                emailVerificationContent
+            } else {
+                emailInputContent
+            }
+
+            if let errorText = viewModel.emailErrorMessage {
+                Text(errorText)
+                    .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                    .foregroundStyle(Color("Red400"))
+            }
+        }
+        .padding(UI.cardPadding)
+        .background(Color("NeutralNeutral 0"))
+        .clipShape(RoundedRectangle(cornerRadius: UI.cardCornerRadius))
+        .padding(.horizontal, UI.cardHorizontalInset)
+    }
+
+    private var emailInputContent: some View {
+        VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
+            Text("Current email: \(viewModel.email)")
+                .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                .foregroundStyle(Color("NeutralNeutral 900"))
+
+            ValidatedTextField(
+                title: "New Email",
+                placeholder: "Enter your New Email",
+                text: $viewModel.newEmail,
+                helperText: "e.g. username@domain.com",
+                errorText: viewModel.newEmailError,
+                keyboardType: .emailAddress
+            )
+            .onChange(of: viewModel.newEmail) {
+                viewModel.emailFieldsDidChange()
+            }
+
+            ConfirmationButton(title: viewModel.isSendingEmailCode ? "Sending..." : "Send Code") {
+                viewModel.sendEmailCodeTapped()
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .disabled(viewModel.isSendEmailCodeDisabled)
+            .opacity(viewModel.isSendEmailCodeDisabled ? 0.6 : 1)
+        }
+    }
+
+    private var emailVerificationContent: some View {
+        VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
+            Text(viewModel.emailConfirmationMessage)
+                .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+                .foregroundStyle(Color("NeutralNeutral 900"))
+
+            ValidatedTextField(
+                title: "Verification Code",
+                placeholder: "Enter verification code",
+                text: $viewModel.verificationCode,
+                helperText: "Enter the code sent to your email",
+                errorText: viewModel.verificationCodeError,
+                keyboardType: .numberPad
+            )
+            .onChange(of: viewModel.verificationCode) {
+                viewModel.verificationCodeDidChange()
+            }
+
+            Button("Resend code") {
+                viewModel.resendEmailCodeTapped()
+            }
+            .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
+            .foregroundStyle(Color("Green200"))
+            .disabled(viewModel.isSendingEmailCode)
+            .opacity(viewModel.isSendingEmailCode ? 0.6 : 1)
+
+            ConfirmationButton(title: viewModel.isConfirmingEmailChange ? "Saving..." : "Save Changes") {
+                viewModel.confirmEmailTapped()
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .disabled(viewModel.isConfirmEmailDisabled)
+            .opacity(viewModel.isConfirmEmailDisabled ? 0.6 : 1)
+
+            CancelButton(title: "Back") {
+                viewModel.backToEmailEditingTapped()
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+    }
 }
 
 #Preview {
     ProfileView(
         viewModel: ProfileViewModel(
             sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
+            authCoordinator: AuthCoordinator(),
             validator: ProfileValidator(),
             profileManager: MockProfileManager(),
         )

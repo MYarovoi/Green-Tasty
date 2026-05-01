@@ -12,7 +12,7 @@ struct MainTabView: View {
     let homeViewModel: MainScreenViewModel
     let bookingViewModel: CheckTablesViewModel
     let reservationsViewModel: ReservationsViewModel
-    let sessionManager: SessionManager
+    let profileViewModel: ProfileViewModel
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -55,22 +55,16 @@ struct MainTabView: View {
                     }
                 }
                 .tag(MainTab.reservations)
-
-            ProfileView(
-                viewModel: ProfileViewModel(
-                    sessionManager: sessionManager,
-                    validator: ProfileValidator(),
-                    profileManager: LiveProfileManager(sessionManager: sessionManager),
-                )
-            )
-            .tabItem {
-                Label {
-                    Text("Profile")
-                } icon: {
-                    Image("profile-tab")
+            
+            ProfileView(viewModel: profileViewModel)
+                .tabItem {
+                    Label {
+                        Text("Profile")
+                    } icon: {
+                        Image("profile-tab")
+                    }
                 }
-            }
-            .tag(MainTab.profile)
+                .tag(MainTab.profile)
         }
         .tint(Color("Green200"))
     }

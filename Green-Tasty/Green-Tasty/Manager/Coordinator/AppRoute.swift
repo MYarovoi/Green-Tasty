@@ -10,7 +10,8 @@ import Foundation
 enum AppRoute: Hashable {
     case login(
         showRegistrationSuccess: Bool = false,
-        showPasswordResetSuccess: Bool = false
+        showPasswordResetSuccess: Bool = false,
+        showEmailChangeSuccess: Bool = false
     )
     case registration
     case forgotPassword

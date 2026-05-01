@@ -22,6 +22,7 @@ final class LoginViewModel {
     var isLoading = false
     var showsRegistrationSuccessBanner: Bool
     var showsPasswordResetSuccessBanner: Bool
+    var showsEmailChangeSuccessBanner: Bool
 
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
@@ -34,7 +35,8 @@ final class LoginViewModel {
         sessionManager: SessionManager,
         authCoordinator: AuthCoordinator,
         showsRegistrationSuccessBanner: Bool = false,
-        showsPasswordResetSuccessBanner: Bool = false
+        showsPasswordResetSuccessBanner: Bool = false,
+        showsEmailChangeSuccessBanner: Bool = false
     ) {
         self.authManager = authManager
         self.validator = validator
@@ -42,6 +44,7 @@ final class LoginViewModel {
         self.authCoordinator = authCoordinator
         self.showsRegistrationSuccessBanner = showsRegistrationSuccessBanner
         self.showsPasswordResetSuccessBanner = showsPasswordResetSuccessBanner
+        self.showsEmailChangeSuccessBanner = showsEmailChangeSuccessBanner
     }
 
     func dismissRegistrationSuccessBanner() {
@@ -50,6 +53,10 @@ final class LoginViewModel {
     
     func dismissPasswordResetSuccessBanner() {
         showsPasswordResetSuccessBanner = false
+    }
+    
+    func dismissEmailChangeSuccessBanner() {
+        showsEmailChangeSuccessBanner = false
     }
 
     var emailError: String? {
