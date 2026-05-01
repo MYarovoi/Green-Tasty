@@ -124,7 +124,7 @@ private extension MostPopularDishes {
                 category: "Pizza",
                 dietaryPreference: "Vegetarian",
                 weight: "450g",
-                imageUrl: "https://example.com/pizza.jpg"
+                imageUrl: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400"
             ),
             Dish(
                 locationId: "loc_2",
