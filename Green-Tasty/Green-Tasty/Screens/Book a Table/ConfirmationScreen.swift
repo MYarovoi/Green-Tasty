@@ -94,7 +94,20 @@ private extension ConfirmationScreen {
     private var buttons: some View {
         VStack(spacing: UI.elementSpacing) {
             ConfirmationButton(title: "Edit Reservation") {
-                // TODO: - ADD ACTION
+                let reservation = ReservationItem(reservationId: bookingResponse.reservationId,
+                                                  locationId: bookingResponse.locationId,
+                                                  tableNumber: bookingResponse.tableNumber,
+                                                  date: bookingResponse.date,
+                                                  timeFrom: bookingResponse.timeFrom,
+                                                  timeTo: bookingResponse.timeTo,
+                                                  guestsNumber: bookingResponse.guestsNumber,
+                                                  status: bookingResponse.status,
+                                                  locationAddress: viewModel.table.locationAddress,
+                                                  feedbackSecretCode: nil,
+                                                  serviceFeedbackId: nil,
+                                                  cuisineFeedbackId: nil)
+                
+                viewModel.editTapped(for: reservation)
             }
 
             CancelButton(title: "Cancel Reservation") {
@@ -125,7 +138,8 @@ private extension ConfirmationScreen {
                 ),
                 date: "2024-10-14",
                 guestsNumber: 2,
-                timeFrom: "12:00"
+                timeFrom: "12:00",
+                timeTo: "13:00"
             )
         ),
         bookingResponse: BookingResponse(

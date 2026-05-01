@@ -18,24 +18,7 @@ final class CheckTablesViewModel {
     var isExpandedAddressMenu: Bool = false
     var isExpandedDateMenu: Bool = false
     var isExpandedTimeMenu: Bool = false
-    var isExpandedMoreButton: Bool = false
-
-    var slotPairs: [TimeSlot] {
-        let slots = availableTables
-            .flatMap { $0.availableSlots }
-            .sorted()
-
-        let selectedTimeString = timeString
-
-        return slots
-            .filter { $0 >= selectedTimeString }
-            .map { start in
-                let startDate = start.toDate()!
-                let endDate = startDate.addingTimeInterval(90 * 60)
-
-                return TimeSlot(startTime: start, endTime: endDate.toString)
-            }
-    }
+    var expandedTables: Set<TableAvailability> = []
 
     var availableTimeRange: ClosedRange<Date> {
         let calendar = Calendar.current
@@ -81,6 +64,19 @@ final class CheckTablesViewModel {
     var timeString: String { slotInputFormatter.string(from: selectedTime) }
 
     var hasSelectedTime = false
+    
+    var selectedTimeTo: Date = Date()
+    var timeToString: String { slotInputFormatter.string(from: selectedTimeTo) }
+    
+    var maximumTimeTo: Date {
+        selectedTime.addingTimeInterval(4 * 60 * 60)
+    }
+    
+    var availableTimeToRange: ClosedRange<Date> {
+        let minTimeTo = selectedTime.addingTimeInterval(30 * 60)
+        let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60)
+        return minTimeTo...maxTimeTo
+    }
 
     var guestCount: Int = 1
 
@@ -116,17 +112,63 @@ final class CheckTablesViewModel {
         return slotOutputFormatter.string(from: date)
     }
 
-    func makeReservationParameters(for table: TableAvailability, timeFrom: String) -> ReservationParameters {
+    func makeReservationParameters(for table: TableAvailability, timeFrom: String, timeTo: String) -> ReservationParameters {
         ReservationParameters(
             table: table,
             date: dateString,
             guestsNumber: guestCount,
-            timeFrom: timeFrom
+            timeFrom: timeFrom,
+            timeTo: timeTo
         )
+    }
+    
+    func validateTimeTo(_ timeTo: Date) -> Bool {
+        let minTimeTo = selectedTime.addingTimeInterval(30 * 60)
+        let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60)
+        return timeTo >= minTimeTo && timeTo <= maxTimeTo
+    }
+    
+    func updateSelectedTime(_ newTime: Date) {
+        selectedTime = newTime
+        
+        let minTimeTo = newTime.addingTimeInterval(30 * 60)
+        let maxTimeTo = newTime.addingTimeInterval(4 * 60 * 60)
+        
+        if selectedTimeTo < minTimeTo {
+            selectedTimeTo = newTime.addingTimeInterval(90 * 60)
+        } else if selectedTimeTo > maxTimeTo {
+            selectedTimeTo = maxTimeTo
+        }
     }
 
     func confirmSelection() {
         selectedRestaurant = pendingRestaurant
+    }
+
+    func getTimeSlots(for table: TableAvailability) -> [TimeSlot] {
+        let slots = table.availableSlots.sorted()
+        let selectedTimeString = timeString
+
+        return slots
+            .filter { $0 >= selectedTimeString }
+            .map { start in
+                let startDate = start.toDate()!
+                let endDate = startDate.addingTimeInterval(90 * 60)
+
+                return TimeSlot(startTime: start, endTime: endDate.toString)
+            }
+    }
+    
+    func isTableExpanded(_ table: TableAvailability) -> Bool {
+        expandedTables.contains(table)
+    }
+    
+    func toggleTableExpansion(_ table: TableAvailability) {
+        if expandedTables.contains(table) {
+            expandedTables.remove(table)
+        } else {
+            expandedTables.insert(table)
+        }
     }
 }
 

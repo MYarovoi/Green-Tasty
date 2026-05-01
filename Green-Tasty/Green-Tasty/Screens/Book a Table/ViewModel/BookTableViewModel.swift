@@ -18,16 +18,36 @@ final class BookTableViewModel {
 
     private var currentReservationId: String?
     var timeFromIsExtended: Bool = false
+    var timeToIsExtended: Bool = false
+    var isTimeValid: Bool = false
 
     var table: TableAvailability { parameters.table }
     var date: String { parameters.date }
     var guestCount: Int {
         get { parameters.guestsNumber }
-        set { parameters = ReservationParameters(table: table, date: date, guestsNumber: newValue, timeFrom: timeFrom) }
+        set { parameters = ReservationParameters(table: table, date: date, guestsNumber: newValue, timeFrom: timeFrom, timeTo: timeTo) }
     }
     var timeFrom: String {
         get { parameters.timeFrom }
-        set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: newValue) }
+        set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: newValue, timeTo: timeTo) }
+    }
+    
+    var timeTo: String {
+        get { parameters.timeTo }
+        set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: timeFrom, timeTo: newValue) }
+    }
+
+    var availableEndTimeSlots: [String] {
+        guard let startDate = timeFrom.toDate() else {
+            return table.availableSlots
+        }
+        
+        let maxEndDate = startDate.addingTimeInterval(4 * 60 * 60)
+        
+        return table.availableSlots.filter { slot in
+            guard let slotDate = slot.toDate() else { return false }
+            return slotDate > startDate && slotDate <= maxEndDate
+        }
     }
 
     init(
@@ -55,6 +75,38 @@ final class BookTableViewModel {
             print("DEBUG: Error booking table: \(error)")
             throw error
         }
+    }
+    
+    func validateAndSetTimeFrom(_ time: String) {
+        guard let newStartTime = time.toDate(),
+              let currentEndTime = timeTo.toDate() else {
+            timeFrom = time
+            return
+        }
+        
+        if newStartTime >= currentEndTime {
+            isTimeValid = true
+        } else {
+            timeFrom = time
+        }
+    }
+    
+    func validateAndSetTimeTo(_ time: String) {
+        guard let currentStartTime = timeFrom.toDate(),
+              let newEndTime = time.toDate() else {
+            timeTo = time
+            return
+        }
+        
+        if newEndTime <= currentStartTime {
+            isTimeValid = true
+        } else {
+            timeTo = time
+        }
+    }
+    
+    func editTapped(for reservation: ReservationItem) {
+        coordinator.presentSheet(.editReservation(reservation: reservation))
     }
 
     func cancelReservation() async throws {
