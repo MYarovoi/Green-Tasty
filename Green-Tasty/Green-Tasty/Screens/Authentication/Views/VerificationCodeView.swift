@@ -34,7 +34,10 @@ struct VerificationCodeView: View {
             codeField
             resendSection
             continueButton
-            footer
+            
+            if viewModel.showsFooter {
+                footer
+            }
         }
         .padding(.horizontal, UI.horizontalPadding)
         .padding(.vertical, UI.verticalPadding)
@@ -89,7 +92,7 @@ struct VerificationCodeView: View {
 
     @ViewBuilder
     private var resendSection: some View {
-        if viewModel.isCodeExpired {
+        if viewModel.canResend {
             HStack(spacing: UI.accountRowSpacing) {
                 Text("Not received yet?")
                     .foregroundStyle(Color("NeutralNeutral 900"))
@@ -131,7 +134,7 @@ struct VerificationCodeView: View {
 #Preview("Default") {
     VerificationCodeView(
         viewModel: VerificationCodeViewModel(
-            email: "username@domain.com",
+            context: VerificationContext(email: "username@domain.com"),
             authManager: MockAuthManager(),
             authCoordinator: AuthCoordinator()
         )
@@ -140,7 +143,7 @@ struct VerificationCodeView: View {
 
 #Preview("Expired") {
     let viewModel = VerificationCodeViewModel(
-        email: "username@domain.com",
+        context: VerificationContext(email: "username@domain.com"),
         authManager: MockAuthManager(),
         authCoordinator: AuthCoordinator()
     )

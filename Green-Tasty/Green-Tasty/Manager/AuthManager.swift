@@ -11,6 +11,9 @@ protocol AuthManagerProtocol {
     func signIn(request: SignInRequest) async throws -> SignInResponse
     func signUp(request: SignUpRequest) async throws -> SignupSuccessResponse
     func confirmEmail(request: ConfirmEmailRequest) async throws -> ConfirmEmailResponse
+    func forgotPassword(request: ForgotPasswordRequest) async throws
+    func resendCode(request: ResendCodeRequest) async throws
+    func resetPassword(request: ResetPasswordRequest) async throws
 }
 
 enum AuthError: LocalizedError {
@@ -38,6 +41,7 @@ enum AuthError: LocalizedError {
 
 private struct AuthErrorResponse: Decodable {
     let message: String?
+    let errors: [String: String]?
 }
 
 final class MockAuthManager: AuthManagerProtocol {
@@ -90,6 +94,26 @@ final class MockAuthManager: AuthManagerProtocol {
 
         return ConfirmEmailResponse(message: "Email confirmed successfully")
     }
+    
+    func forgotPassword(request: ForgotPasswordRequest) async throws {
+        guard !request.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AuthError.serverMessage("Email is required")
+        }
+    }
+    
+    func resendCode(request: ResendCodeRequest) async throws {
+        guard !request.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AuthError.serverMessage("Email is required")
+        }
+    }
+    
+    func resetPassword(request: ResetPasswordRequest) async throws {
+        guard !request.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !request.code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !request.newPassword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AuthError.serverMessage("All fields are required")
+        }
+    }
 }
 
 final class LiveAuthManager: AuthManagerProtocol {
@@ -120,8 +144,6 @@ final class LiveAuthManager: AuthManagerProtocol {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.httpBody = try encoder.encode(request)
 
-        let body = String(data: urlRequest.httpBody ?? Data(), encoding: .utf8) ?? "nil"
-
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
         return try handleSignUpResponse(data: data, response: response)
     }
@@ -140,6 +162,47 @@ final class LiveAuthManager: AuthManagerProtocol {
 
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
         return try handleConfirmResponse(data: data, response: response)
+    }
+    
+    func forgotPassword(request: ForgotPasswordRequest) async throws {
+        try await performPost(
+            path: "/auth/forgot-password",
+            request: request,
+            debugName: "FORGOT PASSWORD"
+        )
+    }
+    
+    func resendCode(request: ResendCodeRequest) async throws {
+        try await performPost(
+            path: "/auth/resend-code",
+            request: request,
+            debugName: "RESEND CODE"
+        )
+    }
+    
+    func resetPassword(request: ResetPasswordRequest) async throws {
+        try await performPost(
+            path: "/auth/reset-password",
+            request: request,
+            debugName: "RESET PASSWORD"
+        )
+    }
+    
+    private func performPost<Request: Encodable>(
+        path: String,
+        request: Request,
+        debugName: String
+    ) async throws {
+        let url = try makeURL(path: path)
+        
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.httpBody = try encoder.encode(request)
+        
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        try handleMessageResponse(data: data, response: response, debugName: debugName)
     }
 
     private func makeURL(path: String) throws -> URL {
@@ -213,22 +276,44 @@ final class LiveAuthManager: AuthManagerProtocol {
             throw mappedServerError(from: data)
         }
     }
-
+    
+    private func handleMessageResponse(
+        data: Data,
+        response: URLResponse,
+        debugName: String
+    ) throws {
+        let httpResponse = try validatedHTTPResponse(response)
+        
+        print("\(debugName) STATUS:", httpResponse.statusCode)
+        print("\(debugName) RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
+        
+        switch httpResponse.statusCode {
+        case 200...299:
+            return
+        default:
+            throw mappedServerError(from: data)
+        }
+    }
+    
     private func validatedHTTPResponse(_ response: URLResponse) throws -> HTTPURLResponse {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
         }
-
+        
         return httpResponse
     }
-
+    
     private func mappedServerError(from data: Data) -> AuthError {
-        if let errorResponse = try? decoder.decode(AuthErrorResponse.self, from: data),
-           let message = errorResponse.message,
-           !message.isEmpty {
-            return .serverMessage(message)
+        if let errorResponse = try? decoder.decode(AuthErrorResponse.self, from: data) {
+            if let message = errorResponse.message, !message.isEmpty {
+                return .serverMessage(message)
+            }
+            
+            if let firstError = errorResponse.errors?.values.first, !firstError.isEmpty {
+                return .serverMessage(firstError)
+            }
         }
-
+        
         return .invalidResponse
     }
 }

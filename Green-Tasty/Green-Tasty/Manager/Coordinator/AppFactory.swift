@@ -15,11 +15,23 @@ struct AppFactory {
     @ViewBuilder
     func makeView(for route: AppRoute) -> some View {
         switch route {
-        case .login(let showRegistrationSuccess):
-            makeLoginView(showRegistrationSuccess: showRegistrationSuccess)
+        case .login(let showRegistrationSuccess, let showPasswordResetSuccess):
+            makeLoginView(
+                showRegistrationSuccess: showRegistrationSuccess,
+                showPasswordResetSuccess: showPasswordResetSuccess
+            )
+            
+        case .forgotPassword:
+            makeForgotPasswordView()
+            
+        case .passwordResetEmailSent(let email):
+            makePasswordResetEmailSentView(email: email)
 
         case .verificationCode(let context):
             makeVerificationCodeView(context: context)
+            
+        case .resetPassword(let email, let code):
+            makeResetPasswordView(email: email, code: code)
 
         case .registration:
             makeRegistrationView()
@@ -79,13 +91,17 @@ struct AppFactory {
         }
     }
 
-    private func makeLoginView(showRegistrationSuccess: Bool) -> some View {
+    private func makeLoginView(
+        showRegistrationSuccess: Bool,
+        showPasswordResetSuccess: Bool
+    ) -> some View {
         let viewModel = LoginViewModel(
             authManager: LiveAuthManager(),
             validator: LoginValidator(),
             sessionManager: sessionManager,
             authCoordinator: authCoordinator,
-            showsRegistrationSuccessBanner: showRegistrationSuccess
+            showsRegistrationSuccessBanner: showRegistrationSuccess,
+            showsPasswordResetSuccessBanner: showPasswordResetSuccess
         )
 
         return LoginView(viewModel: viewModel)
@@ -93,7 +109,7 @@ struct AppFactory {
 
     private func makeVerificationCodeView(context: VerificationContext) -> some View {
         let viewModel = VerificationCodeViewModel(
-            email: context.email,
+            context: context,
             authManager: LiveAuthManager(),
             authCoordinator: authCoordinator
         )
@@ -109,6 +125,37 @@ struct AppFactory {
         )
 
         return CreateAccountView(viewModel: viewModel)
+    }
+    
+    private func makeForgotPasswordView() -> some View {
+        let viewModel = ForgotPasswordViewModel(
+            authManager: LiveAuthManager(),
+            validator: LoginValidator(),
+            authCoordinator: authCoordinator
+        )
+
+        return ForgotPasswordView(viewModel: viewModel)
+    }
+
+    private func makePasswordResetEmailSentView(email: String) -> some View {
+        let viewModel = PasswordResetEmailSentViewModel(
+            email: email,
+            authCoordinator: authCoordinator
+        )
+
+        return PasswordResetEmailSentView(viewModel: viewModel)
+    }
+
+    private func makeResetPasswordView(email: String, code: String) -> some View {
+        let viewModel = ResetPasswordViewModel(
+            email: email,
+            code: code,
+            authManager: LiveAuthManager(),
+            validator: RegistrationValidator(),
+            authCoordinator: authCoordinator
+        )
+
+        return ResetPasswordView(viewModel: viewModel)
     }
 
     private func makeMainTabsView() -> some View {

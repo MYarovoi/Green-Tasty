@@ -28,6 +28,7 @@ struct LoginView: View {
             lockedBanner
             emailField
             passwordField
+            forgotPasswordButton
             signInButton
             footer
         }
@@ -36,6 +37,7 @@ struct LoginView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.isAccountLocked)
         .animation(.easeInOut(duration: 0.2), value: viewModel.generalErrorMessage)
         .animation(.easeInOut(duration: 0.2), value: viewModel.showsRegistrationSuccessBanner)
+        .animation(.easeInOut(duration: 0.2), value: viewModel.showsPasswordResetSuccessBanner)
     }
 
     private var header: some View {
@@ -65,7 +67,17 @@ struct LoginView: View {
 
     @ViewBuilder
     private var successBanner: some View {
-        if viewModel.showsRegistrationSuccessBanner {
+        if viewModel.showsPasswordResetSuccessBanner {
+            AuthNotificationBanner(
+                title: "Success",
+                message: "Your password has been\nsuccessfully changed.",
+                showsIcon: true,
+                onClose: {
+                    viewModel.dismissPasswordResetSuccessBanner()
+                }
+            )
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        } else if viewModel.showsRegistrationSuccessBanner {
             AuthNotificationBanner(
                 title: "Success",
                 message: "Your account has been created successfully.\nPlease sign in with your details.",
@@ -115,6 +127,19 @@ struct LoginView: View {
         .onChange(of: viewModel.password) { _, _ in
             viewModel.clearServerErrorIfNeeded()
         }
+    }
+    
+    private var forgotPasswordButton: some View {
+        Button {
+            viewModel.forgotPasswordTapped()
+        } label: {
+            Text("Forgot password?")
+                .font(.custom("Poppins-Regular", size: UI.captionFontSize))
+                .fontWeight(.semibold)
+                .underline()
+                .foregroundStyle(Color("Blue400"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var signInButton: some View {

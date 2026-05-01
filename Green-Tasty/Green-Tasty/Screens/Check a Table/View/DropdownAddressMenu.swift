@@ -67,23 +67,35 @@ private extension DropdownAddressMenu {
 
     private var expanded: some View {
         VStack(spacing: 0) {
-            ForEach(viewModel.restaurants, id: \.self) { restaurant in
-                Button {
-                    selectedOption = restaurant.address
-                    viewModel.pendingRestaurant = restaurant
-
-                    viewModel.isExpandedAddressMenu = false
-                } label: {
-                    HStack {
-                        Text(restaurant.address)
-                            .foregroundStyle(Color("NeutralNeutral 900"))
-                            .font(.custom("Poppins-Light", size: UI.fontSize))
-                            .padding(.horizontal)
-
-                        Spacer()
+            if viewModel.restaurants.isEmpty {
+                VStack {
+                    ForEach(0..<5, id: \.self) { _ in
+                        Rectangle()
+                            .frame(height: UI.DropdownAddressMenu.frameHeight)
+                            .skeleton(isLoading: true)
                     }
-                    .frame(height: UI.DropdownAddressMenu.frameHeight)
-                    .background(selectedOption == restaurant.address ? Color("GreenGreen 100") : Color("NeutralNeutral 0"))
+                }
+                .padding()
+                .background(Color.white)
+            } else {
+                ForEach(viewModel.restaurants, id: \.self) { restaurant in
+                    Button {
+                        selectedOption = restaurant.address
+                        viewModel.pendingRestaurant = restaurant
+                        
+                        viewModel.isExpandedAddressMenu = false
+                    } label: {
+                        HStack {
+                            Text(restaurant.address)
+                                .foregroundStyle(Color("NeutralNeutral 900"))
+                                .font(.custom("Poppins-Light", size: UI.fontSize))
+                                .padding(.horizontal)
+                            
+                            Spacer()
+                        }
+                        .frame(height: UI.DropdownAddressMenu.frameHeight)
+                        .background(selectedOption == restaurant.address ? Color("GreenGreen 100") : Color("NeutralNeutral 0"))
+                    }
                 }
             }
         }
