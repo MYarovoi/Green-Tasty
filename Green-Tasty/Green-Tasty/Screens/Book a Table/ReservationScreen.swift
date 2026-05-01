@@ -67,7 +67,7 @@ private extension ReservationScreen {
                 if viewModel.timeFromIsExtended {
                     TimeMenu(availableTime: viewModel.table.availableSlots,
                              action: { time in
-                        viewModel.timeFrom = time
+                        viewModel.validateAndSetTimeFrom(time)
                         viewModel.timeFromIsExtended = false
                     })
                 }
@@ -83,7 +83,7 @@ private extension ReservationScreen {
                 if viewModel.timeToIsExtended {
                     TimeMenu(availableTime: viewModel.availableEndTimeSlots,
                              action: { time in
-                        viewModel.timeTo = time
+                        viewModel.validateAndSetTimeTo(time)
                         viewModel.timeToIsExtended = false
                     })
                 }
@@ -103,6 +103,14 @@ private extension ReservationScreen {
         }
         .background(Color("NeutralNeutral 100"))
         .scrollIndicators(.hidden)
+        .alert(
+            "Invalid Time Range",
+            isPresented: $viewModel.isTimeValid
+        ) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("The end time must be after the start time. Please adjust your selection.")
+        }
 
         Spacer()
 

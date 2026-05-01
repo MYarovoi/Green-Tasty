@@ -18,24 +18,7 @@ final class CheckTablesViewModel {
     var isExpandedAddressMenu: Bool = false
     var isExpandedDateMenu: Bool = false
     var isExpandedTimeMenu: Bool = false
-    var isExpandedMoreButton: Bool = false
-
-    var slotPairs: [TimeSlot] {
-        let slots = availableTables
-            .flatMap { $0.availableSlots }
-            .sorted()
-
-        let selectedTimeString = timeString
-
-        return slots
-            .filter { $0 >= selectedTimeString }
-            .map { start in
-                let startDate = start.toDate()!
-                let endDate = startDate.addingTimeInterval(90 * 60)
-
-                return TimeSlot(startTime: start, endTime: endDate.toString)
-            }
-    }
+    var expandedTables: Set<TableAvailability> = []
 
     var availableTimeRange: ClosedRange<Date> {
         let calendar = Calendar.current
@@ -86,12 +69,12 @@ final class CheckTablesViewModel {
     var timeToString: String { slotInputFormatter.string(from: selectedTimeTo) }
     
     var maximumTimeTo: Date {
-        selectedTime.addingTimeInterval(4 * 60 * 60) // 4 часа в секундах
+        selectedTime.addingTimeInterval(4 * 60 * 60)
     }
     
     var availableTimeToRange: ClosedRange<Date> {
-        let minTimeTo = selectedTime.addingTimeInterval(30 * 60) // минимум 30 минут от старта
-        let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60) // максимум 4 часа от старта
+        let minTimeTo = selectedTime.addingTimeInterval(30 * 60)
+        let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60)
         return minTimeTo...maxTimeTo
     }
 
@@ -174,6 +157,18 @@ final class CheckTablesViewModel {
 
                 return TimeSlot(startTime: start, endTime: endDate.toString)
             }
+    }
+    
+    func isTableExpanded(_ table: TableAvailability) -> Bool {
+        expandedTables.contains(table)
+    }
+    
+    func toggleTableExpansion(_ table: TableAvailability) {
+        if expandedTables.contains(table) {
+            expandedTables.remove(table)
+        } else {
+            expandedTables.insert(table)
+        }
     }
 }
 

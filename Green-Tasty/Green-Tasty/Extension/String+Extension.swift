@@ -10,8 +10,19 @@ import Foundation
 extension String {
     func toDate() -> Date? {
         let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
         formatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        formatter.dateFormat = "HH:mm"
+        if let date = formatter.date(from: self) {
+            return date
+        }
+        
+        formatter.dateFormat = "h:mm a"
+        if let date = formatter.date(from: self) {
+            return date
+        }
+        
+        formatter.dateFormat = "h:mm A"
         return formatter.date(from: self)
     }
 

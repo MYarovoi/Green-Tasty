@@ -102,7 +102,7 @@ private extension ConfirmationScreen {
                                                   timeTo: bookingResponse.timeTo,
                                                   guestsNumber: bookingResponse.guestsNumber,
                                                   status: bookingResponse.status,
-                                                  locationAddress: nil,
+                                                  locationAddress: viewModel.table.locationAddress,
                                                   feedbackSecretCode: nil,
                                                   serviceFeedbackId: nil,
                                                   cuisineFeedbackId: nil)

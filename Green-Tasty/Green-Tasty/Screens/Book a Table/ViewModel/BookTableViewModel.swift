@@ -19,6 +19,7 @@ final class BookTableViewModel {
     private var currentReservationId: String?
     var timeFromIsExtended: Bool = false
     var timeToIsExtended: Bool = false
+    var isTimeValid: Bool = false
 
     var table: TableAvailability { parameters.table }
     var date: String { parameters.date }
@@ -73,6 +74,34 @@ final class BookTableViewModel {
         } catch {
             print("DEBUG: Error booking table: \(error)")
             throw error
+        }
+    }
+    
+    func validateAndSetTimeFrom(_ time: String) {
+        guard let newStartTime = time.toDate(),
+              let currentEndTime = timeTo.toDate() else {
+            timeFrom = time
+            return
+        }
+        
+        if newStartTime >= currentEndTime {
+            isTimeValid = true
+        } else {
+            timeFrom = time
+        }
+    }
+    
+    func validateAndSetTimeTo(_ time: String) {
+        guard let currentStartTime = timeFrom.toDate(),
+              let newEndTime = time.toDate() else {
+            timeTo = time
+            return
+        }
+        
+        if newEndTime <= currentStartTime {
+            isTimeValid = true
+        } else {
+            timeTo = time
         }
     }
     

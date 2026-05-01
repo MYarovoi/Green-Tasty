@@ -36,12 +36,12 @@ private extension AvailableTablesCell {
         VStack(alignment: .leading, spacing: UI.bottomStackSpacing) {
             Text("^[\(table.availableSlots.count) slot](inflect: true) available for \(viewModel.selectedDate.formatted(.dateTime.month(.abbreviated).day().year().locale(Locale(identifier: "en_US")))):")
 
-            ForEach(viewModel.isExpandedMoreButton ? tableSlotPairs : Array(tableSlotPairs.prefix(UI.numberOfRows))) { slot in
+            ForEach(viewModel.isTableExpanded(table) ? tableSlotPairs : Array(tableSlotPairs.prefix(UI.numberOfRows))) { slot in
                 TimeSlotCell(viewModel: viewModel, startTime: slot.startTime, endTime: slot.endTime, table: table)
             }
 
             if tableSlotPairs.count > UI.numberOfRows {
-                LoadMoreButton(viewModel: viewModel)
+                LoadMoreButton(viewModel: viewModel, table: table)
             }
         }
     }
@@ -98,5 +98,5 @@ private extension AvailableTablesCell {
                                                                                                                                                               locationAddress: "48 Rustaveli Avenue",
                                                                                                                                                               tableNumber: 2,
                                                                                                                                                               capacity: 3,
-                                                                                                                                                              availableSlots: [""]))
+                                                                                                                                                              availableSlots: ["10:00", "11:00", "12:00"]))
 }
