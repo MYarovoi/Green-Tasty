@@ -31,6 +31,7 @@ private extension DishCell {
                     .scaledToFill()
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
                     .clipped()
+                    .clipShape(Circle())
 
             case .failure:
                 Image(systemName: "photo")
@@ -82,6 +83,6 @@ private extension DishCell {
         category: "Pizza",
         dietaryPreference: "Vegetarian",
         weight: "450g",
-        imageUrl: "https://example.com/pizza.jpg"
+        imageUrl: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400"
     ))
 }

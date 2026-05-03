@@ -26,6 +26,7 @@ final class EditReservationViewModel {
     private let reservationsManager: ReservationsManagerProtocol
     private let coordinator: AppCoordinator
     private var guestCountValue: Int
+    var isTimeValid: Bool = false
 
     init(
         reservation: ReservationItem,
@@ -86,6 +87,34 @@ final class EditReservationViewModel {
             serviceFeedbackId: reservation.serviceFeedbackId,
             cuisineFeedbackId: reservation.cuisineFeedbackId
         )
+    }
+    
+    func validateAndSetTimeFrom(_ time: String) {
+        guard let newStartTime = time.toDate(),
+              let currentEndTime = timeTo.toDate() else {
+            timeFrom = time
+            return
+        }
+        
+        if newStartTime >= currentEndTime {
+            isTimeValid = true
+        } else {
+            timeFrom = time
+        }
+    }
+    
+    func validateAndSetTimeTo(_ time: String) {
+        guard let currentStartTime = timeFrom.toDate(),
+              let newEndTime = time.toDate() else {
+            timeTo = time
+            return
+        }
+        
+        if newEndTime <= currentStartTime {
+            isTimeValid = true
+        } else {
+            timeTo = time
+        }
     }
 }
 

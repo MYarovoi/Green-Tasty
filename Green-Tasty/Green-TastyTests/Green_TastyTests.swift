@@ -15,7 +15,7 @@ struct Green_TastyTests {
     @Test("Valid time testing")
     func formatValidMorningTime() async throws {
         let coordinator = await AppCoordinator()
-        let restaurantManager = await MOCK_RestaurantManager()
+        let restaurantManager = await MockRestaurantManager()
         let viewModel = await CheckTablesViewModel(
             restaurantManager: restaurantManager,
             coordinator: coordinator
@@ -29,7 +29,7 @@ struct Green_TastyTests {
     @MainActor
     func makeReservationParameters() async throws {
         let coordinator = AppCoordinator()
-        let restaurantManager = MOCK_RestaurantManager()
+        let restaurantManager = MockRestaurantManager()
         let viewModel = CheckTablesViewModel(
             restaurantManager: restaurantManager,
             coordinator: coordinator
@@ -58,7 +58,7 @@ struct Green_TastyTests {
     @MainActor
     func slotPairsGeneration() async throws {
         let coordinator = AppCoordinator()
-        let restaurantManager = MOCK_RestaurantManager()
+        let restaurantManager = MockRestaurantManager()
         let viewModel = CheckTablesViewModel(
             restaurantManager: restaurantManager,
             coordinator: coordinator
@@ -99,7 +99,7 @@ struct Green_TastyTests {
     @Test("Empty slot pairs when no tables available")
     func emptySlotPairs() async throws {
         let coordinator = await AppCoordinator()
-        let restaurantManager = await MOCK_RestaurantManager()
+        let restaurantManager = await MockRestaurantManager()
         let viewModel = await CheckTablesViewModel(
             restaurantManager: restaurantManager,
             coordinator: coordinator
@@ -114,7 +114,7 @@ struct Green_TastyTests {
     @MainActor
     func guestsStringMinimumValue() async throws {
         let coordinator = AppCoordinator()
-        let restaurantManager = MOCK_RestaurantManager()
+        let restaurantManager = MockRestaurantManager()
         let viewModel = CheckTablesViewModel(
             restaurantManager: restaurantManager,
             coordinator: coordinator
@@ -143,7 +143,7 @@ struct Green_TastyTests {
     @MainActor
     func guestsCountIncrementDecrement() async throws {
         let coordinator = AppCoordinator()
-        let restaurantManager = MOCK_RestaurantManager()
+        let restaurantManager = MockRestaurantManager()
         let viewModel = CheckTablesViewModel(
             restaurantManager: restaurantManager,
             coordinator: coordinator
@@ -174,7 +174,7 @@ struct Green_TastyTests {
     @MainActor
     func makeReservationSuccess() async throws {
         let coordinator = AppCoordinator()
-        let bookingManager = MOCK_BookingManager()
+        let bookingManager = MockBookingManager()
         
         let testTable = TableAvailability(
             locationId: "loc-1",
@@ -207,7 +207,7 @@ struct Green_TastyTests {
     @MainActor
     func makeReservationDifferentGuestCounts() async throws {
         let coordinator = AppCoordinator()
-        let bookingManager = MOCK_BookingManager()
+        let bookingManager = MockBookingManager()
         
         let testTable = TableAvailability(
             locationId: "loc-3",
@@ -241,7 +241,7 @@ struct Green_TastyTests {
     @MainActor
     func cancelReservationWithoutId() async throws {
         let coordinator = AppCoordinator()
-        let bookingManager = MOCK_BookingManager()
+        let bookingManager = MockBookingManager()
         
         let testTable = TableAvailability(
             locationId: "loc-1",
@@ -276,7 +276,7 @@ struct Green_TastyTests {
     @MainActor
     func cancelReservationSuccess() async throws {
         let coordinator = AppCoordinator()
-        let bookingManager = MOCK_BookingManager()
+        let bookingManager = MockBookingManager()
         
         let testTable = TableAvailability(
             locationId: "loc-1",
@@ -314,7 +314,7 @@ struct Green_TastyTests {
     @MainActor
     func sortByPrice() async throws {
         let coordinator = AppCoordinator()
-        let manager = MOCK_RestaurantManager()
+        let manager = MockRestaurantManager()
         let viewModel = MenuViewModel(coordinator: coordinator, restaurantManager: manager)
         
         await viewModel.fetchDishes()
@@ -331,7 +331,7 @@ struct Green_TastyTests {
     @MainActor
     func filterByCourse() async throws {
         let coordinator = AppCoordinator()
-        let manager = MOCK_RestaurantManager()
+        let manager = MockRestaurantManager()
         let viewModel = MenuViewModel(coordinator: coordinator, restaurantManager: manager)
         
         await viewModel.fetchDishes()
@@ -347,7 +347,7 @@ struct Green_TastyTests {
     @Test("Feedbacks filtered by selected tab")
     @MainActor
     func testFeedbacksFilteredByTab() async {
-        let mockManager = MOCK_RestaurantManager()
+        let mockManager = MockRestaurantManager()
         let mockCoordinator = AppCoordinator()
         let viewModel = LocationScreenViewModel(
             restaurantId: "loc-1",
@@ -367,7 +367,7 @@ struct Green_TastyTests {
     @Test("Feedbacks sorted by top rated first")
     @MainActor
     func testSortByTopRatedFirst() async {
-        let mockManager = MOCK_RestaurantManager()
+        let mockManager = MockRestaurantManager()
         let mockCoordinator = AppCoordinator()
         let viewModel = LocationScreenViewModel(
             restaurantId: "loc-1",
@@ -394,7 +394,7 @@ struct Green_TastyTests {
     @Test("Feedbacks sorted by newest first")
     @MainActor
     func testSortByNewestFirst() async {
-        let mockManager = MOCK_RestaurantManager()
+        let mockManager = MockRestaurantManager()
         let mockCoordinator = AppCoordinator()
         let viewModel = LocationScreenViewModel(
             restaurantId: "loc-1",

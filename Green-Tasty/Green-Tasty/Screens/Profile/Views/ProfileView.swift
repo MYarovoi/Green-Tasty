@@ -80,6 +80,7 @@ struct ProfileView: View {
                     Circle()
                         .fill(Color("NeutralNeutral 400"))
                         .frame(width: UI.avatarSize, height: UI.avatarSize)
+                        .skeleton(Circle(), isLoading: viewModel.isLoading)
 
                     if let photoURLString = viewModel.uploadedPhotoURL,
                        let photoURL = URL(string: photoURLString) {
@@ -177,7 +178,8 @@ struct ProfileView: View {
                     placeholder: "Enter your first name",
                     text: $viewModel.firstName,
                     helperText: "e.g. Jonson",
-                    errorText: viewModel.firstNameError
+                    errorText: viewModel.firstNameError,
+                    isLoading: viewModel.isLoading
                 )
                 .onChange(of: viewModel.firstName) {
                     viewModel.profileFieldsDidChange()
@@ -188,7 +190,8 @@ struct ProfileView: View {
                     placeholder: "Enter your last name",
                     text: $viewModel.lastName,
                     helperText: "e.g. Doe",
-                    errorText: viewModel.lastNameError
+                    errorText: viewModel.lastNameError,
+                    isLoading: viewModel.isLoading
                 )
                 .onChange(of: viewModel.lastName) {
                     viewModel.profileFieldsDidChange()

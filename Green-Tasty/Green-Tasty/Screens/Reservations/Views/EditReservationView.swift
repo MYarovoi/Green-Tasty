@@ -76,7 +76,7 @@ private extension EditReservationView {
 
                 if viewModel.timeFromIsExtended {
                     TimeMenu(availableTime: viewModel.availableTime) { time in
-                        viewModel.timeFrom = time
+                        viewModel.validateAndSetTimeFrom(time)
                         viewModel.timeFromIsExtended = false
                     }
                 }
@@ -94,7 +94,7 @@ private extension EditReservationView {
 
                 if viewModel.timeToIsExtended {
                     TimeMenu(availableTime: viewModel.availableTime) { time in
-                        viewModel.timeTo = time
+                        viewModel.validateAndSetTimeTo(time)
                         viewModel.timeToIsExtended = false
                     }
                 }
@@ -122,6 +122,14 @@ private extension EditReservationView {
             }
             .padding()
             .background(Color("NeutralNeutral 100"))
+        }
+        .alert(
+            "Invalid Time Range",
+            isPresented: $viewModel.isTimeValid
+        ) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("The end time must be after the start time. Please adjust your selection.")
         }
     }
 }

@@ -16,6 +16,7 @@ struct ValidatedTextField: View {
     let helperText: String
     let errorText: String?
     var keyboardType: UIKeyboardType = .default
+    var isLoading: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: UI.verticalSpacing) {
@@ -38,6 +39,7 @@ struct ValidatedTextField: View {
                             lineWidth: LayoutConstants.buttonBorderLineWidth)
                 )
                 .cornerRadius(UI.cornerRadius)
+                .skeleton(isLoading: isLoading)
 
             Text(errorText ?? helperText)
                 .font(.custom("Poppins-Regular", size: UI.helperFontSize))
