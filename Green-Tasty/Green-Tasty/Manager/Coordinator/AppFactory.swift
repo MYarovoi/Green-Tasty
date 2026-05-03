@@ -292,10 +292,10 @@ private struct MainTabsContainerView: View {
         reservationsViewModel: ReservationsViewModel,
         profileViewModel: ProfileViewModel
     ) {
-        _homeViewModel = State(initialValue: homeViewModel)
-        _bookingViewModel = State(initialValue: bookingViewModel)
-        _reservationsViewModel = State(initialValue: reservationsViewModel)
-        _profileViewModel = State(initialValue: profileViewModel)
+        self.homeViewModel = homeViewModel
+        self.bookingViewModel = bookingViewModel
+        self.reservationsViewModel = reservationsViewModel
+        self.profileViewModel = profileViewModel
     }
 
     var body: some View {
