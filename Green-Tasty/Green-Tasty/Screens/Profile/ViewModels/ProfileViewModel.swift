@@ -15,6 +15,10 @@ final class ProfileViewModel {
     var firstName: String
     var lastName: String
     var email: String
+    
+    var newEmail = ""
+    var verificationCode = ""
+    var isEmailCodeSent = false
 
     private var savedFirstName: String
     private var savedLastName: String
@@ -30,31 +34,40 @@ final class ProfileViewModel {
     var showProfileValidation = false
     var showNoProfileChangesWarning = false
     var showPasswordValidation = false
+    var showEmailValidation = false
+    var showVerificationCodeValidation = false
     var showsSuccessBanner = false
     var successMessage = "Your Account has been updated successfully."
 
     var profileErrorMessage: String?
     var passwordErrorMessage: String?
+    var emailErrorMessage: String?
     var photoErrorMessage: String?
 
     var isSavingProfile = false
     var isChangingPassword = false
+    var isSendingEmailCode = false
+    var isConfirmingEmailChange = false
     var isUploadingPhoto = false
     var uploadedPhotoURL: String?
     var uploadedPhotoData: Data?
     var isLoading: Bool = false
 
     private let sessionManager: SessionManager
+    private let authCoordinator: AuthCoordinator
+    private var pendingEmail: String?
 
     private let validator: ProfileValidationProviding
     private let profileManager: ProfileManagerProtocol
 
     init(
         sessionManager: SessionManager,
+        authCoordinator: AuthCoordinator,
         validator: ProfileValidationProviding,
         profileManager: ProfileManagerProtocol,
     ) {
         self.sessionManager = sessionManager
+        self.authCoordinator = authCoordinator
         self.validator = validator
         self.profileManager = profileManager
         self.firstName = ""
@@ -76,6 +89,42 @@ final class ProfileViewModel {
     var lastNameError: String? {
         guard showProfileValidation || !lastName.isEmpty else { return nil }
         return validator.validateName(lastName, fieldName: "Last name")
+    }
+    
+    var newEmailError: String? {
+        guard showEmailValidation || !newEmail.isEmpty else { return nil }
+
+        let trimmedEmail = newEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if trimmedEmail == email {
+            return "Please enter a different email address."
+        }
+
+        return validator.validateEmail(trimmedEmail)
+    }
+
+    var verificationCodeError: String? {
+        guard showVerificationCodeValidation || !verificationCode.isEmpty else { return nil }
+
+        if verificationCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Verification code is required."
+        }
+
+        return nil
+    }
+
+    var emailConfirmationMessage: String {
+        let email = pendingEmail ?? newEmail
+
+        return "The verification code has been sent to your email to \(email). Please enter the code from the email."
+    }
+
+    var isSendEmailCodeDisabled: Bool {
+        isSendingEmailCode || newEmailError != nil
+    }
+
+    var isConfirmEmailDisabled: Bool {
+        isConfirmingEmailChange || verificationCodeError != nil
     }
 
     var newPasswordRules: [PasswordRule] {
@@ -175,6 +224,59 @@ final class ProfileViewModel {
         Task {
             await changePassword()
         }
+    }
+    
+    func sendEmailCodeTapped() {
+        showEmailValidation = true
+        emailErrorMessage = nil
+        showsSuccessBanner = false
+
+        guard newEmailError == nil else {
+            return
+        }
+
+        Task {
+            await sendEmailCode()
+        }
+    }
+
+    func resendEmailCodeTapped() {
+        emailErrorMessage = nil
+        showsSuccessBanner = false
+
+        Task {
+            await sendEmailCode()
+        }
+    }
+
+    func confirmEmailTapped() {
+        showVerificationCodeValidation = true
+        emailErrorMessage = nil
+        showsSuccessBanner = false
+
+        guard verificationCodeError == nil else {
+            return
+        }
+
+        Task {
+            await confirmEmailChange()
+        }
+    }
+
+    func emailFieldsDidChange() {
+        emailErrorMessage = nil
+        showsSuccessBanner = false
+    }
+
+    func verificationCodeDidChange() {
+        emailErrorMessage = nil
+    }
+
+    func backToEmailEditingTapped() {
+        isEmailCodeSent = false
+        verificationCode = ""
+        showVerificationCodeValidation = false
+        emailErrorMessage = nil
     }
 
     func loadProfileIfNeeded() async {
@@ -286,6 +388,64 @@ final class ProfileViewModel {
             passwordErrorMessage = error.errorDescription
         } catch {
             passwordErrorMessage = error.localizedDescription
+        }
+    }
+    
+    private func sendEmailCode() async {
+        guard let accessToken = sessionManager.token?.accessToken,
+              !accessToken.isEmpty else {
+            emailErrorMessage = ProfileError.unauthorized.errorDescription
+            return
+        }
+
+        isSendingEmailCode = true
+        defer { isSendingEmailCode = false }
+
+        do {
+            let trimmedEmail = newEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+            let request = ChangeEmailRequest(newEmail: trimmedEmail)
+
+            try await profileManager.changeEmail(
+                request: request,
+                accessToken: accessToken
+            )
+
+            pendingEmail = trimmedEmail
+            isEmailCodeSent = true
+            showEmailValidation = false
+        } catch let error as ProfileError {
+            emailErrorMessage = error.errorDescription
+        } catch {
+            emailErrorMessage = error.localizedDescription
+        }
+    }
+
+    private func confirmEmailChange() async {
+        guard let accessToken = sessionManager.token?.accessToken,
+              !accessToken.isEmpty else {
+            emailErrorMessage = ProfileError.unauthorized.errorDescription
+            return
+        }
+
+        isConfirmingEmailChange = true
+        defer { isConfirmingEmailChange = false }
+
+        do {
+            let request = ConfirmProfileEmailRequest(
+                code: verificationCode.trimmingCharacters(in: .whitespacesAndNewlines)
+            )
+
+            try await profileManager.confirmEmail(
+                request: request,
+                accessToken: accessToken
+            )
+
+            authCoordinator.setRoot(.login(showEmailChangeSuccess: true))
+            await sessionManager.endSession()
+        } catch let error as ProfileError {
+            emailErrorMessage = error.errorDescription
+        } catch {
+            emailErrorMessage = error.localizedDescription
         }
     }
 

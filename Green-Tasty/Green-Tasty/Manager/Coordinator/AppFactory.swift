@@ -15,10 +15,11 @@ struct AppFactory {
     @ViewBuilder
     func makeView(for route: AppRoute) -> some View {
         switch route {
-        case .login(let showRegistrationSuccess, let showPasswordResetSuccess):
+        case .login(let showRegistrationSuccess, let showPasswordResetSuccess, let showEmailChangeSuccess):
             makeLoginView(
                 showRegistrationSuccess: showRegistrationSuccess,
-                showPasswordResetSuccess: showPasswordResetSuccess
+                showPasswordResetSuccess: showPasswordResetSuccess,
+                showEmailChangeSuccess: showEmailChangeSuccess
             )
             
         case .forgotPassword:
@@ -76,13 +77,7 @@ struct AppFactory {
             makeReservationsView()
 
         case .profile:
-            ProfileView(
-                viewModel: ProfileViewModel(
-                    sessionManager: sessionManager,
-                    validator: ProfileValidator(),
-                    profileManager: LiveProfileManager(sessionManager: sessionManager),
-                )
-            )
+            makeProfileView()
 
         case .cart:
             Text("Cart View")
@@ -93,7 +88,8 @@ struct AppFactory {
 
     private func makeLoginView(
         showRegistrationSuccess: Bool,
-        showPasswordResetSuccess: Bool
+        showPasswordResetSuccess: Bool,
+        showEmailChangeSuccess: Bool
     ) -> some View {
         let viewModel = LoginViewModel(
             authManager: LiveAuthManager(),
@@ -101,7 +97,8 @@ struct AppFactory {
             sessionManager: sessionManager,
             authCoordinator: authCoordinator,
             showsRegistrationSuccessBanner: showRegistrationSuccess,
-            showsPasswordResetSuccessBanner: showPasswordResetSuccess
+            showsPasswordResetSuccessBanner: showPasswordResetSuccess,
+            showsEmailChangeSuccessBanner: showEmailChangeSuccess
         )
 
         return LoginView(viewModel: viewModel)
@@ -173,10 +170,15 @@ struct AppFactory {
                 ),
                 feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
             ),
-            sessionManager: sessionManager
+            profileViewModel: ProfileViewModel(
+                sessionManager: sessionManager,
+                authCoordinator: authCoordinator,
+                validator: ProfileValidator(),
+                profileManager: LiveProfileManager(sessionManager: sessionManager)
+            )
         )
     }
-
+    
     private func makeReservationView(with parameters: ReservationParameters) -> some View {
         let viewModel = BookTableViewModel(
             bookingManager: LiveBookingManager(sessionManager: sessionManager),
@@ -264,6 +266,17 @@ struct AppFactory {
                               price: 13,
                               weight: 378)
     }
+    
+    private func makeProfileView() -> some View {
+        let viewModel = ProfileViewModel(
+            sessionManager: sessionManager,
+            authCoordinator: authCoordinator,
+            validator: ProfileValidator(),
+            profileManager: LiveProfileManager(sessionManager: sessionManager)
+        )
+
+        return ProfileView(viewModel: viewModel)
+    }
 }
 
 private struct MainTabsContainerView: View {
@@ -271,18 +284,18 @@ private struct MainTabsContainerView: View {
     @State private var homeViewModel: MainScreenViewModel
     @State private var bookingViewModel: CheckTablesViewModel
     @State private var reservationsViewModel: ReservationsViewModel
-    let sessionManager: SessionManager
+    @State private var profileViewModel: ProfileViewModel
 
     init(
         homeViewModel: MainScreenViewModel,
         bookingViewModel: CheckTablesViewModel,
         reservationsViewModel: ReservationsViewModel,
-        sessionManager: SessionManager
+        profileViewModel: ProfileViewModel
     ) {
-        _homeViewModel = State(initialValue: homeViewModel)
-        _bookingViewModel = State(initialValue: bookingViewModel)
-        _reservationsViewModel = State(initialValue: reservationsViewModel)
-        self.sessionManager = sessionManager
+        self.homeViewModel = homeViewModel
+        self.bookingViewModel = bookingViewModel
+        self.reservationsViewModel = reservationsViewModel
+        self.profileViewModel = profileViewModel
     }
 
     var body: some View {
@@ -291,7 +304,7 @@ private struct MainTabsContainerView: View {
             homeViewModel: homeViewModel,
             bookingViewModel: bookingViewModel,
             reservationsViewModel: reservationsViewModel,
-            sessionManager: sessionManager
+            profileViewModel: profileViewModel
         )
     }
 }
