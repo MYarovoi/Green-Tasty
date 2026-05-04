@@ -55,7 +55,6 @@ final class MenuViewModel {
     func fetchDishes() async {
         isLoadingDishes = true
         do {
-            // Загружаем все блюда, фильтрация происходит в sortedDishes
             dishes = try await restaurantManager.getMenu(category: nil)
                         
             isLoadingDishes = false
