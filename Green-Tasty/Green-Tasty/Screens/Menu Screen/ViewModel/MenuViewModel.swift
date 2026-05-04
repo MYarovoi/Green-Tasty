@@ -19,6 +19,12 @@ final class MenuViewModel {
     private var dishes: [Dish] = []
     var sortedDishes: [Dish] {
         var filtered = dishes
+        
+        if let course = selectedCourse {
+            filtered = filtered.filter { dish in
+                dish.category?.uppercased() == course.sortingOption
+            }
+        }
 
         if let criteria = sortCriteria {
             switch criteria {
@@ -49,9 +55,8 @@ final class MenuViewModel {
     func fetchDishes() async {
         isLoadingDishes = true
         do {
-            dishes = try await restaurantManager.getMenu(
-                category: selectedCourse?.sortingOption
-            )
+            // Загружаем все блюда, фильтрация происходит в sortedDishes
+            dishes = try await restaurantManager.getMenu(category: nil)
                         
             isLoadingDishes = false
         } catch {
