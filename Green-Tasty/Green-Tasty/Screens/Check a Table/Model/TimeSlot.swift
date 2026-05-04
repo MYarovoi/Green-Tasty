@@ -8,7 +8,7 @@
 import Foundation
 
 struct TimeSlot: Identifiable, Hashable {
-    let id: UUID = UUID()
+    let id: UUID = .init()
     let startTime: String
     let endTime: String
 

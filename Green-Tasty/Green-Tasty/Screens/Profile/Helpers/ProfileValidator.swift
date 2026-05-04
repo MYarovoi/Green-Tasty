@@ -27,9 +27,9 @@ extension ProfileValidationProviding {
             .count
 
         switch score {
-        case 0...2:
+        case 0 ... 2:
             return "Weak"
-        case 3...4:
+        case 3 ... 4:
             return "Medium"
         default:
             return "Strong"
@@ -98,7 +98,7 @@ final class ProfileValidator: ProfileValidationProviding {
             PasswordRule(
                 title: "New password should not match old password",
                 isValid: !password.isEmpty && password != oldPassword
-            )
+            ),
         ]
     }
 
@@ -112,9 +112,9 @@ final class ProfileValidator: ProfileValidationProviding {
             .count
 
         switch score {
-        case 0...2:
+        case 0 ... 2:
             return "Weak"
-        case 3...4:
+        case 3 ... 4:
             return "Medium"
         default:
             return "Strong"

@@ -46,7 +46,6 @@ struct MenuScreen: View {
 }
 
 private extension MenuScreen {
-    @ViewBuilder
     private var header: some View {
         VStack {
             VStack(spacing: UI.Menu.spacing) {
@@ -83,8 +82,9 @@ private extension MenuScreen {
         ScrollView {
             header
             MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, redirectToDishAction: { dish in
-                viewModel.presentDishInfoScreen(dish)})
-                .padding(.bottom)
+                viewModel.presentDishInfoScreen(dish)
+            })
+            .padding(.bottom)
         }
         .task {
             await viewModel.fetchDishes()

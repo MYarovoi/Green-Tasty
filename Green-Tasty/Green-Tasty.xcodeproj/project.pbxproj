@@ -90,6 +90,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1A7F1B802F602AA200132C87 /* Build configuration list for PBXNativeTarget "Green-Tasty" */;
 			buildPhases = (
+				1A77C1152FA8B76500BD0F74 /* ShellScript */,
 				1A7F1B712F602AA100132C87 /* Sources */,
 				1A7F1B722F602AA100132C87 /* Frameworks */,
 				1A7F1B732F602AA100132C87 /* Resources */,
@@ -190,6 +191,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		1A77C1152FA8B76500BD0F74 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\nexport PATH=\"$PATH:/opt/homebrew/bin\"\n\nif which swiftformat > /dev/null; then\n    swiftformat \"${SRCROOT}/Green-Tasty\" --exclude \"${SRCROOT}/Green-Tasty/Green-TastyTests\"\nelse\n    echo \"warning: SwiftFormat not installed\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		1A7F1B712F602AA100132C87 /* Sources */ = {
@@ -353,6 +375,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7F2CPDQXT8;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Green-Tasty/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
@@ -391,6 +414,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7F2CPDQXT8;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Green-Tasty/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";

@@ -19,7 +19,7 @@ struct MainTabView: View {
             MainScreen(viewModel: homeViewModel)
                 .tabItem {
                     Label {
-                       Text("Home")
+                        Text("Home")
                     } icon: {
                         Image("home-tab")
                     }
@@ -60,7 +60,7 @@ struct MainTabView: View {
                 viewModel: ProfileViewModel(
                     sessionManager: sessionManager,
                     validator: ProfileValidator(),
-                    profileManager: LiveProfileManager(sessionManager: sessionManager),
+                    profileManager: LiveProfileManager(sessionManager: sessionManager)
                 )
             )
             .tabItem {

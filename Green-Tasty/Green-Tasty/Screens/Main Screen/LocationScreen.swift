@@ -19,11 +19,10 @@ struct LocationScreen: View {
 }
 
 private extension LocationScreen {
-    
     private var currentRestaurant: Location {
         viewModel.restaurant ?? restaurant
     }
-    
+
     private var backButton: some View {
         HStack {
             Button {
@@ -51,7 +50,6 @@ private extension LocationScreen {
             Image(systemName: "star.fill")
                 .font(.system(size: 20))
                 .foregroundStyle(Color("Orange400"))
-
         }
         .font(.custom("Poppins-Medium", size: UI.fontSize))
         .foregroundStyle(Color("NeutralNeutral 900"))
@@ -70,7 +68,7 @@ private extension LocationScreen {
                 ProgressView()
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
 
-            case .success(let image):
+            case let .success(image):
                 image
                     .resizable()
                     .scaledToFill()
@@ -112,7 +110,7 @@ private extension LocationScreen {
                 .ignoresSafeArea()
         )
         .task {
-                await viewModel.fetchData()
+            await viewModel.fetchData()
         }
     }
 }

@@ -93,7 +93,8 @@ struct LoginView: View {
     @ViewBuilder
     private var lockedBanner: some View {
         if let generalErrorMessage = viewModel.generalErrorMessage,
-           viewModel.isAccountLocked {
+           viewModel.isAccountLocked
+        {
             lockedAccountBanner(text: generalErrorMessage)
                 .transition(.opacity.combined(with: .move(edge: .top)))
         }
@@ -128,7 +129,7 @@ struct LoginView: View {
             viewModel.clearServerErrorIfNeeded()
         }
     }
-    
+
     private var forgotPasswordButton: some View {
         Button {
             viewModel.forgotPasswordTapped()

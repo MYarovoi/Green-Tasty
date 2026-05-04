@@ -48,7 +48,7 @@ private extension DishInfoScreen {
                     ProgressView()
                         .frame(width: UI.DishInfoScreen.imageSize, height: UI.DishInfoScreen.imageSize)
 
-                case .success(let image):
+                case let .success(image):
                     image
                         .resizable()
                         .scaledToFill()

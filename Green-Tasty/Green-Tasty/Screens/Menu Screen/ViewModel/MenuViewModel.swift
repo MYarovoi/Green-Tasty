@@ -52,7 +52,7 @@ final class MenuViewModel {
             dishes = try await restaurantManager.getMenu(
                 category: selectedCourse?.sortingOption
             )
-                        
+
             isLoadingDishes = false
         } catch {
             dishes = []

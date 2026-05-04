@@ -9,9 +9,9 @@ import SwiftUI
 
 struct ForgotPasswordView: View {
     private typealias UI = LayoutConstants.Authentication
-    
+
     @Bindable var viewModel: ForgotPasswordViewModel
-    
+
     var body: some View {
         ScrollView {
             content
@@ -20,7 +20,7 @@ struct ForgotPasswordView: View {
         .background(Color("NeutralNeutral 100"))
         .navigationBarBackButtonHidden(true)
     }
-    
+
     private var content: some View {
         VStack(alignment: .leading, spacing: UI.contentSpacing) {
             header
@@ -32,27 +32,27 @@ struct ForgotPasswordView: View {
         .padding(.vertical, UI.verticalPadding)
         .animation(.easeInOut(duration: 0.2), value: viewModel.generalErrorMessage)
     }
-    
+
     private var header: some View {
         HStack(spacing: UI.headerSpacing) {
             Image("GreenTastyLogo")
                 .resizable()
                 .scaledToFit()
                 .frame(width: UI.logoSize, height: UI.logoSize)
-            
+
             Spacer()
-            
+
             Text("Reset Password")
                 .font(.custom("Poppins-Regular", size: UI.headerTitleFontSize))
                 .foregroundStyle(Color("NeutralNeutral 900"))
-            
+
             Spacer()
-            
+
             Color.clear
                 .frame(width: UI.logoSize, height: UI.logoSize)
         }
     }
-    
+
     private var emailField: some View {
         ValidatedTextField(
             title: "Email",
@@ -66,7 +66,7 @@ struct ForgotPasswordView: View {
             viewModel.clearServerErrorIfNeeded()
         }
     }
-    
+
     private var requestButton: some View {
         ConfirmationButton(title: viewModel.isLoading ? "Loading..." : "Request Reset Code") {
             viewModel.sendResetCodeTapped()
@@ -74,12 +74,12 @@ struct ForgotPasswordView: View {
         .disabled(viewModel.isLoading)
         .padding(.top, UI.buttonTopPadding)
     }
-    
+
     private var footer: some View {
         HStack(spacing: UI.accountRowSpacing) {
             Text("Don't have an account?")
                 .foregroundStyle(Color("NeutralNeutral 900"))
-            
+
             Button("Create an Account") {
                 viewModel.createAccountTapped()
             }

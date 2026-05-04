@@ -127,7 +127,7 @@ private extension EditReservationView {
             "Invalid Time Range",
             isPresented: $viewModel.isTimeValid
         ) {
-            Button("OK", role: .cancel) { }
+            Button("OK", role: .cancel) {}
         } message: {
             Text("The end time must be after the start time. Please adjust your selection.")
         }

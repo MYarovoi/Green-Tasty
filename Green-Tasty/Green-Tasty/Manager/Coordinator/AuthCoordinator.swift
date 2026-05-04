@@ -5,8 +5,8 @@
 //  Created by Sofiia Shalamai on 31.03.2026.
 //
 
-import SwiftUI
 import Observation
+import SwiftUI
 
 @Observable
 final class AuthCoordinator {

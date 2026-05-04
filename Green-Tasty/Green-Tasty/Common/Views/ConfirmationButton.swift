@@ -24,12 +24,13 @@ struct ConfirmationButton: View {
                 .frame(width: UI.ConfirmationButton.buttonWidth, height: UI.buttonHeight)
                 .background(
                     RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                        .foregroundStyle(Color("Green200")))
+                        .foregroundStyle(Color("Green200"))
+                )
         }
     }
 }
 
 #Preview {
     ConfirmationButton(title: "Find a Table",
-                       action: { })
+                       action: {})
 }

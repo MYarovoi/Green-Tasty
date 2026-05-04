@@ -42,9 +42,9 @@ struct LoadMoreButton: View {
     LoadMoreButton(
         viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()),
         table: TableAvailability(locationId: "loc-1",
-                                locationAddress: "48 Rustaveli Avenue",
-                                tableNumber: 2,
-                                capacity: 3,
-                                availableSlots: ["10:00", "11:00", "12:00"])
+                                 locationAddress: "48 Rustaveli Avenue",
+                                 tableNumber: 2,
+                                 capacity: 3,
+                                 availableSlots: ["10:00", "11:00", "12:00"])
     )
 }

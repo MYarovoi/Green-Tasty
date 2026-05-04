@@ -43,9 +43,9 @@ final class EditReservationViewModel {
         self.restaurantManager = restaurantManager
         self.reservationsManager = reservationsManager
         self.coordinator = coordinator
-        self.timeFrom = reservation.timeFrom
-        self.timeTo = reservation.timeTo
-        self.guestCountValue = reservation.guestsNumber
+        timeFrom = reservation.timeFrom
+        timeTo = reservation.timeTo
+        guestCountValue = reservation.guestsNumber
         self.maxGuests = max(resolvedMaxGuests, reservation.guestsNumber)
         self.availableTime = Array(
             Set(resolvedAvailableTime + [reservation.timeFrom, reservation.timeTo])
@@ -88,28 +88,30 @@ final class EditReservationViewModel {
             cuisineFeedbackId: reservation.cuisineFeedbackId
         )
     }
-    
+
     func validateAndSetTimeFrom(_ time: String) {
         guard let newStartTime = time.toDate(),
-              let currentEndTime = timeTo.toDate() else {
+              let currentEndTime = timeTo.toDate()
+        else {
             timeFrom = time
             return
         }
-        
+
         if newStartTime >= currentEndTime {
             isTimeValid = true
         } else {
             timeFrom = time
         }
     }
-    
+
     func validateAndSetTimeTo(_ time: String) {
         guard let currentStartTime = timeFrom.toDate(),
-              let newEndTime = time.toDate() else {
+              let newEndTime = time.toDate()
+        else {
             timeTo = time
             return
         }
-        
+
         if newEndTime <= currentStartTime {
             isTimeValid = true
         } else {

@@ -21,7 +21,7 @@ enum CommentSelection: String, CaseIterable, Codable {
     }
 
     var requestParameter: String {
-        return self.rawValue
+        return rawValue
     }
 }
 

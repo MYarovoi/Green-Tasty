@@ -5,8 +5,8 @@
 //  Created by Sofiia Shalamai on 19.03.2026.
 //
 
-import SwiftUI
 import PhotosUI
+import SwiftUI
 import UniformTypeIdentifiers
 
 struct ProfileView: View {
@@ -82,10 +82,11 @@ struct ProfileView: View {
                         .skeleton(Circle(), isLoading: viewModel.isLoading)
 
                     if let photoURLString = viewModel.uploadedPhotoURL,
-                       let photoURL = URL(string: photoURLString) {
+                       let photoURL = URL(string: photoURLString)
+                    {
                         AsyncImage(url: photoURL) { phase in
                             switch phase {
-                            case .success(let image):
+                            case let .success(image):
                                 image
                                     .resizable()
                                     .scaledToFill()
@@ -98,7 +99,8 @@ struct ProfileView: View {
 
                             case .failure:
                                 if let photoData = viewModel.uploadedPhotoData,
-                                   let uiImage = UIImage(data: photoData) {
+                                   let uiImage = UIImage(data: photoData)
+                                {
                                     Image(uiImage: uiImage)
                                         .resizable()
                                         .scaledToFill()
@@ -124,7 +126,8 @@ struct ProfileView: View {
                         .id(photoURLString)
 
                     } else if let photoData = viewModel.uploadedPhotoData,
-                              let uiImage = UIImage(data: photoData) {
+                              let uiImage = UIImage(data: photoData)
+                    {
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFill()
@@ -292,7 +295,7 @@ struct ProfileView: View {
         viewModel: ProfileViewModel(
             sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
             validator: ProfileValidator(),
-            profileManager: MockProfileManager(),
+            profileManager: MockProfileManager()
         )
     )
 }

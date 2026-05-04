@@ -46,5 +46,5 @@ struct TimeMenuPlaceholder: View {
 #Preview {
     TimeMenuPlaceholder(lable: "12:00",
                         isExpanded: false,
-                        action: { })
+                        action: {})
 }

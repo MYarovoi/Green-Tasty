@@ -16,7 +16,7 @@ final class RegistrationValidator: AuthValidationProviding {
             return validateLastName(text)
         case .email:
             return validateEmail(text)
-        case .confirmPassword(let password):
+        case let .confirmPassword(password):
             return validateConfirmPassword(text, password: password)
         case .password:
             return nil
@@ -44,7 +44,7 @@ final class RegistrationValidator: AuthValidationProviding {
             PasswordRule(
                 title: "Password must be 8-16 characters long",
                 isValid: isValidPasswordLength(password)
-            )
+            ),
         ]
     }
 }

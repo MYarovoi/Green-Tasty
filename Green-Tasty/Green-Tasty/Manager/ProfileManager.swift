@@ -26,7 +26,7 @@ enum ProfileError: LocalizedError {
             return "Your session has expired. Please sign in again."
         case .invalidImageType:
             return "Only JPEG and PNG images are supported."
-        case .serverMessage(let message):
+        case let .serverMessage(message):
             return message
         case .invalidResponse:
             return "Something went wrong. Please try again later."
@@ -88,7 +88,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         let (data, response) = try await performFetchProfileRequest(accessToken: accessToken)
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -109,7 +110,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         )
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -135,7 +137,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         )
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -166,7 +169,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         )
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -250,7 +254,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
 
         return try await URLSession.shared.data(for: urlRequest)
     }
-    
+
     private func makeMultipartBody(
         data: Data,
         boundary: String,
@@ -303,7 +307,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
         print("\(requestName) RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             return
         case 401:
             throw ProfileError.unauthorized
@@ -316,7 +320,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
         let httpResponse = try validatedHTTPResponse(response)
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             if data.isEmpty {
                 return UploadPhotoResponse(message: nil, photoUrl: nil)
             }
@@ -340,7 +344,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
         print("FETCH PROFILE STATUS:", httpResponse.statusCode)
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             do {
                 return try decoder.decode(ProfileResponse.self, from: data)
             } catch {
@@ -367,7 +371,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
             let messages = [
                 errorResponse.message,
                 errorResponse.error,
-                errorResponse.details
+                errorResponse.details,
             ]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -378,7 +382,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         }
 
         if let rawResponse = String(data: data, encoding: .utf8),
-           !rawResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+           !rawResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
             return .serverMessage(rawResponse)
         }
 

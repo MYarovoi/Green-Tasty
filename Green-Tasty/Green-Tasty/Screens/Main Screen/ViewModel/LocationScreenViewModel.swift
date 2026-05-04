@@ -60,8 +60,8 @@ final class LocationScreenViewModel {
         let feedbacks = try? await feedbacksTask
 
         self.restaurant = restaurant
-        self.specialDishes = dishes ?? []
-        self.allFeedbacks = feedbacks ?? []
+        specialDishes = dishes ?? []
+        allFeedbacks = feedbacks ?? []
 
         isLoadingDishes = false
     }

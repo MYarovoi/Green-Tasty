@@ -47,7 +47,7 @@ private extension ReviewCell {
                 ProgressView()
                     .frame(width: UI.ReviewCell.imageSize, height: UI.ReviewCell.imageSize)
 
-            case .success(let image):
+            case let .success(image):
                 image
                     .resizable()
                     .scaledToFill()
@@ -79,7 +79,7 @@ private extension ReviewCell {
     }
 
     private var rate: some View {
-        ForEach(1...formattedRating, id: \.self) { _ in
+        ForEach(1 ... formattedRating, id: \.self) { _ in
             Image(systemName: "star.fill")
                 .font(Font.system(size: UI.bigFontSize))
                 .foregroundColor(Color("Orange400"))
@@ -120,6 +120,5 @@ private extension ReviewCell {
                                 userAvatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e",
                                 date: "2026-03-18T11:20:00Z",
                                 type: "",
-                                locationId: "loc-1")
-    )
+                                locationId: "loc-1"))
 }

@@ -63,7 +63,8 @@ struct ResetPasswordView: View {
     @ViewBuilder
     private var errorBanner: some View {
         if let generalErrorMessage = viewModel.generalErrorMessage,
-           !generalErrorMessage.isEmpty {
+           !generalErrorMessage.isEmpty
+        {
             Text(generalErrorMessage)
                 .font(.custom("Poppins-Regular", size: UI.captionFontSize))
                 .foregroundStyle(Color("Red400"))
@@ -73,7 +74,7 @@ struct ResetPasswordView: View {
                 .cornerRadius(LayoutConstants.buttonCornerRadius)
         }
     }
-    
+
     private var confirmPasswordHintColor: Color {
         switch viewModel.confirmPasswordHintState {
         case .neutral:
