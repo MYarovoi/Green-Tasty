@@ -56,6 +56,7 @@ private extension DishInfoScreen {
                     EmptyView()
                 }
             }
+            .clipShape(Circle())
             Spacer()
         }
         .padding(.bottom)
@@ -85,7 +86,7 @@ private extension DishInfoScreen {
 
     private var footer: some View {
         HStack {
-            Text("\(viewMode.dish?.price ?? 0.0) $")
+            Text(String(format: "%.2f $", viewMode.dish?.price ?? 0.0))
             
             Spacer()
             

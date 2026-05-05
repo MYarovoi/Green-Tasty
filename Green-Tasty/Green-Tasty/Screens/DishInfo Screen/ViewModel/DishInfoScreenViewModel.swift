@@ -21,9 +21,9 @@ final class DishInfoScreenViewModel {
     
     func getDish(locationId: String, dishId: String) async {
         do {
-            dish = try await restaurantManager.getDishInfo(locationId: locationId, dishID: dishId)
+            dish = try await restaurantManager.getDishInfo(locationId: locationId, dishId: dishId)
         } catch {
-            print("DEBUG: Error getting dish: \(error)")
+            print("DEBUG: Error getting dish info")
         }
     }
 }
