@@ -9,19 +9,12 @@ import SwiftUI
 
 struct DishInfoScreen: View {
     private typealias UI = LayoutConstants
-
-    let coordinator: AppCoordinator
-    let dishImage: String
-    let dishName: String
-    let dishDescription: String
-    let calories: String
-    let protein: String
-    let fats: String
-    let carbohydrates: String
-    let vitamins: String
-    let price: Int
-    let weight: Int
-
+    
+    @State var viewMode: DishInfoScreenViewModel
+    
+    let locationId: String
+    let dishId: String
+    
     var body: some View {
         screen
     }
@@ -33,7 +26,7 @@ private extension DishInfoScreen {
             Spacer()
 
             CloseButton {
-                coordinator.dismissSheet()
+                viewMode.coordinator.dismissSheet()
             }
         }
         .padding(.bottom)
@@ -42,7 +35,7 @@ private extension DishInfoScreen {
     private var image: some View {
         HStack {
             Spacer()
-            AsyncImage(url: URL(string: dishImage)) { phase in
+            AsyncImage(url: URL(string: viewMode.dish?.imageUrl ?? "")) { phase in
                 switch phase {
                 case .empty:
                     ProgressView()
@@ -70,33 +63,33 @@ private extension DishInfoScreen {
 
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: UI.DishInfoScreen.bigSpacing) {
-            Text(dishName)
+            Text(viewMode.dish?.name ?? "Unknown dish")
                 .font(.custom("Poppins-Medium", size: UI.bigFontSize))
-
-            Text(dishDescription)
+            
+            Text(viewMode.dish?.description ?? "No description")
                 .font(.custom("Poppins-Light", size: UI.fontSize))
-
-            LabeledInfoText(label: "Calories: ", value: "\(calories)g")
-
+            
+            LabeledInfoText(label: "Calories: ", value: viewMode.dish?.caloriesKcal ?? "Unknown")
+            
             VStack(alignment: .leading, spacing: UI.DishInfoScreen.smallSpacing) {
-                LabeledInfoText(label: "Protein: ", value: "\(protein)g")
-
-                LabeledInfoText(label: "Fats: ", value: "\(fats)g")
-
-                LabeledInfoText(label: "Carbohydrates: ", value: "\(carbohydrates)g")
+                LabeledInfoText(label: "Protein: ", value: viewMode.dish?.proteins ?? "Unknown")
+                
+                LabeledInfoText(label: "Fats: ", value: viewMode.dish?.fats ?? "Unknown")
+                
+                LabeledInfoText(label: "Carbohydrates: ", value: viewMode.dish?.carbohydrates ?? "Unknown")
             }
-
-            LabeledInfoText(label: "Vitamins and minerals: ", value: "\(vitamins)")
+            
+            LabeledInfoText(label: "Vitamins and minerals: ", value: viewMode.dish?.vitaminsAndMinerals ?? "Unknown")
         }
     }
 
     private var footer: some View {
         HStack {
-            Text("\(price) $")
-
+            Text("\(viewMode.dish?.price ?? 0.0) $")
+            
             Spacer()
-
-            Text("\(weight) g")
+            
+            Text(viewMode.dish?.weight ?? "0.0")
         }
         .font(.custom("Poppins-Medium", size: UI.bigFontSize))
         .padding(.vertical)
@@ -113,19 +106,15 @@ private extension DishInfoScreen {
         .foregroundStyle(Color.neutralNeutral900)
         .padding()
         .background(Color.neutralNeutral100)
+        .task {
+            await viewMode.getDish(locationId: locationId, dishId: dishId)
+        }
     }
 }
 
 #Preview {
-    DishInfoScreen(coordinator: AppCoordinator(),
-                   dishImage: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38",
-                   dishName: "Fresh Strawberry Mint Salad",
-                   dishDescription: "Strawberries, spinach, mint leaves, feta or goat cheese, walnuts, balsamic glaze, poppy seeds.",
-                   calories: "503",
-                   protein: "18 - 20",
-                   fats: "33 - 35",
-                   carbohydrates: "30 - 35",
-                   vitamins: "Vitamin C, Vitamin A, calcium, and iron.",
-                   price: 15,
-                   weight: 430)
+    DishInfoScreen(viewMode: DishInfoScreenViewModel(restaurantManager: MockRestaurantManager(),
+                                                     coordinator: AppCoordinator()),
+                   locationId: "loc-1",
+                   dishId: "dish-1")
 }

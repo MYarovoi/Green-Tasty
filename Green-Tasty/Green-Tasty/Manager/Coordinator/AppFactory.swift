@@ -252,7 +252,7 @@ struct AppFactory {
         return ReservationsView(viewModel: viewModel)
     }
 
-    private func makeDishInfoScreen(_ dish: Dish) -> some View {
+    private func makeDishInfoScreen(_ dish: D§ish) -> some View {
         // TODO: - will be changed on Dish struct once it will be ready on BE side
         return DishInfoScreen(coordinator: coordinator,
                               dishImage: dish.imageUrl,

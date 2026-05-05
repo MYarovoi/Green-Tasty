@@ -1,0 +1,25 @@
+{
+    "message": "Success",
+    "error": null,
+    "data": [
+        {
+            "dishId": "dish-001",
+            "locationId": "loc-001",
+            "id": "1",
+            "name": "Caesar Salad",
+            "description": "Classic caesar salad with romaine lettuce and croutons",
+            "ingredients": "Romaine lettuce, parmesan, croutons, caesar dressing",
+            "caloriesKcal": "320",
+            "proteins": "12g",
+            "fats": "22g",
+            "carbohydrates": "18g",
+            "vitaminsAndMinerals": "Vitamin A, Calcium",
+            "price": 8.99,
+            "category": "Salads",
+            "dietaryPreference": "Vegetarian",
+            "weight": "250g",
+            "status": "available",
+            "imageUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400"
+        }
+    ]
+}
