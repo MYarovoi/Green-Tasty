@@ -66,31 +66,40 @@ private extension DishInfoScreen {
         VStack(alignment: .leading, spacing: UI.DishInfoScreen.bigSpacing) {
             Text(viewMode.dish?.name ?? "Unknown dish")
                 .font(.custom("Poppins-Medium", size: UI.bigFontSize))
+                .skeleton(isLoading: viewMode.isLoading)
             
             Text(viewMode.dish?.description ?? "No description")
                 .font(.custom("Poppins-Light", size: UI.fontSize))
+                .skeleton(isLoading: viewMode.isLoading)
             
             LabeledInfoText(label: "Calories: ", value: viewMode.dish?.caloriesKcal ?? "Unknown")
+                .skeleton(isLoading: viewMode.isLoading)
             
             VStack(alignment: .leading, spacing: UI.DishInfoScreen.smallSpacing) {
                 LabeledInfoText(label: "Protein: ", value: viewMode.dish?.proteins ?? "Unknown")
+                    .skeleton(isLoading: viewMode.isLoading)
                 
                 LabeledInfoText(label: "Fats: ", value: viewMode.dish?.fats ?? "Unknown")
+                    .skeleton(isLoading: viewMode.isLoading)
                 
                 LabeledInfoText(label: "Carbohydrates: ", value: viewMode.dish?.carbohydrates ?? "Unknown")
+                    .skeleton(isLoading: viewMode.isLoading)
             }
             
             LabeledInfoText(label: "Vitamins and minerals: ", value: viewMode.dish?.vitaminsAndMinerals ?? "Unknown")
+                .skeleton(isLoading: viewMode.isLoading)
         }
     }
 
     private var footer: some View {
         HStack {
             Text(String(format: "%.2f $", viewMode.dish?.price ?? 0.0))
+                .skeleton(isLoading: viewMode.isLoading)
             
             Spacer()
             
             Text(viewMode.dish?.weight ?? "0.0")
+                .skeleton(isLoading: viewMode.isLoading)
         }
         .font(.custom("Poppins-Medium", size: UI.bigFontSize))
         .padding(.vertical)
