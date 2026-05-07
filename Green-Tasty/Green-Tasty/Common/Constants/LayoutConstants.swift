@@ -138,6 +138,7 @@ struct LayoutConstants {
         static let imageSize: CGFloat = 143
         static let cellWidth: CGFloat = 179
         static let dishNameHeight: CGFloat = 60
+        static let buttonWidth: CGFloat = 150
     }
 
     enum LocationCell {

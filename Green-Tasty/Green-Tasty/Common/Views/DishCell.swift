@@ -83,7 +83,8 @@ private extension DishCell {
     }
     
     private var orderButton: some View {
-        ConfirmationButton(title: "Pre-order", width: 150) {
+        ConfirmationButton(title: "Pre-order", width: UI.DishCell.buttonWidth) {
+            //TODO: - ADD API REQUEST
             print("Pre-order button tapped")
         }
         .opacity(dish.dishState == .available ? 1 : 0)
@@ -112,7 +113,7 @@ private extension DishCell {
                     .fill(Color(.blur).opacity(0.5))
                     .overlay(alignment: .topTrailing) {
                         Text("On Stop")
-                            .font(.custom("Poppins-Light", size: 12))
+                            .font(.custom("Poppins-Light", size: UI.captionFontSize))
                             .padding(6)
                             .background(Color("Red100"))
                             .clipShape(Capsule())
