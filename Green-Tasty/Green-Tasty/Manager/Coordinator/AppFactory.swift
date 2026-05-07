@@ -40,8 +40,8 @@ struct AppFactory {
         case .mainTabs:
             makeMainTabsView()
 
-        case .menu:
-            makeMenuView()
+        case .menu(let menuType, let reservation):
+            makeMenuView(menuType: menuType, reservation: reservation)
 
         case .restaurantDetails(let location):
             makeRestaurantDetailsView(location)
@@ -193,9 +193,9 @@ struct AppFactory {
         return ConfirmationScreen(viewModel: viewModel, bookingResponse: bookingResponse)
     }
 
-    private func makeMenuView() -> some View {
+    private func makeMenuView(menuType: MenuType, reservation: ReservationItem?) -> some View {
         let vm = MenuViewModel(coordinator: coordinator, restaurantManager: LiveRestaurantManager(sessionManager: sessionManager))
-        return MenuScreen(viewModel: vm)
+        return MenuScreen(viewModel: vm, menuType: menuType, reservation: reservation)
     }
 
     private func makeRestaurantDetailsView(_ location: Location) -> some View {

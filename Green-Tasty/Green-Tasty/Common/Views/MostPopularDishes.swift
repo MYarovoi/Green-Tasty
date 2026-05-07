@@ -86,7 +86,7 @@ private extension MostPopularDishes {
                 Button {
                     redirectToDishAction(dish)
                 } label: {
-                    DishCell(dish: dish)
+                    DishCell(dish: dish, dishState: dish.dishState)
                 }
                 .buttonStyle(.plain)
             }
@@ -116,59 +116,17 @@ private extension MostPopularDishes {
         isLoadingDishes: .constant(false),
         dishes: [
             Dish(
-                locationId: "loc_1",
-                id: "dish_1",
-                name: "Margherita Pizza",
-                description: "Classic pizza with tomato sauce, mozzarella, and fresh basil.",
-                price: 8.99,
-                category: "Pizza",
-                dietaryPreference: "Vegetarian",
-                weight: "450g",
-                imageUrl: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400"
-            ),
-            Dish(
-                locationId: "loc_2",
-                id: "dish_2",
-                name: "Chicken Caesar Salad",
-                description: "Grilled chicken, romaine lettuce, parmesan, and Caesar dressing.",
-                price: 7.49,
-                category: "Salad",
-                dietaryPreference: nil,
-                weight: "300g",
-                imageUrl: "https://example.com/caesar.jpg"
-            ),
-            Dish(
-                locationId: "loc_3",
-                id: "dish_3",
-                name: "Beef Burger",
-                description: "Juicy beef patty with cheddar, lettuce, tomato, and sauce.",
-                price: 9.99,
-                category: "Burger",
-                dietaryPreference: nil,
-                weight: "500g",
-                imageUrl: "https://example.com/burger.jpg"
-            ),
-            Dish(
-                locationId: "loc_4",
-                id: "dish_4",
-                name: "Sushi Set",
-                description: "Assorted sushi rolls with salmon, tuna, and avocado.",
-                price: 12.99,
-                category: "Japanese",
-                dietaryPreference: "Gluten-Free",
-                weight: "350g",
-                imageUrl: "https://example.com/sushi.jpg"
-            ),
-            Dish(
-                locationId: "loc_5",
-                id: "dish_5",
-                name: "Pasta Carbonara",
-                description: "Creamy pasta with pancetta, parmesan, and egg sauce.",
-                price: 10.49,
-                category: "Pasta",
-                dietaryPreference: nil,
-                weight: "400g",
-                imageUrl: "https://example.com/carbonara.jpg"
+                      id: "dish-loc5-3",
+                      dishId: "dish-loc5-3",
+                      locationId: "loc-5",
+                      name: "Adjarian Khachapuri",
+                      price: 14.5,
+                      weight: "420g",
+                      imageUrl: "https://tm2-restaurant-user-photos-dev3.s3.amazonaws.com/images/dishes/dish-loc5-3.jpg",
+                      category: "MAIN_COURSES",
+                      popularityScore: 98,
+                      dietaryPreference: "VEGETARIAN",
+                      status: "AVAILABLE"
             )
         ],
         headerType: .location,

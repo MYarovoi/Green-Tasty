@@ -138,4 +138,8 @@ final class ReservationsViewModel {
         
         return updatedReservations
     }
+    
+    func presentPreOrderMenu(reservation: ReservationItem) {
+        coordinator.push(.menu(menuType: .preOrder, reservation: reservation))
+    }
 }

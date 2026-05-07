@@ -91,6 +91,8 @@ private extension ReservationsView {
                     },
                     onLeaveFeedbackTapped: {
                         viewModel.leaveFeedbackTapped(for: reservation)
+                    }, preOrderTapped: {
+                        viewModel.presentPreOrderMenu(reservation: reservation)
                     }
                 )
             }

@@ -7,10 +7,34 @@
 
 import SwiftUI
 
+enum DishState {
+    case available
+    case unavailable
+    
+    init(from status: String) {
+        switch status.uppercased() {
+        case "AVAILABLE":
+            self = .available
+        case "UNAVAILABLE":
+            self = .unavailable
+        default:
+            self = .available
+        }
+    }
+}
+
 struct DishCell: View {
     private typealias UI = LayoutConstants
 
     let dish: Dish
+    let dishCellType: MenuType
+    let dishState: DishState
+    
+    init(dish: Dish, dishCellType: MenuType = .menu, dishState: DishState = .available) {
+        self.dish = dish
+        self.dishCellType = dishCellType
+        self.dishState = dishState
+    }
 
     var body: some View {
         screen
@@ -59,30 +83,59 @@ private extension DishCell {
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
     }
+    
+    @ViewBuilder
+    private var orderButton: some View {
+        if dishCellType == .preOrder && dishState == .available {
+            ConfirmationButton(title: "Pre-order", width: 150) {
+                print("Pre-order button tapped")
+            }
+        }
+    }
 
     private var screen: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .center) {
             image
-            dishName
-            dishParameters
+            VStack(alignment: .leading) {
+                dishName
+                dishParameters
+            }
+            
+            orderButton
         }
         .padding()
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: UI.bigFontSize))
         .frame(width: UI.DishCell.cellWidth)
+        .overlay {
+            if dishState == .unavailable {
+                RoundedRectangle(cornerRadius: UI.bigFontSize)
+                    .fill(Color(.blur).opacity(0.5))
+                    .overlay(alignment: .topTrailing) {
+                        Text("On Stop")
+                            .font(.custom("Poppins-Light", size: 12))
+                            .padding(6)
+                            .background(Color("Red100"))
+                            .clipShape(Capsule())
+                            .padding()
+                    }
+            }
+        }
     }
 }
 
 #Preview {
     DishCell(dish: Dish(
-        locationId: "loc_1",
-        id: "dish_1",
-        name: "Margherita Pizza",
-        description: "Classic pizza with tomato sauce, mozzarella, and fresh basil.",
-        price: 8.99,
-        category: "Pizza",
-        dietaryPreference: "Vegetarian",
-        weight: "450g",
-        imageUrl: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400"
-    ))
+        id: "dish-loc5-3",
+        dishId: "dish-loc5-3",
+        locationId: "loc-5",
+        name: "Adjarian Khachapuri",
+        price: 14.5,
+        weight: "420g",
+        imageUrl: "https://tm2-restaurant-user-photos-dev3.s3.amazonaws.com/images/dishes/dish-loc5-3.jpg",
+        category: "MAIN_COURSES",
+        popularityScore: 98,
+        dietaryPreference: "VEGETARIAN",
+        status: "AVAILABLE"
+))
 }

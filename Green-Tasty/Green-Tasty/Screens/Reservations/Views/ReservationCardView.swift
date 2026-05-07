@@ -14,11 +14,19 @@ struct ReservationCardView: View {
     let onEditTapped: () -> Void
     let onDeleteTapped: () -> Void
     let onLeaveFeedbackTapped: () -> Void
+    let preOrderTapped: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
-            header
-            reservationInfo
+            Button {
+                preOrderTapped()
+            } label: {
+                VStack(alignment: .leading) {
+                    header
+                    reservationInfo
+                }
+            }
+            
             actionButtons
         }
         .padding(UI.cardPadding)
@@ -150,4 +158,23 @@ private extension ReservationStatus {
             return Color("Red400")
         }
     }
+}
+
+#Preview {
+    ReservationCardView(reservation: ReservationItem(reservationId: "1",
+                                                     locationId: "loc-1",
+                                                     tableNumber: 2,
+                                                     date: "03-05-2026",
+                                                     timeFrom: "13:00",
+                                                     timeTo: "14:00",
+                                                     guestsNumber: 2,
+                                                     status: "Ready",
+                                                     locationAddress: "Kyiv, Ukraine",
+                                                     feedbackSecretCode: nil,
+                                                     serviceFeedbackId: nil,
+                                                     cuisineFeedbackId: nil),
+                        onEditTapped: { },
+                        onDeleteTapped: { },
+                        onLeaveFeedbackTapped: { },
+                        preOrderTapped: { })
 }
