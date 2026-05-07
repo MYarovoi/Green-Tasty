@@ -22,6 +22,7 @@ struct MostPopularDishes: View {
 
     let dishes: [Dish]
     let headerType: HeaderType
+    let dishCellType: MenuType
     let redirectToDishAction: (_ dish: Dish) -> Void
 
     private let columns = [
@@ -35,6 +36,7 @@ struct MostPopularDishes: View {
         isLoadingDishes: Binding<Bool>,
         dishes: [Dish],
         headerType: HeaderType,
+        dishCellType: MenuType,
         redirectToDishAction: @escaping (Dish) -> Void
     ) {
         self._sortCriteria = sortCriteria
@@ -42,6 +44,7 @@ struct MostPopularDishes: View {
         self.redirectToDishAction = redirectToDishAction
         self.dishes = dishes
         self.headerType = headerType
+        self.dishCellType = dishCellType
         self._isLoadingDishes = isLoadingDishes
     }
 
@@ -86,7 +89,7 @@ private extension MostPopularDishes {
                 Button {
                     redirectToDishAction(dish)
                 } label: {
-                    DishCell(dish: dish, dishState: dish.dishState)
+                    DishCell(dish: dish, dishCellType: dishCellType)
                 }
                 .buttonStyle(.plain)
             }
@@ -130,6 +133,7 @@ private extension MostPopularDishes {
             )
         ],
         headerType: .location,
+        dishCellType: .preOrder,
         redirectToDishAction: { _ in }
     )
 }

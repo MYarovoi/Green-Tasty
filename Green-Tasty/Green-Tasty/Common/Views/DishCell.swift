@@ -15,10 +15,10 @@ enum DishState {
         switch status.uppercased() {
         case "AVAILABLE":
             self = .available
-        case "UNAVAILABLE":
+        case "ON_STOP":
             self = .unavailable
         default:
-            self = .available
+            self = .unavailable
         }
     }
 }
@@ -28,12 +28,10 @@ struct DishCell: View {
 
     let dish: Dish
     let dishCellType: MenuType
-    let dishState: DishState
     
-    init(dish: Dish, dishCellType: MenuType = .menu, dishState: DishState = .available) {
+    init(dish: Dish, dishCellType: MenuType = .menu) {
         self.dish = dish
         self.dishCellType = dishCellType
-        self.dishState = dishState
     }
 
     var body: some View {
@@ -79,18 +77,17 @@ private extension DishCell {
         HStack {
             Text(String(format: "%.2f$", dish.price))
             Spacer()
-            Text(dish.weight ?? "")
+            Text(dish.weight)
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
     }
     
-    @ViewBuilder
     private var orderButton: some View {
-        if dishCellType == .preOrder && dishState == .available {
-            ConfirmationButton(title: "Pre-order", width: 150) {
-                print("Pre-order button tapped")
-            }
+        ConfirmationButton(title: "Pre-order", width: 150) {
+            print("Pre-order button tapped")
         }
+        .opacity(dish.dishState == .available ? 1 : 0)
+        .disabled(dish.dishState != .available)
     }
 
     private var screen: some View {
@@ -101,14 +98,16 @@ private extension DishCell {
                 dishParameters
             }
             
-            orderButton
+            if dishCellType == .preOrder {
+                orderButton
+            }
         }
         .padding()
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: UI.bigFontSize))
         .frame(width: UI.DishCell.cellWidth)
         .overlay {
-            if dishState == .unavailable {
+            if dish.dishState == .unavailable {
                 RoundedRectangle(cornerRadius: UI.bigFontSize)
                     .fill(Color(.blur).opacity(0.5))
                     .overlay(alignment: .topTrailing) {

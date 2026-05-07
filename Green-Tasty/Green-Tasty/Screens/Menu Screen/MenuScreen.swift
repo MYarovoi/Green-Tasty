@@ -114,7 +114,7 @@ private extension MenuScreen {
                     .padding(.horizontal)
                     .padding(.top)
                 
-                MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, redirectToDishAction: { dish in
+                MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, dishCellType: menuType, redirectToDishAction: { dish in
                     viewModel.presentDishInfoScreen(dish)})
                     .padding(.bottom)
             }
