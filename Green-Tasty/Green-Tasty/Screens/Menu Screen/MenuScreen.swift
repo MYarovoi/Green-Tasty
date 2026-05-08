@@ -14,9 +14,9 @@ enum Courses: String, CaseIterable {
 
     var sortingOption: String {
         switch self {
-        case .appetizers: return "APPETIZERS"
+        case .appetizers: return "APPETIZER"
         case .mains: return "MAIN_COURSES"
-        case .desserts: return "DESSERTS"
+        case .desserts: return "DESSERT"
         }
     }
 }
