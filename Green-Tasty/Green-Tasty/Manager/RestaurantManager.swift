@@ -17,10 +17,11 @@ protocol RestaurantManagerProtocol {
     func getListOfSpecialDishes(locationId: String) async throws -> [Dish]
     func getFeedbacks(locationId: String) async throws -> [Feedback]
     func getMenu(category: String?) async throws -> [Dish]
+    func getDishInfo(locationId: String, dishId: String) async throws -> DishInfo
 }
 
 final class MockRestaurantManager: RestaurantManagerProtocol {
-    func getListOfLocations() -> [Location] {
+    func getListOfLocations() async throws -> [Location] {
         guard let url = Bundle.main.url(forResource: "restaurants_mock", withExtension: "json") else {
             fatalError("JSON file not found")
         }
@@ -35,7 +36,7 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
         }
     }
 
-    func getTableAvailability(locationId: String, date: String, time: String, guests: String) -> TablesResponse {
+    func getTableAvailability(locationId: String, date: String, time: String, guests: String) async throws -> TablesResponse {
         guard let url = Bundle.main.url(forResource: "tables_mock", withExtension: "json") else {
             fatalError("JSON file not found")
         }
@@ -156,6 +157,22 @@ final class MockRestaurantManager: RestaurantManagerProtocol {
         } catch {
             print("DEBUG: Decoding error:", error)
             return []
+        }
+    }
+    
+    func getDishInfo(locationId: String, dishId: String) async throws -> DishInfo {
+        guard let url = Bundle.main.url(forResource: "DishInfoScreen", withExtension: "json") else {
+            fatalError("JSON file not found")
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            let response = try JSONDecoder().decode(DishInfoResponse.self, from: data)
+            
+            return response.data
+        } catch {
+            print("DEBUG: Decoding error:", error)
+            throw error
         }
     }
 }
@@ -474,6 +491,34 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
             print("DEBUG: Decoding error: \(error)")
             throw error
         }
+    }
+    
+    func getDishInfo(locationId: String, dishId: String) async throws -> DishInfo {
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/menu/\(locationId)/\(dishId)") else {
+            throw URLError(.badURL)
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        guard (200...299).contains(httpResponse.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        
+        let decodedResponse = try JSONDecoder().decode(DishInfoResponse.self, from: data)
+        
+        if let error = decodedResponse.error, !error.isEmpty {
+            throw NSError(domain: error, code: 0)
+        }
+        
+        return decodedResponse.data
     }
     
     private func authorizedData(for request: URLRequest) async throws -> (Data, URLResponse) {
