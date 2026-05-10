@@ -102,6 +102,13 @@ struct ReservationItem: Codable, Hashable, Identifiable {
         }
     }
 
+    var isUpcoming: Bool {
+        guard let startDate = reservationStartDate else {
+            return false
+        }
+        return startDate >= Date()
+    }
+
     private var hasAnyFeedback: Bool {
         serviceFeedbackId != nil || cuisineFeedbackId != nil
     }

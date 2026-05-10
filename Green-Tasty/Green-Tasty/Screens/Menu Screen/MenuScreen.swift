@@ -14,9 +14,9 @@ enum Courses: String, CaseIterable {
 
     var sortingOption: String {
         switch self {
-        case .appetizers: return "APPETIZERS"
+        case .appetizers: return "APPETIZER"
         case .mains: return "MAIN_COURSES"
-        case .desserts: return "DESSERTS"
+        case .desserts: return "DESSERT"
         }
     }
 }
@@ -108,17 +108,11 @@ private extension MenuScreen {
     private var screen: some View {
         ScrollView {
             header
-            
-            VStack(spacing: 0) {
-                preOrderSection
-                    .padding(.horizontal)
-                    .padding(.top)
-                
-                MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, dishCellType: menuType, redirectToDishAction: { dish in
-                    viewModel.presentDishInfoScreen(dish)})
-                    .padding(.bottom)
-            }
-            .background(Color.neutralNeutral100)
+            preOrderSection
+            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, dishCellType: menuType, redirectToDishAction: { dish in
+                viewModel.presentDishInfoScreen(locationId: dish.locationId, dishId: dish.dishId)
+            })
+                .padding(.bottom)
         }
         .task {
             await viewModel.fetchDishes()

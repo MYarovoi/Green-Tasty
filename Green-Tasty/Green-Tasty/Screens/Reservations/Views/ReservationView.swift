@@ -46,6 +46,14 @@ struct ReservationsView: View {
             } message: { _ in
                 Text("Are you sure you want to delete your reservation?")
             }
+            .alert(
+                "Pre-order Unavailable",
+                isPresented: $viewModel.showPreOrderUnavailableAlert
+            ) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("You cannot place a pre-order for past reservations.")
+            }
     }
 }
 
