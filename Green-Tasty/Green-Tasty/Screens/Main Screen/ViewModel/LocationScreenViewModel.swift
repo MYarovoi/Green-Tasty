@@ -66,7 +66,7 @@ final class LocationScreenViewModel {
         isLoadingDishes = false
     }
 
-    func presentDishInfoScreen(_ dish: Dish) {
-        coordinator.presentSheet(.dishInfo(dish: dish))
+    func presentDishInfoScreen(locationId: String, dishId: String) {
+        coordinator.presentSheet(.dishInfo(locationId: locationId, dishId: dishId))
     }
 }

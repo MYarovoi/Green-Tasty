@@ -20,6 +20,12 @@ final class MenuViewModel {
     var sortedDishes: [Dish] {
         var filtered = dishes
 
+        if let course = selectedCourse {
+            filtered = filtered.filter { dish in
+                dish.category?.uppercased() == course.sortingOption
+            }
+        }
+
         if let criteria = sortCriteria {
             switch criteria {
             case .dietary:
@@ -49,10 +55,7 @@ final class MenuViewModel {
     func fetchDishes() async {
         isLoadingDishes = true
         do {
-            dishes = try await restaurantManager.getMenu(
-                category: selectedCourse?.sortingOption
-            )
-
+            dishes = try await restaurantManager.getMenu(category: nil)
             isLoadingDishes = false
         } catch {
             dishes = []
@@ -60,7 +63,7 @@ final class MenuViewModel {
         }
     }
 
-    func presentDishInfoScreen(_ dish: Dish) {
-        coordinator.presentSheet(.dishInfo(dish: dish))
+    func presentDishInfoScreen(locationId: String, dishId: String) {
+        coordinator.presentSheet(.dishInfo(locationId: locationId, dishId: dishId))
     }
 }

@@ -15,10 +15,11 @@ struct AppFactory {
     @ViewBuilder
     func makeView(for route: AppRoute) -> some View {
         switch route {
-        case let .login(showRegistrationSuccess, showPasswordResetSuccess):
+        case let .login(showRegistrationSuccess, showPasswordResetSuccess, showEmailChangeSuccess):
             makeLoginView(
                 showRegistrationSuccess: showRegistrationSuccess,
-                showPasswordResetSuccess: showPasswordResetSuccess
+                showPasswordResetSuccess: showPasswordResetSuccess,
+                showEmailChangeSuccess: showEmailChangeSuccess
             )
 
         case .forgotPassword:
@@ -76,25 +77,20 @@ struct AppFactory {
             makeReservationsView()
 
         case .profile:
-            ProfileView(
-                viewModel: ProfileViewModel(
-                    sessionManager: sessionManager,
-                    validator: ProfileValidator(),
-                    profileManager: LiveProfileManager(sessionManager: sessionManager)
-                )
-            )
+            makeProfileView()
 
         case .cart:
             Text("Cart View")
 
-        case let .dishInfo(dish):
-            makeDishInfoScreen(dish)
+        case let .dishInfo(locationId, dishId):
+            makeDishInfoScreen(locationId: locationId, dishId: dishId)
         }
     }
 
     private func makeLoginView(
         showRegistrationSuccess: Bool,
-        showPasswordResetSuccess: Bool
+        showPasswordResetSuccess: Bool,
+        showEmailChangeSuccess: Bool
     ) -> some View {
         let viewModel = LoginViewModel(
             authManager: LiveAuthManager(),
@@ -102,7 +98,8 @@ struct AppFactory {
             sessionManager: sessionManager,
             authCoordinator: authCoordinator,
             showsRegistrationSuccessBanner: showRegistrationSuccess,
-            showsPasswordResetSuccessBanner: showPasswordResetSuccess
+            showsPasswordResetSuccessBanner: showPasswordResetSuccess,
+            showsEmailChangeSuccessBanner: showEmailChangeSuccess
         )
 
         return LoginView(viewModel: viewModel)
@@ -174,7 +171,12 @@ struct AppFactory {
                 ),
                 feedbackManager: LiveFeedbackManager(sessionManager: sessionManager)
             ),
-            sessionManager: sessionManager
+            profileViewModel: ProfileViewModel(
+                sessionManager: sessionManager,
+                authCoordinator: authCoordinator,
+                validator: ProfileValidator(),
+                profileManager: LiveProfileManager(sessionManager: sessionManager)
+            )
         )
     }
 
@@ -251,19 +253,26 @@ struct AppFactory {
         return ReservationsView(viewModel: viewModel)
     }
 
-    private func makeDishInfoScreen(_ dish: Dish) -> some View {
-        // TODO: - will be changed on Dish struct once it will be ready on BE side
-        return DishInfoScreen(coordinator: coordinator,
-                              dishImage: dish.imageUrl,
-                              dishName: dish.name,
-                              dishDescription: "Strawberries, spinach, mint leaves, feta or goat cheese, walnuts, balsamic glaze, poppy seeds.",
-                              calories: "657",
-                              protein: "100 - 120",
-                              fats: "220 - 300",
-                              carbohydrates: "100 - 200",
-                              vitamins: "Vitamin C, Vitamin A, calcium, and iron.",
-                              price: 13,
-                              weight: 378)
+    private func makeDishInfoScreen(locationId: String, dishId: String) -> some View {
+        let viewModel = DishInfoScreenViewModel(
+            restaurantManager: LiveRestaurantManager(sessionManager: sessionManager),
+            coordinator: coordinator
+        )
+
+        return DishInfoScreen(viewMode: viewModel,
+                              locationId: locationId,
+                              dishId: dishId)
+    }
+
+    private func makeProfileView() -> some View {
+        let viewModel = ProfileViewModel(
+            sessionManager: sessionManager,
+            authCoordinator: authCoordinator,
+            validator: ProfileValidator(),
+            profileManager: LiveProfileManager(sessionManager: sessionManager)
+        )
+
+        return ProfileView(viewModel: viewModel)
     }
 }
 
@@ -272,18 +281,18 @@ private struct MainTabsContainerView: View {
     @State private var homeViewModel: MainScreenViewModel
     @State private var bookingViewModel: CheckTablesViewModel
     @State private var reservationsViewModel: ReservationsViewModel
-    let sessionManager: SessionManager
+    @State private var profileViewModel: ProfileViewModel
 
     init(
         homeViewModel: MainScreenViewModel,
         bookingViewModel: CheckTablesViewModel,
         reservationsViewModel: ReservationsViewModel,
-        sessionManager: SessionManager
+        profileViewModel: ProfileViewModel
     ) {
-        _homeViewModel = State(initialValue: homeViewModel)
-        _bookingViewModel = State(initialValue: bookingViewModel)
-        _reservationsViewModel = State(initialValue: reservationsViewModel)
-        self.sessionManager = sessionManager
+        self.homeViewModel = homeViewModel
+        self.bookingViewModel = bookingViewModel
+        self.reservationsViewModel = reservationsViewModel
+        self.profileViewModel = profileViewModel
     }
 
     var body: some View {
@@ -292,7 +301,7 @@ private struct MainTabsContainerView: View {
             homeViewModel: homeViewModel,
             bookingViewModel: bookingViewModel,
             reservationsViewModel: reservationsViewModel,
-            sessionManager: sessionManager
+            profileViewModel: profileViewModel
         )
     }
 }

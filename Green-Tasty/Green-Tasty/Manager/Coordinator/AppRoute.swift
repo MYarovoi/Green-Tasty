@@ -10,7 +10,8 @@ import Foundation
 enum AppRoute: Hashable {
     case login(
         showRegistrationSuccess: Bool = false,
-        showPasswordResetSuccess: Bool = false
+        showPasswordResetSuccess: Bool = false,
+        showEmailChangeSuccess: Bool = false
     )
     case registration
     case forgotPassword
@@ -31,7 +32,7 @@ enum AppRoute: Hashable {
         cuisineFeedbackId: String?
     )
     case editReservation(reservation: ReservationItem)
-    case dishInfo(dish: Dish)
+    case dishInfo(locationId: String, dishId: String)
     case reservations
     case profile
     case cart

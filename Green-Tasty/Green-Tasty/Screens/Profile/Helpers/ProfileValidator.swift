@@ -9,6 +9,7 @@ import Foundation
 
 protocol ProfileValidationProviding {
     func validateName(_ value: String, fieldName: String) -> String?
+    func validateEmail(_ value: String) -> String?
     func validateOldPassword(_ value: String) -> String?
     func validateConfirmPassword(_ value: String, password: String) -> String?
     func passwordRules(for password: String, oldPassword: String) -> [PasswordRule]
@@ -48,6 +49,23 @@ final class ProfileValidator: ProfileValidationProviding {
 
         if !isValid {
             return "\(fieldName) must be up to 50 characters. Only Latin letters, hyphens, and apostrophes are allowed."
+        }
+
+        return nil
+    }
+
+    func validateEmail(_ value: String) -> String? {
+        let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if trimmedValue.isEmpty {
+            return "Email address is required. Please enter your email to continue."
+        }
+
+        let pattern = "^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+        let isValid = trimmedValue.range(of: pattern, options: .regularExpression) != nil
+
+        if !isValid || trimmedValue.count > 50 {
+            return "Invalid email address. Please ensure it follows the format: username@domain.com"
         }
 
         return nil

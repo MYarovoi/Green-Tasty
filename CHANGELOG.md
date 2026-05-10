@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add SwiftLinter (!40)
 - Create unit tests (!38)
 - Add reservations live methods (!37)
+- Implement change email flow in profile (!47)
 
 ### Changed
 - Move edit reservation flow to coordinator (!42)

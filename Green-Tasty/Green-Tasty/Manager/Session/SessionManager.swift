@@ -39,6 +39,7 @@ final class SessionManager {
         tokenManager.removeAccessToken()
         tokenManager.removeRefreshToken()
 
+        token = nil
         userManager.removeUser()
         isUserAuthorized = false
     }

@@ -11,6 +11,8 @@ protocol ProfileManagerProtocol {
     func fetchProfile(accessToken: String) async throws -> ProfileResponse
     func updateProfile(request: UpdateProfileRequest, accessToken: String) async throws
     func changePassword(request: ChangePasswordRequest, accessToken: String) async throws
+    func changeEmail(request: ChangeEmailRequest, accessToken: String) async throws
+    func confirmEmail(request: ConfirmProfileEmailRequest, accessToken: String) async throws
     func uploadPhoto(data: Data, contentType: String, accessToken: String) async throws -> UploadPhotoResponse
 }
 
@@ -38,6 +40,7 @@ private struct ProfileErrorResponse: Decodable {
     let message: String?
     let error: String?
     let details: String?
+    let errors: [String: String]?
 }
 
 final class MockProfileManager: ProfileManagerProtocol {
@@ -58,6 +61,16 @@ final class MockProfileManager: ProfileManagerProtocol {
     }
 
     func changePassword(request: ChangePasswordRequest, accessToken: String) async throws {
+        _ = request
+        _ = accessToken
+    }
+
+    func changeEmail(request: ChangeEmailRequest, accessToken: String) async throws {
+        _ = request
+        _ = accessToken
+    }
+
+    func confirmEmail(request: ConfirmProfileEmailRequest, accessToken: String) async throws {
         _ = request
         _ = accessToken
     }
@@ -157,6 +170,60 @@ final class LiveProfileManager: ProfileManagerProtocol {
         try handleEmptyResponse(data: data, response: response, requestName: "CHANGE PASSWORD")
     }
 
+    func changeEmail(request: ChangeEmailRequest, accessToken: String) async throws {
+        let (data, response) = try await performChangeEmailRequest(
+            request: request,
+            accessToken: accessToken
+        )
+
+        if let httpResponse = response as? HTTPURLResponse,
+           httpResponse.statusCode == 401
+        {
+            try await sessionManager.refreshToken()
+
+            guard let newAccessToken = sessionManager.token?.accessToken else {
+                throw ProfileError.unauthorized
+            }
+
+            let (newData, newResponse) = try await performChangeEmailRequest(
+                request: request,
+                accessToken: newAccessToken
+            )
+
+            try handleEmptyResponse(data: newData, response: newResponse, requestName: "CHANGE EMAIL")
+            return
+        }
+
+        try handleEmptyResponse(data: data, response: response, requestName: "CHANGE EMAIL")
+    }
+
+    func confirmEmail(request: ConfirmProfileEmailRequest, accessToken: String) async throws {
+        let (data, response) = try await performConfirmEmailRequest(
+            request: request,
+            accessToken: accessToken
+        )
+
+        if let httpResponse = response as? HTTPURLResponse,
+           httpResponse.statusCode == 401
+        {
+            try await sessionManager.refreshToken()
+
+            guard let newAccessToken = sessionManager.token?.accessToken else {
+                throw ProfileError.unauthorized
+            }
+
+            let (newData, newResponse) = try await performConfirmEmailRequest(
+                request: request,
+                accessToken: newAccessToken
+            )
+
+            try handleEmptyResponse(data: newData, response: newResponse, requestName: "CONFIRM EMAIL")
+            return
+        }
+
+        try handleEmptyResponse(data: data, response: response, requestName: "CONFIRM EMAIL")
+    }
+
     func uploadPhoto(data: Data, contentType: String, accessToken: String) async throws -> UploadPhotoResponse {
         guard contentType == "image/jpeg" || contentType == "image/png" else {
             throw ProfileError.invalidImageType
@@ -221,6 +288,38 @@ final class LiveProfileManager: ProfileManagerProtocol {
         accessToken: String
     ) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile/change-password")
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        urlRequest.httpBody = try encoder.encode(request)
+
+        return try await URLSession.shared.data(for: urlRequest)
+    }
+
+    private func performChangeEmailRequest(
+        request: ChangeEmailRequest,
+        accessToken: String
+    ) async throws -> (Data, URLResponse) {
+        let url = try makeURL(path: "/profile/change-email")
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        urlRequest.httpBody = try encoder.encode(request)
+
+        return try await URLSession.shared.data(for: urlRequest)
+    }
+
+    private func performConfirmEmailRequest(
+        request: ConfirmProfileEmailRequest,
+        accessToken: String
+    ) async throws -> (Data, URLResponse) {
+        let url = try makeURL(path: "/profile/confirm-email")
 
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
@@ -376,8 +475,14 @@ final class LiveProfileManager: ProfileManagerProtocol {
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
 
-            if !messages.isEmpty {
-                return .serverMessage(messages.joined(separator: "\n"))
+            let fieldErrors = errorResponse.errors?.values
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty } ?? []
+
+            let allMessages = messages + fieldErrors
+
+            if !allMessages.isEmpty {
+                return .serverMessage(allMessages.joined(separator: "\n"))
             }
         }
 

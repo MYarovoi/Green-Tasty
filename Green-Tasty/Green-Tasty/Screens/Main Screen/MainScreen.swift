@@ -55,7 +55,10 @@ private extension MainScreen {
                     .padding(.horizontal)
                 info
                 MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .mainPage, redirectToDishAction: { dish in
-                    self.viewModel.presentDishInfoScreen(dish)
+                    guard let dishId = dish.id,
+                          let locId = dish.locationId else { return }
+
+                    self.viewModel.presentDishInfoScreen(locationId: locId, dishId: dishId)
                 })
                 LocationsView(viewModel: viewModel, isLoadingLocations: $viewModel.isLoadingLocations)
             }

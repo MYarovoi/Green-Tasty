@@ -95,7 +95,10 @@ private extension LocationScreen {
                 info
                 image
                 MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.specialDishes, headerType: .location, redirectToDishAction: { dish in
-                    viewModel.presentDishInfoScreen(dish)
+                    guard let dishId = dish.id,
+                          let locId = dish.locationId else { return }
+
+                    viewModel.presentDishInfoScreen(locationId: locId, dishId: dishId)
                 })
                 CustomerReviewScreen(sortCriteria: $viewModel.sortCriteria,
                                      selectedTab: $viewModel.selectedTab,

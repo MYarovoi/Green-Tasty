@@ -38,6 +38,7 @@ struct LoginView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.generalErrorMessage)
         .animation(.easeInOut(duration: 0.2), value: viewModel.showsRegistrationSuccessBanner)
         .animation(.easeInOut(duration: 0.2), value: viewModel.showsPasswordResetSuccessBanner)
+        .animation(.easeInOut(duration: 0.2), value: viewModel.showsEmailChangeSuccessBanner)
     }
 
     private var header: some View {
@@ -67,7 +68,17 @@ struct LoginView: View {
 
     @ViewBuilder
     private var successBanner: some View {
-        if viewModel.showsPasswordResetSuccessBanner {
+        if viewModel.showsEmailChangeSuccessBanner {
+            AuthNotificationBanner(
+                title: "Success",
+                message: "Your email has been changed\nsuccessfully.",
+                showsIcon: true,
+                onClose: {
+                    viewModel.dismissEmailChangeSuccessBanner()
+                }
+            )
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        } else if viewModel.showsPasswordResetSuccessBanner {
             AuthNotificationBanner(
                 title: "Success",
                 message: "Your password has been\nsuccessfully changed.",
