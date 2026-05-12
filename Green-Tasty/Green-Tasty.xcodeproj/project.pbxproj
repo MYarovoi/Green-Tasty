@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1A77CE9A2FB1C79600BD0F74 /* RecaptchaEnterprise in Frameworks */ = {isa = PBXBuildFile; productRef = 1A77CE992FB1C79600BD0F74 /* RecaptchaEnterprise */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		1AA1F2822F88F37F00CB973B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1A77CE9A2FB1C79600BD0F74 /* RecaptchaEnterprise in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -104,6 +109,7 @@
 			);
 			name = "Green-Tasty";
 			packageProductDependencies = (
+				1A77CE992FB1C79600BD0F74 /* RecaptchaEnterprise */,
 			);
 			productName = "Green-Tasty";
 			productReference = 1A7F1B752F602AA100132C87 /* Green-Tasty.app */;
@@ -162,6 +168,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				1A597E9E2F96591800965B1E /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+				1A77CE982FB1C79600BD0F74 /* XCRemoteSwiftPackageReference "recaptcha-enterprise-mobile-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1A7F1B762F602AA100132C87 /* Products */;
@@ -511,6 +518,14 @@
 				minimumVersion = 0.63.2;
 			};
 		};
+		1A77CE982FB1C79600BD0F74 /* XCRemoteSwiftPackageReference "recaptcha-enterprise-mobile-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 18.9.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -518,6 +533,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1A597E9E2F96591800965B1E /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		1A77CE992FB1C79600BD0F74 /* RecaptchaEnterprise */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A77CE982FB1C79600BD0F74 /* XCRemoteSwiftPackageReference "recaptcha-enterprise-mobile-sdk" */;
+			productName = RecaptchaEnterprise;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

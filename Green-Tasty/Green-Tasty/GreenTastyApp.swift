@@ -15,7 +15,8 @@ struct GreenTastyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppCoordinatorView()
+//            AppCoordinatorView()
+            ContentView()
         }
     }
 
