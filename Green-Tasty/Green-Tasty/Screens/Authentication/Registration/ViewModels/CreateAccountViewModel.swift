@@ -16,89 +16,92 @@ final class CreateAccountViewModel {
     var email = ""
     var password = ""
     var confirmPassword = ""
-
+    
     var showValidation = false
     var isPasswordHidden = true
     var isConfirmPasswordHidden = true
     var isLoading = false
     var generalErrorMessage: String?
-    var captchaErrorMessage: String?
-
+    
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
     private let authCoordinator: AuthCoordinator
     private var recaptchaClient: RecaptchaClient?
-
+    private static let recaptchaKey = "recaptchaKey"
+    
     init(
-         authManager: AuthManagerProtocol,
-         validator: AuthValidationProviding,
-         authCoordinator: AuthCoordinator
-     ) {
-         self.authManager = authManager
-         self.validator = validator
-         self.authCoordinator = authCoordinator
-         
-         Task {
-               do {
-                 self.recaptchaClient = try await Recaptcha.fetchClient(withSiteKey: "6Ld6TeQsAAAAALPBr8ZTlTlQK2FfhpjyDciAqKPc")
-               } catch let error as RecaptchaError {
-                  print("RecaptchaClient creation error: \(String(describing: error.errorMessage)).")
-               }
-             }
-     }
-
+        authManager: AuthManagerProtocol,
+        validator: AuthValidationProviding,
+        authCoordinator: AuthCoordinator,
+    ) {
+        self.authManager = authManager
+        self.validator = validator
+        self.authCoordinator = authCoordinator
+        
+        Task {
+            do {
+                guard let siteKey = KeychainManager.shared.get(forKey: Self.recaptchaKey, service: AccessTokenManager.service) else { return }
+                self.recaptchaClient = try await Recaptcha.fetchClient(withSiteKey: siteKey)
+            } catch let error as RecaptchaError {
+                print("RecaptchaClient creation error: \(String(describing: error.errorMessage)).")
+            } catch {
+                print("Error getting reCAPTCHA site key: \(error)")
+            }
+        }
+    }
+    
     var firstNameError: String? {
         guard showValidation || !firstName.isEmpty else { return nil }
         return validator.validate(text: firstName, for: .firstName)?.errorDescription
     }
-
+    
     var lastNameError: String? {
         guard showValidation || !lastName.isEmpty else { return nil }
         return validator.validate(text: lastName, for: .lastName)?.errorDescription
     }
-
+    
     var emailError: String? {
         if let generalErrorMessage, !generalErrorMessage.isEmpty {
             return generalErrorMessage
         }
-
+        
         guard showValidation || !email.isEmpty else { return nil }
         return validator.validate(text: email, for: .email)?.errorDescription
     }
-
+    
     var confirmPasswordError: String? {
         guard showValidation || !confirmPassword.isEmpty else { return nil }
         return validator.validate(text: confirmPassword, for: .confirmPassword(password: password))?.errorDescription
     }
-
+    
     var passwordRules: [PasswordRule] {
         validator.passwordRules(for: password)
     }
-
+    
     var passwordErrorState: Bool {
         showValidation && !isPasswordValid
     }
-
+    
     var isPasswordValid: Bool {
         validator.isPasswordValid(password)
     }
-
+    
     var passwordStrengthText: String {
         validator.passwordStrengthText(for: password)
     }
-
+    
     var confirmPasswordHintText: String {
         "Confirm password must match password"
     }
-
+    
     var confirmPasswordHintColor: Color {
         if confirmPassword.isEmpty && !showValidation {
             return Color("NeutralNeutral 400")
         }
-
+        
         return confirmPassword == password ? Color("Green200") : Color("Red400")
     }
-
+    
     var isFormValid: Bool {
         validator.validate(text: firstName, for: .firstName) == nil &&
         validator.validate(text: lastName, for: .lastName) == nil &&
@@ -106,19 +109,18 @@ final class CreateAccountViewModel {
         validator.validate(text: confirmPassword, for: .confirmPassword(password: password)) == nil &&
         validator.isPasswordValid(password)
     }
-
+    
     func createAccountTapped() {
         showValidation = true
         generalErrorMessage = nil
-        captchaErrorMessage = nil
-
+        
         guard isFormValid else { return }
-
+        
         Task {
             await signUp()
         }
     }
-
+    
     private func signUp() async {
         isLoading = true
         defer { isLoading = false }
@@ -126,7 +128,7 @@ final class CreateAccountViewModel {
         guard let captcha = await executeCaptcha() else { return }
         
         print("DEBUG: Doing sign up with captcha: \(captcha)")
-
+        
         let request = SignUpRequest(
             firstName: firstName,
             lastName: lastName,
@@ -135,7 +137,7 @@ final class CreateAccountViewModel {
             captchaToken: captcha,
             captchaProvider: "IOS_V3"
         )
-
+        
         do {
             _ = try await authManager.signUp(request: request)
             authCoordinator.push(
@@ -149,13 +151,13 @@ final class CreateAccountViewModel {
             generalErrorMessage = error.localizedDescription
         }
     }
-
+    
     func clearEmailServerErrorIfNeeded() {
         if generalErrorMessage != nil {
             generalErrorMessage = nil
         }
     }
-
+    
     func loginTapped() {
         authCoordinator.pop()
     }

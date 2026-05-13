@@ -16,13 +16,13 @@ protocol AccessTokenDataManager {
 }
 
 final class AccessTokenManager: AccessTokenDataManager {
-    private let service = "green-tasty"
+    static let service = "green-tasty"
     private let accessTokenKey = "accessToken"
     private let refreshTokenKey = "refreshToken"
 
     func getAuthorizationData() -> StoredToken? {
-        guard let accessToken = KeychainManager.shared.get(forKey: accessTokenKey, service: service),
-              let refreshToken = KeychainManager.shared.get(forKey: refreshTokenKey, service: service) else {
+        guard let accessToken = KeychainManager.shared.get(forKey: accessTokenKey, service: Self.service),
+              let refreshToken = KeychainManager.shared.get(forKey: refreshTokenKey, service: Self.service) else {
             return nil
         }
         return StoredToken(accessToken: accessToken, refreshToken: refreshToken)
@@ -30,18 +30,18 @@ final class AccessTokenManager: AccessTokenDataManager {
 
     func setAuthorizationData(_ authorizationData: StoredToken) {
         let accessToken = authorizationData.accessToken
-        KeychainManager.shared.save(accessToken, forKey: accessTokenKey, service: service)
+        KeychainManager.shared.save(accessToken, forKey: accessTokenKey, service: Self.service)
 
         let refreshToken = authorizationData.refreshToken
-        KeychainManager.shared.save(refreshToken, forKey: refreshTokenKey, service: service)
+        KeychainManager.shared.save(refreshToken, forKey: refreshTokenKey, service: Self.service)
     }
 
     func removeAccessToken() {
-        KeychainManager.shared.delete(forKey: accessTokenKey, service: service)
+        KeychainManager.shared.delete(forKey: accessTokenKey, service: Self.service)
     }
 
     func removeRefreshToken() {
-        KeychainManager.shared.delete(forKey: refreshTokenKey, service: service)
+        KeychainManager.shared.delete(forKey: refreshTokenKey, service: Self.service)
     }
 
     func refreshToken(_ refreshToken: String) async throws -> StoredToken {
@@ -65,8 +65,8 @@ final class AccessTokenManager: AccessTokenDataManager {
         let accessToken = decoded.accessToken
         let resolvedRefreshToken = decoded.refreshToken ?? refreshToken
 
-        KeychainManager.shared.save(accessToken, forKey: accessTokenKey, service: service)
-        KeychainManager.shared.save(resolvedRefreshToken, forKey: refreshTokenKey, service: service)
+        KeychainManager.shared.save(accessToken, forKey: accessTokenKey, service: Self.service)
+        KeychainManager.shared.save(resolvedRefreshToken, forKey: refreshTokenKey, service: Self.service)
 
         return StoredToken(accessToken: accessToken, refreshToken: resolvedRefreshToken)
     }
