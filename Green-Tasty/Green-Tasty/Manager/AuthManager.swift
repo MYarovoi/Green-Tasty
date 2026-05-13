@@ -117,7 +117,7 @@ final class MockAuthManager: AuthManagerProtocol {
 }
 
 final class LiveAuthManager: AuthManagerProtocol {
-    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api"
+    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/v2"
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
 
