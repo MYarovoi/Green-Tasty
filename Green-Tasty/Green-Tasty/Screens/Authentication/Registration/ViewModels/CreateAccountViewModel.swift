@@ -30,14 +30,22 @@ final class CreateAccountViewModel {
     private var recaptchaClient: RecaptchaClient?
 
     init(
-        authManager: AuthManagerProtocol,
-        validator: AuthValidationProviding,
-        authCoordinator: AuthCoordinator
-    ) {
-        self.authManager = authManager
-        self.validator = validator
-        self.authCoordinator = authCoordinator
-    }
+         authManager: AuthManagerProtocol,
+         validator: AuthValidationProviding,
+         authCoordinator: AuthCoordinator
+     ) {
+         self.authManager = authManager
+         self.validator = validator
+         self.authCoordinator = authCoordinator
+         
+         Task {
+               do {
+                 self.recaptchaClient = try await Recaptcha.fetchClient(withSiteKey: "6Ld6TeQsAAAAALPBr8ZTlTlQK2FfhpjyDciAqKPc")
+               } catch let error as RecaptchaError {
+                  print("RecaptchaClient creation error: \(String(describing: error.errorMessage)).")
+               }
+             }
+     }
 
     var firstNameError: String? {
         guard showValidation || !firstName.isEmpty else { return nil }
@@ -91,8 +99,6 @@ final class CreateAccountViewModel {
         return confirmPassword == password ? Color("Green200") : Color("Red400")
     }
 
-
-
     var isFormValid: Bool {
         validator.validate(text: firstName, for: .firstName) == nil &&
         validator.validate(text: lastName, for: .lastName) == nil &&
@@ -118,6 +124,8 @@ final class CreateAccountViewModel {
         defer { isLoading = false }
         
         guard let captcha = await executeCaptcha() else { return }
+        
+        print("DEBUG: Doing sign up with captcha: \(captcha)")
 
         let request = SignUpRequest(
             firstName: firstName,
@@ -159,7 +167,7 @@ final class CreateAccountViewModel {
         }
         
         do {
-            let token = try await recaptchaClient.execute(withAction: RecaptchaAction.login)
+            let token = try await recaptchaClient.execute(withAction: RecaptchaAction.signup)
             return token
         } catch let error as RecaptchaError {
             print(error.errorMessage)
