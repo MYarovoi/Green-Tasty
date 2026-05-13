@@ -21,8 +21,8 @@ final class AccessTokenManager: AccessTokenDataManager {
     private let refreshTokenKey = "refreshToken"
 
     func getAuthorizationData() -> StoredToken? {
-        guard let accessToken = getToken(forKey: accessTokenKey),
-              let refreshToken = getToken(forKey: refreshTokenKey) else {
+        guard let accessToken = KeychainManager.shared.get(forKey: accessTokenKey, service: service),
+              let refreshToken = KeychainManager.shared.get(forKey: refreshTokenKey, service: service) else {
             return nil
         }
         return StoredToken(accessToken: accessToken, refreshToken: refreshToken)
@@ -30,19 +30,18 @@ final class AccessTokenManager: AccessTokenDataManager {
 
     func setAuthorizationData(_ authorizationData: StoredToken) {
         let accessToken = authorizationData.accessToken
-            saveToken(accessToken, forKey: accessTokenKey)
+        KeychainManager.shared.save(accessToken, forKey: accessTokenKey, service: service)
 
         let refreshToken = authorizationData.refreshToken
-            saveToken(refreshToken, forKey: refreshTokenKey)
-
+        KeychainManager.shared.save(refreshToken, forKey: refreshTokenKey, service: service)
     }
 
     func removeAccessToken() {
-        deleteToken(forKey: accessTokenKey)
+        KeychainManager.shared.delete(forKey: accessTokenKey, service: service)
     }
 
     func removeRefreshToken() {
-        deleteToken(forKey: refreshTokenKey)
+        KeychainManager.shared.delete(forKey: refreshTokenKey, service: service)
     }
 
     func refreshToken(_ refreshToken: String) async throws -> StoredToken {
@@ -66,63 +65,9 @@ final class AccessTokenManager: AccessTokenDataManager {
         let accessToken = decoded.accessToken
         let resolvedRefreshToken = decoded.refreshToken ?? refreshToken
 
-        saveToken(accessToken, forKey: "accessToken")
-        saveToken(resolvedRefreshToken, forKey: "refreshToken")
+        KeychainManager.shared.save(accessToken, forKey: accessTokenKey, service: service)
+        KeychainManager.shared.save(resolvedRefreshToken, forKey: refreshTokenKey, service: service)
 
         return StoredToken(accessToken: accessToken, refreshToken: resolvedRefreshToken)
-    }
-
-    private func saveToken(_ token: String, forKey key: String) {
-        guard let data = token.data(using: .utf8) else { return }
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key,
-            kSecValueData as String: data
-        ]
-
-        SecItemDelete(query as CFDictionary)
-
-        let status = SecItemAdd(query as CFDictionary, nil)
-
-        if status != errSecSuccess {
-            print("Error saving token to Keychain: \(status)")
-        }
-    }
-
-    private func getToken(forKey key: String) -> String? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-
-        guard status == errSecSuccess,
-              let data = result as? Data,
-              let token = String(data: data, encoding: .utf8) else {
-            return nil
-        }
-
-        return token
-    }
-
-    private func deleteToken(forKey key: String) {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key
-        ]
-
-        let status = SecItemDelete(query as CFDictionary)
-
-        if status != errSecSuccess && status != errSecItemNotFound {
-            print("Error deleting token from Keychain: \(status)")
-        }
     }
 }
