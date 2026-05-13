@@ -29,9 +29,6 @@ struct CreateAccountView: View {
             emailField
             passwordField
             confirmPasswordField
-            captchaBlock
-            reloadCaptchaButton
-            securityTextField
             createAccountButton
             footer
         }
@@ -125,31 +122,6 @@ struct CreateAccountView: View {
             showsErrorBullet: true,
             textContentType: .oneTimeCode
         )
-    }
-
-    private var captchaBlock: some View {
-        CaptchaView(text: viewModel.captchaText)
-    }
-
-    private var reloadCaptchaButton: some View {
-        Button("Reload Captcha") {
-            viewModel.reloadCaptcha()
-        }
-        .font(.custom("Poppins-Regular", size: UI.captionFontSize))
-        .foregroundStyle(Color("Blue400"))
-    }
-
-    private var securityTextField: some View {
-        ValidatedTextField(
-            title: "Security Text",
-            placeholder: "Enter the Text from the Picture",
-            text: $viewModel.securityText,
-            helperText: "",
-            errorText: viewModel.securityTextError
-        )
-        .onChange(of: viewModel.securityText) { _, _ in
-            viewModel.clearCaptchaErrorIfNeeded()
-        }
     }
 
     private var createAccountButton: some View {

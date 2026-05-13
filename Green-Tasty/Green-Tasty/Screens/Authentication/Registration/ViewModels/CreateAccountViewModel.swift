@@ -5,9 +5,8 @@
 //  Created by Sofiia Shalamai on 11.03.2026.
 //
 
-import Foundation
 import SwiftUI
-import Observation
+import RecaptchaEnterprise
 
 @MainActor
 @Observable
@@ -17,8 +16,6 @@ final class CreateAccountViewModel {
     var email = ""
     var password = ""
     var confirmPassword = ""
-    var securityText = ""
-    var captchaText = ""
 
     var showValidation = false
     var isPasswordHidden = true
@@ -30,6 +27,7 @@ final class CreateAccountViewModel {
     private let authManager: AuthManagerProtocol
     private let validator: AuthValidationProviding
     private let authCoordinator: AuthCoordinator
+    private var recaptchaClient: RecaptchaClient?
 
     init(
         authManager: AuthManagerProtocol,
@@ -39,7 +37,6 @@ final class CreateAccountViewModel {
         self.authManager = authManager
         self.validator = validator
         self.authCoordinator = authCoordinator
-        reloadCaptcha()
     }
 
     var firstNameError: String? {
@@ -94,27 +91,14 @@ final class CreateAccountViewModel {
         return confirmPassword == password ? Color("Green200") : Color("Red400")
     }
 
-    var securityTextError: String? {
-        if let captchaErrorMessage, !captchaErrorMessage.isEmpty {
-            return captchaErrorMessage
-        }
 
-        guard showValidation || !securityText.isEmpty else { return nil }
-
-        if securityText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "Security text is required. Please enter the text from the picture."
-        }
-
-        return nil
-    }
 
     var isFormValid: Bool {
         validator.validate(text: firstName, for: .firstName) == nil &&
         validator.validate(text: lastName, for: .lastName) == nil &&
         validator.validate(text: email, for: .email) == nil &&
         validator.validate(text: confirmPassword, for: .confirmPassword(password: password)) == nil &&
-        validator.isPasswordValid(password) &&
-        !securityText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        validator.isPasswordValid(password)
     }
 
     func createAccountTapped() {
@@ -123,7 +107,6 @@ final class CreateAccountViewModel {
         captchaErrorMessage = nil
 
         guard isFormValid else { return }
-        guard validateCaptcha() else { return }
 
         Task {
             await signUp()
@@ -133,12 +116,16 @@ final class CreateAccountViewModel {
     private func signUp() async {
         isLoading = true
         defer { isLoading = false }
+        
+        guard let captcha = await executeCaptcha() else { return }
 
         let request = SignUpRequest(
             firstName: firstName,
             lastName: lastName,
             email: email,
-            password: password
+            password: password,
+            captchaToken: captcha,
+            captchaProvider: "IOS_V3"
         )
 
         do {
@@ -161,40 +148,25 @@ final class CreateAccountViewModel {
         }
     }
 
-    func reloadCaptcha() {
-        securityText = ""
-        captchaErrorMessage = nil
-        captchaText = Self.generateCaptcha()
-    }
-
-    func clearCaptchaErrorIfNeeded() {
-        if captchaErrorMessage != nil {
-            captchaErrorMessage = nil
-        }
-    }
-
-    private func validateCaptcha() -> Bool {
-        let normalizedInput = securityText.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !normalizedInput.isEmpty else {
-            captchaErrorMessage = "Security text is required. Please enter the text from the picture."
-            return false
-        }
-
-        guard normalizedInput == captchaText else {
-            captchaErrorMessage = "CAPTCHA validation failed. Please ensure you've entered the correct characters and try again."
-            return false
-        }
-
-        return true
-    }
-
-    private static func generateCaptcha(length: Int = 6) -> String {
-        let characters = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789")
-        return String((0..<length).compactMap { _ in characters.randomElement() })
-    }
-
     func loginTapped() {
         authCoordinator.pop()
+    }
+    
+    private func executeCaptcha() async -> String? {
+        guard let recaptchaClient = self.recaptchaClient else {
+            print("Client not initialized correctly.")
+            return nil
+        }
+        
+        do {
+            let token = try await recaptchaClient.execute(withAction: RecaptchaAction.login)
+            return token
+        } catch let error as RecaptchaError {
+            print(error.errorMessage)
+            return nil
+        } catch {
+            print("Unexpected error during captcha execution: \(error)")
+            return nil
+        }
     }
 }
