@@ -19,7 +19,7 @@ enum ReservationRequestError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .serverMessage(let message):
+        case let .serverMessage(message):
             return message
         case .invalidResponse:
             return "Something went wrong. Please try again later"
@@ -95,7 +95,7 @@ final class LiveReservationsManager: ReservationsManagerProtocol {
 
         let httpResponse = try validatedHTTPResponse(response)
 
-        guard (200...299).contains(httpResponse.statusCode) else {
+        guard (200 ... 299).contains(httpResponse.statusCode) else {
             throw try mapError(data: data)
         }
 
@@ -119,7 +119,7 @@ final class LiveReservationsManager: ReservationsManagerProtocol {
 
         let httpResponse = try validatedHTTPResponse(response)
 
-        guard (200...299).contains(httpResponse.statusCode) else {
+        guard (200 ... 299).contains(httpResponse.statusCode) else {
             throw try mapError(data: data)
         }
 
@@ -146,7 +146,7 @@ final class LiveReservationsManager: ReservationsManagerProtocol {
         let httpResponse = try validatedHTTPResponse(response)
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             if let updatedResponse = try? decoder.decode(ReservationApiResponseWrapper.self, from: data) {
                 return updatedResponse.data.withLocationAddress(reservation.locationAddress)
             }
@@ -192,7 +192,8 @@ private extension LiveReservationsManager {
         )
 
         if let httpResponse = firstAttempt.1 as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {

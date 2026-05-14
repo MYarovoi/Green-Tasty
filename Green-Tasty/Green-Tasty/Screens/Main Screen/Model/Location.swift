@@ -32,7 +32,7 @@ struct Location: Hashable, Identifiable, Codable {
     var rating: Double? = nil
     let timeFrom: String
     let timeTo: String
-    
+
     var displayRating: Double {
         stars ?? rating ?? 0
     }

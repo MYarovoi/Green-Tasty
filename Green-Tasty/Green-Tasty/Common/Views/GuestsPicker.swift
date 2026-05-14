@@ -24,6 +24,7 @@ struct GuestsPicker: View {
 }
 
 // MARK: - Private UI components
+
 private extension GuestsPicker {
     private var buttonSection: some View {
         HStack(spacing: UI.GuestsPicker.spacing) {
@@ -77,6 +78,6 @@ private extension GuestsPicker {
     GuestsPicker(
         viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(),
                                         coordinator: AppCoordinator()),
-                                        fieldConfig: .checkTable
+        fieldConfig: .checkTable
     )
 }

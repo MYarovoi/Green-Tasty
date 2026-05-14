@@ -19,6 +19,7 @@ struct DropdownDateMenu: View {
 }
 
 // MARK: - Private UI components
+
 private extension DropdownDateMenu {
     private var screen: some View {
         button
@@ -80,7 +81,7 @@ private extension DropdownDateMenu {
                        selection: $viewModel.selectedDate,
                        in: Calendar.current.startOfDay(for: Date())...,
                        displayedComponents: .date)
-            .datePickerStyle(.graphical)
+                .datePickerStyle(.graphical)
         }
         .background(Color("NeutralNeutral 0"))
         .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))

@@ -29,22 +29,23 @@ final class CheckTablesViewModel {
         let closeTime = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: startOfDay)!
 
         if calendar.isDateInToday(selectedDate) {
-            return max(Date(), openTime)...closeTime
+            return max(Date(), openTime) ... closeTime
         } else {
-            return openTime...closeTime
+            return openTime ... closeTime
         }
     }
 
     var selectedRestaurant: Location?
     var pendingRestaurant: Location?
 
-    var selectedDate: Date = Date()
+    var selectedDate: Date = .init()
     var dateString: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         formatter.timeZone = TimeZone.current
         return formatter.string(from: selectedDate)
     }
+
     var hasSelectedDate = false
 
     private let slotInputFormatter: DateFormatter = {
@@ -60,22 +61,26 @@ final class CheckTablesViewModel {
         return formatter
     }()
 
-    var selectedTime: Date = Date()
-    var timeString: String { slotInputFormatter.string(from: selectedTime) }
+    var selectedTime: Date = .init()
+    var timeString: String {
+        slotInputFormatter.string(from: selectedTime)
+    }
 
     var hasSelectedTime = false
-    
-    var selectedTimeTo: Date = Date()
-    var timeToString: String { slotInputFormatter.string(from: selectedTimeTo) }
-    
+
+    var selectedTimeTo: Date = .init()
+    var timeToString: String {
+        slotInputFormatter.string(from: selectedTimeTo)
+    }
+
     var maximumTimeTo: Date {
         selectedTime.addingTimeInterval(4 * 60 * 60)
     }
-    
+
     var availableTimeToRange: ClosedRange<Date> {
         let minTimeTo = selectedTime.addingTimeInterval(30 * 60)
         let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60)
-        return minTimeTo...maxTimeTo
+        return minTimeTo ... maxTimeTo
     }
 
     var guestCount: Int = 1
@@ -121,19 +126,19 @@ final class CheckTablesViewModel {
             timeTo: timeTo
         )
     }
-    
+
     func validateTimeTo(_ timeTo: Date) -> Bool {
         let minTimeTo = selectedTime.addingTimeInterval(30 * 60)
         let maxTimeTo = selectedTime.addingTimeInterval(4 * 60 * 60)
         return timeTo >= minTimeTo && timeTo <= maxTimeTo
     }
-    
+
     func updateSelectedTime(_ newTime: Date) {
         selectedTime = newTime
-        
+
         let minTimeTo = newTime.addingTimeInterval(30 * 60)
         let maxTimeTo = newTime.addingTimeInterval(4 * 60 * 60)
-        
+
         if selectedTimeTo < minTimeTo {
             selectedTimeTo = newTime.addingTimeInterval(90 * 60)
         } else if selectedTimeTo > maxTimeTo {
@@ -158,11 +163,11 @@ final class CheckTablesViewModel {
                 return TimeSlot(startTime: start, endTime: endDate.toString)
             }
     }
-    
+
     func isTableExpanded(_ table: TableAvailability) -> Bool {
         expandedTables.contains(table)
     }
-    
+
     func toggleTableExpansion(_ table: TableAvailability) {
         if expandedTables.contains(table) {
             expandedTables.remove(table)
@@ -183,11 +188,11 @@ extension CheckTablesViewModel: GuestsPickerProtocol {
     }
 
     func incrementGuestCount() {
-        self.guestCount += 1
+        guestCount += 1
     }
 
     func decrementGuestCount() {
-        guard self.guestCount > 1 else { return }
-        self.guestCount -= 1
+        guard guestCount > 1 else { return }
+        guestCount -= 1
     }
 }

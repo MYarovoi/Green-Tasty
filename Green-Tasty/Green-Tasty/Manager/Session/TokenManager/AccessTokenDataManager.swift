@@ -22,7 +22,8 @@ final class AccessTokenManager: AccessTokenDataManager {
 
     func getAuthorizationData() -> StoredToken? {
         guard let accessToken = KeychainManager.shared.get(forKey: accessTokenKey, service: Self.service),
-              let refreshToken = KeychainManager.shared.get(forKey: refreshTokenKey, service: Self.service) else {
+              let refreshToken = KeychainManager.shared.get(forKey: refreshTokenKey, service: Self.service)
+        else {
             return nil
         }
         return StoredToken(accessToken: accessToken, refreshToken: refreshToken)
@@ -69,5 +70,60 @@ final class AccessTokenManager: AccessTokenDataManager {
         KeychainManager.shared.save(resolvedRefreshToken, forKey: refreshTokenKey, service: Self.service)
 
         return StoredToken(accessToken: accessToken, refreshToken: resolvedRefreshToken)
+    }
+
+    private func saveToken(_ token: String, forKey key: String) {
+        guard let data = token.data(using: .utf8) else { return }
+
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: key,
+            kSecValueData as String: data,
+        ]
+
+        SecItemDelete(query as CFDictionary)
+
+        let status = SecItemAdd(query as CFDictionary, nil)
+
+        if status != errSecSuccess {
+            print("Error saving token to Keychain: \(status)")
+        }
+    }
+
+    private func getToken(forKey key: String) -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: key,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+
+        guard status == errSecSuccess,
+              let data = result as? Data,
+              let token = String(data: data, encoding: .utf8)
+        else {
+            return nil
+        }
+
+        return token
+    }
+
+    private func deleteToken(forKey key: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: key,
+        ]
+
+        let status = SecItemDelete(query as CFDictionary)
+
+        if status != errSecSuccess, status != errSecItemNotFound {
+            print("Error deleting token from Keychain: \(status)")
+        }
     }
 }

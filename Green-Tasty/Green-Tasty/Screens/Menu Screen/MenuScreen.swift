@@ -46,7 +46,6 @@ struct MenuScreen: View {
 }
 
 private extension MenuScreen {
-    @ViewBuilder
     private var header: some View {
         VStack {
             VStack(spacing: UI.Menu.spacing) {
@@ -85,12 +84,12 @@ private extension MenuScreen {
             MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, redirectToDishAction: { dish in
                 guard let dishId = dish.id,
                       let locId = dish.locationId else { return }
-                
+
                 print("dID: \(dishId), lID: \(locId)")
-                
+
                 viewModel.presentDishInfoScreen(locationId: locId, dishId: dishId)
             })
-                .padding(.bottom)
+            .padding(.bottom)
         }
         .task {
             await viewModel.fetchDishes()

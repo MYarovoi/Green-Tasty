@@ -50,11 +50,11 @@ final class LoginViewModel {
     func dismissRegistrationSuccessBanner() {
         showsRegistrationSuccessBanner = false
     }
-    
+
     func dismissPasswordResetSuccessBanner() {
         showsPasswordResetSuccessBanner = false
     }
-    
+
     func dismissEmailChangeSuccessBanner() {
         showsEmailChangeSuccessBanner = false
     }
@@ -79,7 +79,7 @@ final class LoginViewModel {
 
     var isFormValid: Bool {
         validator.validate(text: email, for: .email) == nil &&
-        validator.validate(text: password, for: .password) == nil
+            validator.validate(text: password, for: .password) == nil
     }
 
     func signInTapped() {
@@ -134,7 +134,7 @@ final class LoginViewModel {
     func createAccountTapped() {
         authCoordinator.push(.registration)
     }
-    
+
     func forgotPasswordTapped() {
         authCoordinator.push(.forgotPassword)
     }

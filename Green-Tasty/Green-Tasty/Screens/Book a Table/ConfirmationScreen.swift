@@ -19,6 +19,7 @@ struct ConfirmationScreen: View {
 }
 
 // MARK: - Private UI components
+
 private extension ConfirmationScreen {
     private var screen: some View {
         VStack {
@@ -30,12 +31,12 @@ private extension ConfirmationScreen {
         }
         .alert(item: $viewModel.alert) { alert in
             Alert(
-                    title: Text(alert.title),
-                    message: Text(alert.message),
-                    dismissButton: .default(Text("OK")) {
-                        alert.onConfirm()
-                    }
-                )
+                title: Text(alert.title),
+                message: Text(alert.message),
+                dismissButton: .default(Text("OK")) {
+                    alert.onConfirm()
+                }
+            )
         }
         .padding()
         .background(Color("NeutralNeutral 100"))
@@ -106,7 +107,7 @@ private extension ConfirmationScreen {
                                                   feedbackSecretCode: nil,
                                                   serviceFeedbackId: nil,
                                                   cuisineFeedbackId: nil)
-                
+
                 viewModel.editTapped(for: reservation)
             }
 
@@ -123,7 +124,7 @@ private extension ConfirmationScreen {
     let tm = AccessTokenManager()
     let um = UserManager()
     let coordinator = AppCoordinator()
-    
+
     ConfirmationScreen(
         viewModel: BookTableViewModel(
             bookingManager: LiveBookingManager(sessionManager: SessionManager(tokenManager: tm, userManager: um)),

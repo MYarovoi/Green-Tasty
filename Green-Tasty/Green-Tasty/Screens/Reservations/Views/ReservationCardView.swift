@@ -104,7 +104,6 @@ private extension ReservationCardView {
         }
     }
 
-    @ViewBuilder
     private var actionButtons: some View {
         VStack(spacing: UI.buttonsSpacing) {
             if reservation.shouldShowEditButton {

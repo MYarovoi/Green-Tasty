@@ -76,7 +76,7 @@ struct AuthNotificationBanner: View {
         .overlay(
             RoundedRectangle(cornerRadius: UI.cornerRadius)
                 .stroke(borderColor, lineWidth: LayoutConstants.buttonBorderLineWidth)
-            )
+        )
         .cornerRadius(UI.cornerRadius)
     }
 }

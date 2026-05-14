@@ -15,77 +15,76 @@ protocol KeychainManagerProtocol {
 }
 
 final class MockKeychainManager: KeychainManagerProtocol {
-    func save(_ value: String, forKey key: String, service: String) {
+    func save(_: String, forKey _: String, service _: String) {
         print("DEBUG: Saving to Keychain")
     }
-    
-    func get(forKey key: String, service: String) -> String? {
+
+    func get(forKey _: String, service _: String) -> String? {
         print("DEBUG: Getting from Keychain")
         return nil
     }
-    
-    func delete(forKey key: String, service: String) {
+
+    func delete(forKey _: String, service _: String) {
         print("DEBUG: Deleting from Keychain")
     }
 }
 
 final class KeychainManager: KeychainManagerProtocol {
-    
     static let shared = KeychainManager()
-    
+
     private init() {}
-    
+
     func save(_ value: String, forKey key: String, service: String) {
         guard let data = value.data(using: .utf8) else { return }
-        
+
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: key,
-            kSecValueData as String: data
+            kSecValueData as String: data,
         ]
-        
+
         SecItemDelete(query as CFDictionary)
-        
+
         let status = SecItemAdd(query as CFDictionary, nil)
-        
+
         if status != errSecSuccess {
             print("Error saving value to Keychain: \(status)")
         }
-
     }
-    
+
     func get(forKey key: String, service: String) -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: key,
             kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
+            kSecMatchLimit as String: kSecMatchLimitOne,
         ]
-        
+
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        
+
         guard status == errSecSuccess,
               let data = result as? Data,
-              let value = String(data: data, encoding: .utf8) else {
+              let value = String(data: data, encoding: .utf8)
+        else {
             return nil
         }
-        
+
         return value
     }
-    
+
     func delete(forKey key: String, service: String) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: key
+            kSecAttrAccount as String: key,
         ]
-        
+
         let status = SecItemDelete(query as CFDictionary)
-        
-        if status != errSecSuccess && status != errSecItemNotFound {
+
+        if status != errSecSuccess, status != errSecItemNotFound {
             print("Error deleting value from Keychain: \(status)")
         }
     }

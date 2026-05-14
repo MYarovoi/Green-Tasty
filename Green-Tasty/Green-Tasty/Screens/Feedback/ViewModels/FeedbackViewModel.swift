@@ -19,7 +19,7 @@ final class FeedbackViewModel {
     let locationId: String?
     var serviceFeedbackId: String?
     var cuisineFeedbackId: String?
-    
+
     var selectedTab: CommentSelection = .service
 
     var serviceRating: Int = 0
@@ -64,7 +64,7 @@ final class FeedbackViewModel {
 
         do {
             let feedbacks = try await feedbackManager.getFeedbacks(reservationId: reservationId)
-                        
+
             if let serviceFeedback = feedbacks.first(where: { $0.type == CommentSelection.service.rawValue }) {
                 serviceFeedbackId = serviceFeedback.id
                 serviceRating = serviceFeedback.rate
@@ -76,7 +76,7 @@ final class FeedbackViewModel {
                 cuisineRating = cuisineFeedback.rate
                 cuisineComment = cuisineFeedback.comment ?? ""
             }
-            
+
         } catch {
             errorMessage = "Failed to load feedbacks."
             print("DEBUG: Failed to load feedbacks: \(error)")

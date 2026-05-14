@@ -34,7 +34,7 @@ struct VerificationCodeView: View {
             codeField
             resendSection
             continueButton
-            
+
             if viewModel.showsFooter {
                 footer
             }

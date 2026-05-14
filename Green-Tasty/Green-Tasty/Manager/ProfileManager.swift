@@ -28,7 +28,7 @@ enum ProfileError: LocalizedError {
             return "Your session has expired. Please sign in again."
         case .invalidImageType:
             return "Only JPEG and PNG images are supported."
-        case .serverMessage(let message):
+        case let .serverMessage(message):
             return message
         case .invalidResponse:
             return "Something went wrong. Please try again later."
@@ -64,12 +64,12 @@ final class MockProfileManager: ProfileManagerProtocol {
         _ = request
         _ = accessToken
     }
-    
+
     func changeEmail(request: ChangeEmailRequest, accessToken: String) async throws {
         _ = request
         _ = accessToken
     }
-    
+
     func confirmEmail(request: ConfirmProfileEmailRequest, accessToken: String) async throws {
         _ = request
         _ = accessToken
@@ -101,7 +101,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         let (data, response) = try await performFetchProfileRequest(accessToken: accessToken)
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -122,7 +123,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         )
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -148,7 +150,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         )
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -166,56 +169,58 @@ final class LiveProfileManager: ProfileManagerProtocol {
 
         try handleEmptyResponse(data: data, response: response, requestName: "CHANGE PASSWORD")
     }
-    
+
     func changeEmail(request: ChangeEmailRequest, accessToken: String) async throws {
         let (data, response) = try await performChangeEmailRequest(
             request: request,
             accessToken: accessToken
         )
-        
+
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
-            
+
             guard let newAccessToken = sessionManager.token?.accessToken else {
                 throw ProfileError.unauthorized
             }
-            
+
             let (newData, newResponse) = try await performChangeEmailRequest(
                 request: request,
                 accessToken: newAccessToken
             )
-            
+
             try handleEmptyResponse(data: newData, response: newResponse, requestName: "CHANGE EMAIL")
             return
         }
-        
+
         try handleEmptyResponse(data: data, response: response, requestName: "CHANGE EMAIL")
     }
-    
+
     func confirmEmail(request: ConfirmProfileEmailRequest, accessToken: String) async throws {
         let (data, response) = try await performConfirmEmailRequest(
             request: request,
             accessToken: accessToken
         )
-        
+
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
-            
+
             guard let newAccessToken = sessionManager.token?.accessToken else {
                 throw ProfileError.unauthorized
             }
-            
+
             let (newData, newResponse) = try await performConfirmEmailRequest(
                 request: request,
                 accessToken: newAccessToken
             )
-            
+
             try handleEmptyResponse(data: newData, response: newResponse, requestName: "CONFIRM EMAIL")
             return
         }
-        
+
         try handleEmptyResponse(data: data, response: response, requestName: "CONFIRM EMAIL")
     }
 
@@ -231,7 +236,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         )
 
         if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode == 401 {
+           httpResponse.statusCode == 401
+        {
             try await sessionManager.refreshToken()
 
             guard let newAccessToken = sessionManager.token?.accessToken else {
@@ -292,36 +298,36 @@ final class LiveProfileManager: ProfileManagerProtocol {
 
         return try await URLSession.shared.data(for: urlRequest)
     }
-    
+
     private func performChangeEmailRequest(
         request: ChangeEmailRequest,
         accessToken: String
     ) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile/change-email")
-        
+
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         urlRequest.httpBody = try encoder.encode(request)
-        
+
         return try await URLSession.shared.data(for: urlRequest)
     }
-    
+
     private func performConfirmEmailRequest(
         request: ConfirmProfileEmailRequest,
         accessToken: String
     ) async throws -> (Data, URLResponse) {
         let url = try makeURL(path: "/profile/confirm-email")
-        
+
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         urlRequest.httpBody = try encoder.encode(request)
-        
+
         return try await URLSession.shared.data(for: urlRequest)
     }
 
@@ -347,7 +353,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
 
         return try await URLSession.shared.data(for: urlRequest)
     }
-    
+
     private func makeMultipartBody(
         data: Data,
         boundary: String,
@@ -400,7 +406,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
         print("\(requestName) RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             return
         case 401:
             throw ProfileError.unauthorized
@@ -413,7 +419,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
         let httpResponse = try validatedHTTPResponse(response)
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             if data.isEmpty {
                 return UploadPhotoResponse(message: nil, photoUrl: nil)
             }
@@ -437,7 +443,7 @@ final class LiveProfileManager: ProfileManagerProtocol {
         print("FETCH PROFILE STATUS:", httpResponse.statusCode)
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             do {
                 return try decoder.decode(ProfileResponse.self, from: data)
             } catch {
@@ -464,15 +470,15 @@ final class LiveProfileManager: ProfileManagerProtocol {
             let messages = [
                 errorResponse.message,
                 errorResponse.error,
-                errorResponse.details
+                errorResponse.details,
             ]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            
+
             let fieldErrors = errorResponse.errors?.values
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty } ?? []
-            
+
             let allMessages = messages + fieldErrors
 
             if !allMessages.isEmpty {
@@ -481,7 +487,8 @@ final class LiveProfileManager: ProfileManagerProtocol {
         }
 
         if let rawResponse = String(data: data, encoding: .utf8),
-           !rawResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+           !rawResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
             return .serverMessage(rawResponse)
         }
 

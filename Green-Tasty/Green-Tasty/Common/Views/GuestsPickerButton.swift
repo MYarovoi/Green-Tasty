@@ -33,5 +33,5 @@ struct GuestsPickerButton: View {
 
 #Preview {
     GuestsPickerButton(image: "plus",
-                       action: { })
+                       action: {})
 }

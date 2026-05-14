@@ -29,7 +29,7 @@ private extension LocationCell {
                 ProgressView()
                     .frame(height: UI.LocationCell.imageSize)
 
-            case .success(let image):
+            case let .success(image):
                 image
                     .resizable()
                     .scaledToFill()
@@ -44,7 +44,6 @@ private extension LocationCell {
                 EmptyView()
             }
         }
-
     }
 
     private var locationView: some View {
