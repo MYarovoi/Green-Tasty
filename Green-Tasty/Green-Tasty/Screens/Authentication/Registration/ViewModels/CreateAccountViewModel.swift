@@ -140,6 +140,7 @@ final class CreateAccountViewModel {
         
         do {
             _ = try await authManager.signUp(request: request)
+            
             authCoordinator.push(
                 .verificationCode(
                     context: VerificationContext(email: email)
@@ -179,4 +180,25 @@ final class CreateAccountViewModel {
             return nil
         }
     }
+//    private func executeCaptcha() async -> String? {
+//            do {
+//                guard let siteKey = KeychainManager.shared.get(forKey: Self.recaptchaKey, service: AccessTokenManager.service) else {
+//                    print("Failed to get reCAPTCHA site key from keychain")
+//                    return nil
+//                }
+//                
+//                let client = try await Recaptcha.fetchClient(withSiteKey: siteKey)
+//                let token = try await client.execute(withAction: RecaptchaAction.signup)
+//                
+//                print("DEBUG: Generated new reCAPTCHA token")
+//                return token
+//                
+//            } catch let error as RecaptchaError {
+//                print("reCAPTCHA error: \(error.errorMessage)")
+//                return nil
+//            } catch {
+//                print("Unexpected error during captcha execution: \(error)")
+//                return nil
+//            }
+//        }
 }

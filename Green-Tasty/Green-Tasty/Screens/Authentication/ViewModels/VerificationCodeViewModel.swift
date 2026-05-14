@@ -67,7 +67,7 @@ final class VerificationCodeViewModel {
     }
 
     var descriptionText: String {
-        "The verification code has been sent to your email to {\(email)}."
+        "The verification code has been sent to your email to \(email)."
     }
 
     var showsFooter: Bool {
