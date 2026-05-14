@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import SwiftUI
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
@@ -110,11 +110,11 @@ final class CreateAccountViewModel {
 
     var isFormValid: Bool {
         validator.validate(text: firstName, for: .firstName) == nil &&
-        validator.validate(text: lastName, for: .lastName) == nil &&
-        validator.validate(text: email, for: .email) == nil &&
-        validator.validate(text: confirmPassword, for: .confirmPassword(password: password)) == nil &&
-        validator.isPasswordValid(password) &&
-        !securityText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            validator.validate(text: lastName, for: .lastName) == nil &&
+            validator.validate(text: email, for: .email) == nil &&
+            validator.validate(text: confirmPassword, for: .confirmPassword(password: password)) == nil &&
+            validator.isPasswordValid(password) &&
+            !securityText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     func createAccountTapped() {
@@ -191,7 +191,7 @@ final class CreateAccountViewModel {
 
     private static func generateCaptcha(length: Int = 6) -> String {
         let characters = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789")
-        return String((0..<length).compactMap { _ in characters.randomElement() })
+        return String((0 ..< length).compactMap { _ in characters.randomElement() })
     }
 
     func loginTapped() {

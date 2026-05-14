@@ -26,7 +26,7 @@ struct MostPopularDishes: View {
 
     private let columns = [
         GridItem(.flexible(), spacing: 3),
-        GridItem(.flexible(), spacing: 3)
+        GridItem(.flexible(), spacing: 3),
     ]
 
     init(
@@ -37,12 +37,12 @@ struct MostPopularDishes: View {
         headerType: HeaderType,
         redirectToDishAction: @escaping (Dish) -> Void
     ) {
-        self._sortCriteria = sortCriteria
-        self._selectedCourse = selectedCourse
+        _sortCriteria = sortCriteria
+        _selectedCourse = selectedCourse
         self.redirectToDishAction = redirectToDishAction
         self.dishes = dishes
         self.headerType = headerType
-        self._isLoadingDishes = isLoadingDishes
+        _isLoadingDishes = isLoadingDishes
     }
 
     var body: some View {
@@ -169,7 +169,7 @@ private extension MostPopularDishes {
                 dietaryPreference: nil,
                 weight: "400g",
                 imageUrl: "https://example.com/carbonara.jpg"
-            )
+            ),
         ],
         headerType: .location,
         redirectToDishAction: { _ in }

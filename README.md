@@ -46,7 +46,7 @@ Green & Tasty is an educational project designed to demonstrate modern approache
 ## 📋 Requirements
 
 - **iOS 26.0+**
-- **Xcode 17.0+**
+- **Xcode 26.0+**
 - **Swift 6.0+**
 
 ## 🚀 Installation & Setup
@@ -56,9 +56,10 @@ https://git.epam.com/epm-edai/project-runs/run-21/team-2/mobile/ios/green-tasty/
 git clone https://git.epam.com/epm-edai/project-runs/run-21/team-2/mobile/ios/green-tasty/-/tree/develop?ref_type=heads
 cd Green-Tasty
 
-2. Open the project in Xcode:
-3. Select target device or simulator
-4. Press `Cmd + R` to run the application
+2. Opet terminal and use "$ brew install swiftformat" comand. In case of any questions with Swiftfirmat please folow https://github.com/nicklockwood/swiftformat#command-line-tool
+3. Open the project in Xcode:
+4. Select target device or simulator
+5. Press `Cmd + R` to run the application
 
 > **Note:** The app requires connection to the VPN. Make sure the VPN is accessible.
 

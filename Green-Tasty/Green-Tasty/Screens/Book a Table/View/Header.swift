@@ -30,5 +30,5 @@ struct Header: View {
 }
 
 #Preview {
-    Header(title: "Make a Reservation", action: { })
+    Header(title: "Make a Reservation", action: {})
 }

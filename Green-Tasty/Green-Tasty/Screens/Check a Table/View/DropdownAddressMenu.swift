@@ -1,5 +1,5 @@
 //
-//  DropdownView.swift
+//  DropdownAddressMenu.swift
 //  Green-Tasty
 //
 //  Created by Mykyta Yarovoi on 10.03.2026.
@@ -20,6 +20,7 @@ struct DropdownAddressMenu: View {
 }
 
 // MARK: - Private UI components
+
 private extension DropdownAddressMenu {
     private var screen: some View {
         button
@@ -69,7 +70,7 @@ private extension DropdownAddressMenu {
         VStack(spacing: 0) {
             if viewModel.restaurants.isEmpty {
                 VStack {
-                    ForEach(0..<5, id: \.self) { _ in
+                    ForEach(0 ..< 5, id: \.self) { _ in
                         Rectangle()
                             .frame(height: UI.DropdownAddressMenu.frameHeight)
                             .skeleton(isLoading: true)
@@ -82,7 +83,7 @@ private extension DropdownAddressMenu {
                     Button {
                         selectedOption = restaurant.address
                         viewModel.pendingRestaurant = restaurant
-                        
+
                         viewModel.isExpandedAddressMenu = false
                     } label: {
                         HStack {
@@ -90,7 +91,7 @@ private extension DropdownAddressMenu {
                                 .foregroundStyle(Color("NeutralNeutral 900"))
                                 .font(.custom("Poppins-Light", size: UI.fontSize))
                                 .padding(.horizontal)
-                            
+
                             Spacer()
                         }
                         .frame(height: UI.DropdownAddressMenu.frameHeight)

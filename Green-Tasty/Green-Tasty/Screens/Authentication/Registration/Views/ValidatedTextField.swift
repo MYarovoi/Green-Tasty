@@ -36,7 +36,8 @@ struct ValidatedTextField: View {
                     RoundedRectangle(cornerRadius: UI.cornerRadius)
                         .stroke(
                             errorText == nil ? Color("NeutralNeutral 200") : Color("Red400"),
-                            lineWidth: LayoutConstants.buttonBorderLineWidth)
+                            lineWidth: LayoutConstants.buttonBorderLineWidth
+                        )
                 )
                 .cornerRadius(UI.cornerRadius)
                 .skeleton(isLoading: isLoading)

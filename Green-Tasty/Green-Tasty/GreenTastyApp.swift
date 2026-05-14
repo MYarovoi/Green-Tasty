@@ -1,5 +1,5 @@
 //
-//  Green_TastyApp.swift
+//  GreenTastyApp.swift
 //  Green-Tasty
 //
 //  Created by Mykyta Yarovoi on 10.03.2026.

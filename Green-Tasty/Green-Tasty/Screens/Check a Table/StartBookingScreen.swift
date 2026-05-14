@@ -19,6 +19,7 @@ struct StartBookingScreen: View {
 }
 
 // MARK: - Private UI components
+
 private extension StartBookingScreen {
     private var screen: some View {
         ScrollView {
@@ -55,7 +56,7 @@ private extension StartBookingScreen {
             DropdownDateMenu(viewModel: viewModel)
                 .zIndex(2)
             DropdownTimeMenu(viewModel: viewModel)
-            .zIndex(1)
+                .zIndex(1)
             GuestsPicker(viewModel: viewModel, fieldConfig: .checkTable)
 
             ConfirmationButton(title: "Find a Table") {

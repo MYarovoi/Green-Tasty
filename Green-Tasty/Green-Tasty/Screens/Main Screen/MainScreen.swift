@@ -18,7 +18,6 @@ struct MainScreen: View {
 }
 
 private extension MainScreen {
-    @ViewBuilder
     private var info: some View {
         VStack(spacing: 0) {
             VStack(spacing: UI.MainScreen.smollSpacing) {
@@ -58,7 +57,7 @@ private extension MainScreen {
                 MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .mainPage, redirectToDishAction: { dish in
                     guard let dishId = dish.id,
                           let locId = dish.locationId else { return }
-                    
+
                     self.viewModel.presentDishInfoScreen(locationId: locId, dishId: dishId)
                 })
                 LocationsView(viewModel: viewModel, isLoadingLocations: $viewModel.isLoadingLocations)
@@ -68,7 +67,7 @@ private extension MainScreen {
         .background(Color("NeutralNeutral 900"))
         .navigationBarBackButtonHidden(true)
         .task {
-                await viewModel.fetchData()
+            await viewModel.fetchData()
         }
     }
 }

@@ -9,12 +9,12 @@ import SwiftUI
 
 struct AnimatedMask: AnimatableModifier {
     var phase: CGFloat
-    
+
     var animatableData: CGFloat {
         get { phase }
         set { phase = newValue }
     }
-    
+
     func body(content: Content) -> some View {
         content
             .mask(

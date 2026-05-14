@@ -64,6 +64,6 @@ extension ReservationItem {
             feedbackSecretCode: nil,
             serviceFeedbackId: nil,
             cuisineFeedbackId: nil
-        )
+        ),
     ]
 }

@@ -11,5 +11,5 @@ struct AppAlert: Identifiable {
     let id = UUID()
     let title: String
     let message: String
-    let onConfirm: (() -> Void)
+    let onConfirm: () -> Void
 }

@@ -69,7 +69,6 @@ struct PasswordField: View {
                 } label: {
                     Image(systemName: isSecure ? "eye.slash" : "eye")
                         .foregroundColor(.black)
-
                 }
             }
             .padding(.horizontal, UI.horizontalPadding)
@@ -79,7 +78,8 @@ struct PasswordField: View {
                 RoundedRectangle(cornerRadius: UI.cornerRadius)
                     .stroke(
                         isError ? Color("Red400") : Color("NeutralNeutral 200"),
-                        lineWidth: LayoutConstants.buttonBorderLineWidth)
+                        lineWidth: LayoutConstants.buttonBorderLineWidth
+                    )
             )
             .cornerRadius(UI.cornerRadius)
 
@@ -191,7 +191,7 @@ private struct PasswordFieldDefaultPreview: View {
                 PasswordRule(title: "At least one lowercase letter required", isValid: false),
                 PasswordRule(title: "At least one number required", isValid: false),
                 PasswordRule(title: "At least one special character required", isValid: false),
-                PasswordRule(title: "Password must be 8-16 characters long", isValid: false)
+                PasswordRule(title: "Password must be 8-16 characters long", isValid: false),
             ],
             showValidation: false,
             showsErrorBullet: true,
@@ -219,7 +219,7 @@ private struct PasswordFieldValidationPreview: View {
                 PasswordRule(title: "At least one lowercase letter required", isValid: true),
                 PasswordRule(title: "At least one number required", isValid: true),
                 PasswordRule(title: "At least one special character required", isValid: true),
-                PasswordRule(title: "Password must be 8-16 characters long", isValid: false)
+                PasswordRule(title: "Password must be 8-16 characters long", isValid: false),
             ],
             showValidation: true,
             showsErrorBullet: true,

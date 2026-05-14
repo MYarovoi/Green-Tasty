@@ -22,7 +22,8 @@ final class AccessTokenManager: AccessTokenDataManager {
 
     func getAuthorizationData() -> StoredToken? {
         guard let accessToken = getToken(forKey: accessTokenKey),
-              let refreshToken = getToken(forKey: refreshTokenKey) else {
+              let refreshToken = getToken(forKey: refreshTokenKey)
+        else {
             return nil
         }
         return StoredToken(accessToken: accessToken, refreshToken: refreshToken)
@@ -30,11 +31,10 @@ final class AccessTokenManager: AccessTokenDataManager {
 
     func setAuthorizationData(_ authorizationData: StoredToken) {
         let accessToken = authorizationData.accessToken
-            saveToken(accessToken, forKey: accessTokenKey)
+        saveToken(accessToken, forKey: accessTokenKey)
 
         let refreshToken = authorizationData.refreshToken
-            saveToken(refreshToken, forKey: refreshTokenKey)
-
+        saveToken(refreshToken, forKey: refreshTokenKey)
     }
 
     func removeAccessToken() {
@@ -79,7 +79,7 @@ final class AccessTokenManager: AccessTokenDataManager {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: key,
-            kSecValueData as String: data
+            kSecValueData as String: data,
         ]
 
         SecItemDelete(query as CFDictionary)
@@ -97,7 +97,7 @@ final class AccessTokenManager: AccessTokenDataManager {
             kSecAttrService as String: service,
             kSecAttrAccount as String: key,
             kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
+            kSecMatchLimit as String: kSecMatchLimitOne,
         ]
 
         var result: AnyObject?
@@ -105,7 +105,8 @@ final class AccessTokenManager: AccessTokenDataManager {
 
         guard status == errSecSuccess,
               let data = result as? Data,
-              let token = String(data: data, encoding: .utf8) else {
+              let token = String(data: data, encoding: .utf8)
+        else {
             return nil
         }
 
@@ -116,12 +117,12 @@ final class AccessTokenManager: AccessTokenDataManager {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: key
+            kSecAttrAccount as String: key,
         ]
 
         let status = SecItemDelete(query as CFDictionary)
 
-        if status != errSecSuccess && status != errSecItemNotFound {
+        if status != errSecSuccess, status != errSecItemNotFound {
             print("Error deleting token from Keychain: \(status)")
         }
     }

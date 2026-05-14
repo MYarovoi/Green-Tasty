@@ -53,7 +53,7 @@ struct TimeSlotCell: View {
             let endDate = date.addingTimeInterval(90 * 60)
             return endDate.toString
         }
-        
+
         let parameters = viewModel.makeReservationParameters(for: table, timeFrom: startTime, timeTo: timeTo)
         let reservationRoute = AppRoute.reservationForm(reservationParameters: parameters)
         viewModel.coordinator.presentSheet(reservationRoute)

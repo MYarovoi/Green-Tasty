@@ -25,7 +25,7 @@ private extension DishCell {
                 ProgressView()
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
 
-            case .success(let image):
+            case let .success(image):
                 image
                     .resizable()
                     .scaledToFill()

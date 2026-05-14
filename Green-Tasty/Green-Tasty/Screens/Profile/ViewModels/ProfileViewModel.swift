@@ -5,8 +5,8 @@
 //  Created by Sofiia Shalamai on 01.04.2026.
 //
 
-import SwiftUI
 import PhotosUI
+import SwiftUI
 import UniformTypeIdentifiers
 
 @MainActor
@@ -15,7 +15,7 @@ final class ProfileViewModel {
     var firstName: String
     var lastName: String
     var email: String
-    
+
     var newEmail = ""
     var verificationCode = ""
     var isEmailCodeSent = false
@@ -64,17 +64,17 @@ final class ProfileViewModel {
         sessionManager: SessionManager,
         authCoordinator: AuthCoordinator,
         validator: ProfileValidationProviding,
-        profileManager: ProfileManagerProtocol,
+        profileManager: ProfileManagerProtocol
     ) {
         self.sessionManager = sessionManager
         self.authCoordinator = authCoordinator
         self.validator = validator
         self.profileManager = profileManager
-        self.firstName = ""
-        self.lastName = ""
-        self.savedFirstName = ""
-        self.savedLastName = ""
-        self.email = ""
+        firstName = ""
+        lastName = ""
+        savedFirstName = ""
+        savedLastName = ""
+        email = ""
     }
 
     var fullName: String {
@@ -90,7 +90,7 @@ final class ProfileViewModel {
         guard showProfileValidation || !lastName.isEmpty else { return nil }
         return validator.validateName(lastName, fieldName: "Last name")
     }
-    
+
     var newEmailError: String? {
         guard showEmailValidation || !newEmail.isEmpty else { return nil }
 
@@ -169,7 +169,8 @@ final class ProfileViewModel {
         passwordErrorMessage = nil
 
         guard let data = try? await item.loadTransferable(type: Data.self),
-              let contentType = resolvedContentType(from: item) else {
+              let contentType = resolvedContentType(from: item)
+        else {
             photoErrorMessage = "Failed to load image. Please try another one."
             return
         }
@@ -225,7 +226,7 @@ final class ProfileViewModel {
             await changePassword()
         }
     }
-    
+
     func sendEmailCodeTapped() {
         showEmailValidation = true
         emailErrorMessage = nil
@@ -294,7 +295,8 @@ final class ProfileViewModel {
     private func loadProfile() async {
         isLoading = true
         guard let accessToken = sessionManager.token?.accessToken,
-              !accessToken.isEmpty else {
+              !accessToken.isEmpty
+        else {
             return
         }
 
@@ -316,7 +318,7 @@ final class ProfileViewModel {
             }
 
             uploadedPhotoURL = resolvedPhotoURL
-            
+
             isLoading = false
         } catch {
             print("LOAD PROFILE ERROR:", error.localizedDescription)
@@ -326,7 +328,8 @@ final class ProfileViewModel {
     private func updateProfile() async {
         isLoading = true
         guard let accessToken = sessionManager.token?.accessToken,
-              !accessToken.isEmpty else {
+              !accessToken.isEmpty
+        else {
             profileErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }
@@ -358,7 +361,8 @@ final class ProfileViewModel {
 
     private func changePassword() async {
         guard let accessToken = sessionManager.token?.accessToken,
-              !accessToken.isEmpty else {
+              !accessToken.isEmpty
+        else {
             passwordErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }
@@ -390,10 +394,11 @@ final class ProfileViewModel {
             passwordErrorMessage = error.localizedDescription
         }
     }
-    
+
     private func sendEmailCode() async {
         guard let accessToken = sessionManager.token?.accessToken,
-              !accessToken.isEmpty else {
+              !accessToken.isEmpty
+        else {
             emailErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }
@@ -422,7 +427,8 @@ final class ProfileViewModel {
 
     private func confirmEmailChange() async {
         guard let accessToken = sessionManager.token?.accessToken,
-              !accessToken.isEmpty else {
+              !accessToken.isEmpty
+        else {
             emailErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }
@@ -451,7 +457,8 @@ final class ProfileViewModel {
 
     private func uploadPhoto(data: Data, contentType: String) async {
         guard let accessToken = sessionManager.token?.accessToken,
-              !accessToken.isEmpty else {
+              !accessToken.isEmpty
+        else {
             photoErrorMessage = ProfileError.unauthorized.errorDescription
             return
         }

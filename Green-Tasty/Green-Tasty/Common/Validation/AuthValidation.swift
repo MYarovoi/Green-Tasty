@@ -36,17 +36,14 @@ enum AuthValidationError: LocalizedError, Equatable {
             return "Invalid email address. Please ensure it follows the format: username@domain.com"
         case .emptyPassword:
             return "Password is required. Please enter your password to continue."
-
         case .emptyFirstName:
             return "First name is required. Please enter your first name to continue."
         case .invalidFirstName:
             return "First name must be up to 50 characters. Only Latin letters, hyphens, and apostrophes are allowed."
-
         case .emptyLastName:
             return "Last name is required. Please enter your last name to continue."
         case .invalidLastName:
             return "Last name must be up to 50 characters. Only Latin letters, hyphens, and apostrophes are allowed."
-
         case .emptyConfirmPassword:
             return "Confirm password is required."
         case .passwordsDoNotMatch:
@@ -63,7 +60,9 @@ protocol AuthValidationProviding {
 }
 
 extension AuthValidationProviding {
-    func passwordRules(for password: String) -> [PasswordRule] { [] }
+    func passwordRules(for _: String) -> [PasswordRule] {
+        []
+    }
 
     func isPasswordValid(_ password: String) -> Bool {
         passwordRules(for: password).allSatisfy(\.isValid)
@@ -73,9 +72,9 @@ extension AuthValidationProviding {
         let score = passwordRules(for: password).filter(\.isValid).count
 
         switch score {
-        case 0...2:
+        case 0 ... 2:
             return "Weak"
-        case 3...4:
+        case 3 ... 4:
             return "Medium"
         default:
             return "Strong"

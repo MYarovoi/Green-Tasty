@@ -5,15 +5,15 @@
 //  Created by Sofiia Shalamai on 13.03.2026.
 //
 
-import SwiftUI
 import Observation
+import SwiftUI
 
 @Observable
 final class AppCoordinator {
     var path = NavigationPath()
     var root: AppRoute = .mainTabs
     var sheet: AppRoute?
-    
+
     init(root: AppRoute = .mainTabs) {
         self.root = root
     }

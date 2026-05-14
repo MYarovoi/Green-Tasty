@@ -50,11 +50,11 @@ final class SessionManager {
         }
         let newAccessToken = try await tokenManager.refreshToken(refreshToken)
         tokenManager.setAuthorizationData(newAccessToken)
-        self.token = newAccessToken
+        token = newAccessToken
     }
 
     func appLaunch() {
-        self.isUserAuthorized = userManager.getUser()
-        self.token = tokenManager.getAuthorizationData()
+        isUserAuthorized = userManager.getUser()
+        token = tokenManager.getAuthorizationData()
     }
 }

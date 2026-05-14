@@ -18,6 +18,7 @@ struct ReservationScreen: View {
 }
 
 // MARK: - Private UI components
+
 private extension ReservationScreen {
     private var header: some View {
         Header(title: "Make a Reservation", action: {
@@ -60,32 +61,34 @@ private extension ReservationScreen {
             VStack(alignment: .leading, spacing: UI.ReservationScreen.spacing) {
                 Text("From")
                 TimeMenuPlaceholder(lable: viewModel.parameters.timeFrom,
-                                    isExpanded: viewModel.timeFromIsExtended) {
+                                    isExpanded: viewModel.timeFromIsExtended)
+                {
                     viewModel.timeFromIsExtended.toggle()
                 }
 
                 if viewModel.timeFromIsExtended {
                     TimeMenu(availableTime: viewModel.table.availableSlots,
                              action: { time in
-                        viewModel.validateAndSetTimeFrom(time)
-                        viewModel.timeFromIsExtended = false
-                    })
+                                 viewModel.validateAndSetTimeFrom(time)
+                                 viewModel.timeFromIsExtended = false
+                             })
                 }
             }
 
             VStack(alignment: .leading, spacing: UI.elementSpacing) {
                 Text("To")
                 TimeMenuPlaceholder(lable: viewModel.parameters.timeTo,
-                                    isExpanded: viewModel.timeToIsExtended) {
+                                    isExpanded: viewModel.timeToIsExtended)
+                {
                     viewModel.timeToIsExtended.toggle()
                 }
-                
+
                 if viewModel.timeToIsExtended {
                     TimeMenu(availableTime: viewModel.availableEndTimeSlots,
                              action: { time in
-                        viewModel.validateAndSetTimeTo(time)
-                        viewModel.timeToIsExtended = false
-                    })
+                                 viewModel.validateAndSetTimeTo(time)
+                                 viewModel.timeToIsExtended = false
+                             })
                 }
             }
         }
@@ -107,7 +110,7 @@ private extension ReservationScreen {
             "Invalid Time Range",
             isPresented: $viewModel.isTimeValid
         ) {
-            Button("OK", role: .cancel) { }
+            Button("OK", role: .cancel) {}
         } message: {
             Text("The end time must be after the start time. Please adjust your selection.")
         }
@@ -126,7 +129,7 @@ private extension ReservationScreen {
     let tm = AccessTokenManager()
     let um = UserManager()
     let coordinator = AppCoordinator()
-    
+
     NavigationStack {
         ReservationScreen(viewModel: BookTableViewModel(
             bookingManager: LiveBookingManager(sessionManager: SessionManager(tokenManager: tm, userManager: um)),

@@ -19,7 +19,7 @@ final class MenuViewModel {
     private var dishes: [Dish] = []
     var sortedDishes: [Dish] {
         var filtered = dishes
-        
+
         if let course = selectedCourse {
             filtered = filtered.filter { dish in
                 dish.category?.uppercased() == course.sortingOption
@@ -56,7 +56,6 @@ final class MenuViewModel {
         isLoadingDishes = true
         do {
             dishes = try await restaurantManager.getMenu(category: nil)
-                        
             isLoadingDishes = false
         } catch {
             dishes = []

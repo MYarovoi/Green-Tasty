@@ -36,8 +36,8 @@ final class VerificationCodeViewModel {
         authManager: AuthManagerProtocol,
         authCoordinator: AuthCoordinator
     ) {
-        self.email = context.email
-        self.purpose = context.purpose
+        email = context.email
+        purpose = context.purpose
         self.authManager = authManager
         self.authCoordinator = authCoordinator
     }
@@ -48,7 +48,7 @@ final class VerificationCodeViewModel {
         }
 
         guard showValidation || !code.isEmpty else {
-             return nil
+            return nil
         }
 
         if code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
