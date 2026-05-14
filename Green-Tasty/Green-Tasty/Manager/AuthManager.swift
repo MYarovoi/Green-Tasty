@@ -22,6 +22,7 @@ enum AuthError: LocalizedError {
     case emailAlreadyExists
     case serverMessage(String)
     case invalidResponse
+    case fraudDetected
 
     var errorDescription: String? {
         switch self {
@@ -35,6 +36,8 @@ enum AuthError: LocalizedError {
             return message
         case .invalidResponse:
             return "Something went wrong. Please try again later."
+        case .fraudDetected:
+            return "We detected suspicious activity. Please try again later."
         }
     }
 }
@@ -307,6 +310,13 @@ final class LiveAuthManager: AuthManagerProtocol {
 
     private func mappedServerError(from data: Data) -> AuthError {
         if let errorResponse = try? decoder.decode(AuthErrorResponse.self, from: data) {
+            if let errorsDict = errorResponse.errors,
+               let errorMessage = errorsDict["message"],
+               errorMessage.lowercased().contains("captcha")
+            {
+                return .fraudDetected
+            }
+
             if let message = errorResponse.message, !message.isEmpty {
                 return .serverMessage(message)
             }

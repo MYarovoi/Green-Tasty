@@ -123,6 +123,8 @@ final class LoginViewModel {
                 generalErrorMessage = error.errorDescription
             case .invalidResponse:
                 generalErrorMessage = error.errorDescription
+            case .fraudDetected:
+                generalErrorMessage = error.errorDescription
             }
         } catch {
             generalErrorMessage = error.localizedDescription
