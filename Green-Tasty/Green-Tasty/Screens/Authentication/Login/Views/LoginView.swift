@@ -5,6 +5,8 @@
 //  Created by Sofiia Shalamai on 13.03.2026.
 //
 
+import GoogleSignIn
+import GoogleSignInSwift
 import SwiftUI
 
 struct LoginView: View {
@@ -24,6 +26,7 @@ struct LoginView: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: UI.contentSpacing) {
             header
+            authButtons
             successBanner
             lockedBanner
             emailField
@@ -125,6 +128,52 @@ struct LoginView: View {
         }
     }
 
+    private var authButtons: some View {
+        VStack {
+            Spacer()
+            googleButtin
+
+            HStack {
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundColor(Color("Grey 5"))
+                Text("Or continue with email")
+                    .font(.custom("Poppins-Regular", size: UI.captionFontSize))
+                    .foregroundStyle(Color("NeutralNeutral 900"))
+                    .layoutPriority(1)
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundColor(Color("Grey 5"))
+            }
+            .padding(.top)
+        }
+    }
+
+    private var googleButtin: some View {
+        GoogleSignInButton {
+            guard let rootViewController = getRootViewController() else {
+                return
+            }
+
+            GIDSignIn.sharedInstance.signIn(withPresenting: rootViewController) { signInResult, _ in
+                guard let result = signInResult else { return }
+
+                result.user.refreshTokensIfNeeded { user, error in
+                    guard error == nil else { return }
+                    guard let user = user else { return }
+
+                    guard let idToken = user.idToken?.tokenString else { return }
+                    print("ID Token: \(idToken)")
+                }
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color("Green200"), lineWidth: 1)
+        )
+    }
+
     private var passwordField: some View {
         PasswordField(
             title: "Password",
@@ -182,6 +231,17 @@ struct LoginView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color("Red100"))
             .cornerRadius(LayoutConstants.buttonCornerRadius)
+    }
+}
+
+extension View {
+    func getRootViewController() -> UIViewController? {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootViewController = windowScene.windows.first?.rootViewController
+        else {
+            return nil
+        }
+        return rootViewController
     }
 }
 

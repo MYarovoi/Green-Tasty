@@ -94,6 +94,10 @@ final class LoginViewModel {
         }
     }
 
+    func present() {
+        authCoordinator.dismiss()
+    }
+
     private func signIn() async {
         isLoading = true
 
