@@ -14,6 +14,7 @@ protocol AuthManagerProtocol {
     func forgotPassword(request: ForgotPasswordRequest) async throws
     func resendCode(request: ResendCodeRequest) async throws
     func resetPassword(request: ResetPasswordRequest) async throws
+    func googleAuth(idToken: String) async throws -> SignInResponse
 }
 
 enum AuthError: LocalizedError {
@@ -118,6 +119,11 @@ final class MockAuthManager: AuthManagerProtocol {
         else {
             throw AuthError.serverMessage("All fields are required")
         }
+    }
+
+    func googleAuth(idToken _: String) async throws -> SignInResponse {
+        print("DEBUG: googleAuth called")
+        return SignInResponse(accessToken: "", refreshToken: "")
     }
 }
 
@@ -327,5 +333,32 @@ final class LiveAuthManager: AuthManagerProtocol {
         }
 
         return .invalidResponse
+    }
+
+    func googleAuth(idToken: String) async throws -> SignInResponse {
+        struct GoogleAuthRequest: Encodable {
+            let idToken: String
+            let credential: String
+            let tokenPresent: Bool
+        }
+
+        let url = try makeURL(path: "/auth/google")
+
+        let request = GoogleAuthRequest(
+            idToken: idToken,
+            credential: "",
+            tokenPresent: true
+        )
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.httpBody = try encoder.encode(request)
+
+        print(request)
+
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        return try handleSignInResponse(data: data, response: response)
     }
 }

@@ -164,6 +164,10 @@ struct LoginView: View {
 
                     guard let idToken = user.idToken?.tokenString else { return }
                     print("ID Token: \(idToken)")
+
+                    Task {
+                        await viewModel.authWithGoogle(idToken: idToken)
+                    }
                 }
             }
         }
