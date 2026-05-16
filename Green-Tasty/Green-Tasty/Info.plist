@@ -13,5 +13,17 @@
 	<true/>
 	<key>UILaunchScreen</key>
 	<dict/>
+    
+    <key>GIDClientID</key>
+    <string>896534177412-19ttl55io138dv0utgj61rbeuoq5q0cn.apps.googleusercontent.com</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.896534177412-19ttl55io138dv0utgj61rbeuoq5q0cn</string>
+            </array>
+        </dict>
+    </array>
 </dict>
 </plist>

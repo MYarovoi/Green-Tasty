@@ -145,4 +145,20 @@ final class LoginViewModel {
             isAccountLocked = false
         }
     }
+
+    func authWithGoogle(idToken: String) async {
+        do {
+            let response = try await authManager.googleAuth(idToken: idToken)
+
+            await sessionManager.startSession(
+                accessToken: response.accessToken,
+                refreshToken: response.refreshToken,
+                isUserAuthorized: true
+            )
+
+            authCoordinator.dismiss()
+        } catch {
+            print("DEBUG: Error logging in with Google: \(error.localizedDescription)")
+        }
+    }
 }

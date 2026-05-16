@@ -5,6 +5,7 @@
 //  Created by Sofiia Shalamai on 01.04.2026.
 //
 
+import GoogleSignIn
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -290,6 +291,7 @@ final class ProfileViewModel {
 
     func signOutTapped() async {
         await sessionManager.endSession()
+        GIDSignIn.sharedInstance.signOut()
     }
 
     private func loadProfile() async {
