@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct AppCoordinatorView: View {
-    @State private var sessionManager: SessionManager = SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager())
-    @State var coordinator: AppCoordinator = AppCoordinator()
-    @State var authCoordinator: AuthCoordinator = AuthCoordinator()
+    @State private var sessionManager: SessionManager = .init(tokenManager: AccessTokenManager(), userManager: UserManager())
+    @State var coordinator: AppCoordinator = .init()
+    @State var authCoordinator: AuthCoordinator = .init()
     @State private var isReady: Bool = false
 
     private var factory: AppFactory {
@@ -21,7 +21,7 @@ struct AppCoordinatorView: View {
         )
     }
 
-// TODO: REFACTOR COORDINATOR
+    // TODO: REFACTOR COORDINATOR
     var body: some View {
         Group {
             if !isReady {

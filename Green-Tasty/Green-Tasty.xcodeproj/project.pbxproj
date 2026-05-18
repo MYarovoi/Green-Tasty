@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1A77CE9A2FB1C79600BD0F74 /* RecaptchaEnterprise in Frameworks */ = {isa = PBXBuildFile; productRef = 1A77CE992FB1C79600BD0F74 /* RecaptchaEnterprise */; };
+		1A77E0ED2FB7193F00BD0F74 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 1A77E0EC2FB7193F00BD0F74 /* GoogleSignIn */; };
+		1A77E0EF2FB7193F00BD0F74 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1A77E0EE2FB7193F00BD0F74 /* GoogleSignInSwift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		1AA1F2822F88F37F00CB973B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +58,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1A77E0EF2FB7193F00BD0F74 /* GoogleSignInSwift in Frameworks */,
+				1A77CE9A2FB1C79600BD0F74 /* RecaptchaEnterprise in Frameworks */,
+				1A77E0ED2FB7193F00BD0F74 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +99,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1A7F1B802F602AA200132C87 /* Build configuration list for PBXNativeTarget "Green-Tasty" */;
 			buildPhases = (
+				1A77C1152FA8B76500BD0F74 /* ShellScript */,
 				1A7F1B712F602AA100132C87 /* Sources */,
 				1A7F1B722F602AA100132C87 /* Frameworks */,
 				1A7F1B732F602AA100132C87 /* Resources */,
@@ -104,6 +114,9 @@
 			);
 			name = "Green-Tasty";
 			packageProductDependencies = (
+				1A77CE992FB1C79600BD0F74 /* RecaptchaEnterprise */,
+				1A77E0EC2FB7193F00BD0F74 /* GoogleSignIn */,
+				1A77E0EE2FB7193F00BD0F74 /* GoogleSignInSwift */,
 			);
 			productName = "Green-Tasty";
 			productReference = 1A7F1B752F602AA100132C87 /* Green-Tasty.app */;
@@ -162,6 +175,8 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				1A597E9E2F96591800965B1E /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+				1A77CE982FB1C79600BD0F74 /* XCRemoteSwiftPackageReference "recaptcha-enterprise-mobile-sdk" */,
+				1A77E0EB2FB7193F00BD0F74 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1A7F1B762F602AA100132C87 /* Products */;
@@ -190,6 +205,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		1A77C1152FA8B76500BD0F74 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\nexport PATH=\"$PATH:/opt/homebrew/bin\"\n\nif which swiftformat > /dev/null; then\n    swiftformat \"${SRCROOT}/Green-Tasty\" --exclude \"${SRCROOT}/Green-Tasty/Green-TastyTests\"\nelse\n    echo \"warning: SwiftFormat not installed\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		1A7F1B712F602AA100132C87 /* Sources */ = {
@@ -353,6 +389,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7F2CPDQXT8;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Green-Tasty/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
@@ -391,6 +428,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7F2CPDQXT8;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Green-Tasty/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
@@ -511,6 +549,22 @@
 				minimumVersion = 0.63.2;
 			};
 		};
+		1A77CE982FB1C79600BD0F74 /* XCRemoteSwiftPackageReference "recaptcha-enterprise-mobile-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/GoogleCloudPlatform/recaptcha-enterprise-mobile-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 18.9.0;
+			};
+		};
+		1A77E0EB2FB7193F00BD0F74 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -518,6 +572,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1A597E9E2F96591800965B1E /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		1A77CE992FB1C79600BD0F74 /* RecaptchaEnterprise */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A77CE982FB1C79600BD0F74 /* XCRemoteSwiftPackageReference "recaptcha-enterprise-mobile-sdk" */;
+			productName = RecaptchaEnterprise;
+		};
+		1A77E0EC2FB7193F00BD0F74 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A77E0EB2FB7193F00BD0F74 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		1A77E0EE2FB7193F00BD0F74 /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A77E0EB2FB7193F00BD0F74 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

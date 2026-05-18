@@ -13,7 +13,7 @@ protocol BookingManagerProtocol {
 }
 
 final class MockBookingManager: BookingManagerProtocol {
-    func bookTable(with parameter: ReservationParameters) async throws -> BookingResponse {
+    func bookTable(with _: ReservationParameters) async throws -> BookingResponse {
         guard let url = Bundle.main.url(forResource: "booking_response", withExtension: "json") else {
             throw URLError(.fileDoesNotExist)
         }
@@ -24,14 +24,14 @@ final class MockBookingManager: BookingManagerProtocol {
         return reservation.data
     }
 
-    func cancelReservation(reservationId: String) async throws {
-           guard let url = Bundle.main.url(forResource: "cancelation_response", withExtension: "json") else {
-               throw URLError(.fileDoesNotExist)
-           }
+    func cancelReservation(reservationId _: String) async throws {
+        guard let url = Bundle.main.url(forResource: "cancelation_response", withExtension: "json") else {
+            throw URLError(.fileDoesNotExist)
+        }
 
-           let data = try Data(contentsOf: url)
-           _ = try JSONDecoder().decode(CancelationResponse.self, from: data)
-       }
+        let data = try Data(contentsOf: url)
+        _ = try JSONDecoder().decode(CancelationResponse.self, from: data)
+    }
 }
 
 final class LiveBookingManager: BookingManagerProtocol {
@@ -55,7 +55,8 @@ final class LiveBookingManager: BookingManagerProtocol {
                 let (newData, newResponse) = try await performRequest(with: newAccessToken, parameter: parameter)
 
                 guard let httpResponse = newResponse as? HTTPURLResponse,
-                      (200...299).contains(httpResponse.statusCode) else {
+                      (200 ... 299).contains(httpResponse.statusCode)
+                else {
                     throw URLError(.badServerResponse)
                 }
 
@@ -64,7 +65,8 @@ final class LiveBookingManager: BookingManagerProtocol {
             }
 
             guard let httpResponse = response as? HTTPURLResponse,
-                  (200...299).contains(httpResponse.statusCode) else {
+                  (200 ... 299).contains(httpResponse.statusCode)
+            else {
                 throw URLError(.badServerResponse)
             }
 
@@ -76,31 +78,31 @@ final class LiveBookingManager: BookingManagerProtocol {
     }
 
     func cancelReservation(reservationId: String) async throws {
-            guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/reservations/\(reservationId)") else {
-                throw URLError(.badURL)
-            }
+        guard let url = URL(string: "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/reservations/\(reservationId)") else {
+            throw URLError(.badURL)
+        }
 
         guard let accessToken = sessionManager.token?.accessToken else { throw URLError(.badServerResponse) }
 
-            var request = URLRequest(url: url)
-            request.httpMethod = "DELETE"
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
 
-            request.setValue("application/json", forHTTPHeaderField: "Accept")
-            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
 
-            let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request)
 
-            guard let httpResponse = response as? HTTPURLResponse else {
-                throw URLError(.badServerResponse)
-            }
-
-            print("DEBUG: cancelReservation statusCode:", httpResponse.statusCode)
-            print("DEBUG: cancelReservation response body:", String(data: data, encoding: .utf8) ?? "nil")
-
-            guard 200...299 ~= httpResponse.statusCode else {
-                throw URLError(.badServerResponse)
-            }
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
         }
+
+        print("DEBUG: cancelReservation statusCode:", httpResponse.statusCode)
+        print("DEBUG: cancelReservation response body:", String(data: data, encoding: .utf8) ?? "nil")
+
+        guard 200 ... 299 ~= httpResponse.statusCode else {
+            throw URLError(.badServerResponse)
+        }
+    }
 }
 
 extension LiveBookingManager {
@@ -121,7 +123,7 @@ extension LiveBookingManager {
             "date": parameter.date,
             "guestsNumber": parameter.guestsNumber,
             "timeFrom": parameter.timeFrom,
-            "timeTo": parameter.timeTo
+            "timeTo": parameter.timeTo,
         ]
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)

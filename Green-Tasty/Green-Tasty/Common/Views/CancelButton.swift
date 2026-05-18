@@ -23,12 +23,13 @@ struct CancelButton: View {
                 .foregroundStyle(Color("Green200"))
                 .frame(width: UI.ConfirmationButton.buttonWidth, height: UI.buttonHeight)
                 .overlay(
-                        RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                            .stroke(Color("Green200"), lineWidth: 1))
+                    RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
+                        .stroke(Color("Green200"), lineWidth: 1)
+                )
         }
     }
 }
 
 #Preview {
-    CancelButton(title: "Cancel Reservation", action: { })
+    CancelButton(title: "Cancel Reservation", action: {})
 }

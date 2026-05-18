@@ -25,7 +25,7 @@ struct Dish: Hashable, Codable {
     let popularityScore: Int
     let dietaryPreference: String
     let status: String
-    
+
     var dishState: DishState {
         DishState(from: status)
     }

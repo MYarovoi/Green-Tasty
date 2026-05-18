@@ -5,8 +5,8 @@
 //  Created by Sofiia Shalamai on 19.03.2026.
 //
 
-import SwiftUI
 import PhotosUI
+import SwiftUI
 import UniformTypeIdentifiers
 
 struct ProfileView: View {
@@ -83,10 +83,11 @@ struct ProfileView: View {
                         .skeleton(Circle(), isLoading: viewModel.isLoading)
 
                     if let photoURLString = viewModel.uploadedPhotoURL,
-                       let photoURL = URL(string: photoURLString) {
+                       let photoURL = URL(string: photoURLString)
+                    {
                         AsyncImage(url: photoURL) { phase in
                             switch phase {
-                            case .success(let image):
+                            case let .success(image):
                                 image
                                     .resizable()
                                     .scaledToFill()
@@ -99,7 +100,8 @@ struct ProfileView: View {
 
                             case .failure:
                                 if let photoData = viewModel.uploadedPhotoData,
-                                   let uiImage = UIImage(data: photoData) {
+                                   let uiImage = UIImage(data: photoData)
+                                {
                                     Image(uiImage: uiImage)
                                         .resizable()
                                         .scaledToFill()
@@ -125,7 +127,8 @@ struct ProfileView: View {
                         .id(photoURLString)
 
                     } else if let photoData = viewModel.uploadedPhotoData,
-                              let uiImage = UIImage(data: photoData) {
+                              let uiImage = UIImage(data: photoData)
+                    {
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFill()
@@ -286,7 +289,7 @@ struct ProfileView: View {
         .clipShape(RoundedRectangle(cornerRadius: UI.cardCornerRadius))
         .padding(.horizontal, UI.cardHorizontalInset)
     }
-    
+
     private var emailCard: some View {
         VStack(alignment: .leading, spacing: UI.cardContentSpacing) {
             Text("Change Email")
@@ -386,7 +389,7 @@ struct ProfileView: View {
             sessionManager: SessionManager(tokenManager: AccessTokenManager(), userManager: UserManager()),
             authCoordinator: AuthCoordinator(),
             validator: ProfileValidator(),
-            profileManager: MockProfileManager(),
+            profileManager: MockProfileManager()
         )
     )
 }

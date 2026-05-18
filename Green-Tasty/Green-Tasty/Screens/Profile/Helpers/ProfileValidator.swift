@@ -28,9 +28,9 @@ extension ProfileValidationProviding {
             .count
 
         switch score {
-        case 0...2:
+        case 0 ... 2:
             return "Weak"
-        case 3...4:
+        case 3 ... 4:
             return "Medium"
         default:
             return "Strong"
@@ -53,21 +53,21 @@ final class ProfileValidator: ProfileValidationProviding {
 
         return nil
     }
-    
+
     func validateEmail(_ value: String) -> String? {
         let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        
+
         if trimmedValue.isEmpty {
             return "Email address is required. Please enter your email to continue."
         }
-        
+
         let pattern = "^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
         let isValid = trimmedValue.range(of: pattern, options: .regularExpression) != nil
-        
+
         if !isValid || trimmedValue.count > 50 {
             return "Invalid email address. Please ensure it follows the format: username@domain.com"
         }
-        
+
         return nil
     }
 
@@ -116,7 +116,7 @@ final class ProfileValidator: ProfileValidationProviding {
             PasswordRule(
                 title: "New password should not match old password",
                 isValid: !password.isEmpty && password != oldPassword
-            )
+            ),
         ]
     }
 
@@ -130,9 +130,9 @@ final class ProfileValidator: ProfileValidationProviding {
             .count
 
         switch score {
-        case 0...2:
+        case 0 ... 2:
             return "Weak"
-        case 3...4:
+        case 3 ... 4:
             return "Medium"
         default:
             return "Strong"

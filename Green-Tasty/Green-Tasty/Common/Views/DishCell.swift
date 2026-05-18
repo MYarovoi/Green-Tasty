@@ -10,7 +10,7 @@ import SwiftUI
 enum DishState {
     case available
     case unavailable
-    
+
     init(from status: String) {
         switch status.uppercased() {
         case "AVAILABLE":
@@ -28,7 +28,7 @@ struct DishCell: View {
 
     let dish: Dish
     let dishCellType: MenuType
-    
+
     init(dish: Dish, dishCellType: MenuType = .menu) {
         self.dish = dish
         self.dishCellType = dishCellType
@@ -47,7 +47,7 @@ private extension DishCell {
                 ProgressView()
                     .frame(width: UI.DishCell.imageSize, height: UI.DishCell.imageSize)
 
-            case .success(let image):
+            case let .success(image):
                 image
                     .resizable()
                     .scaledToFill()
@@ -81,10 +81,10 @@ private extension DishCell {
         }
         .font(.custom("Poppins-Light", size: UI.fontSize))
     }
-    
+
     private var orderButton: some View {
         ConfirmationButton(title: "Pre-order", width: UI.DishCell.buttonWidth) {
-            //TODO: - ADD API REQUEST
+            // TODO: - ADD API REQUEST
             print("Pre-order button tapped")
         }
         .opacity(dish.dishState == .available ? 1 : 0)
@@ -98,7 +98,7 @@ private extension DishCell {
                 dishName
                 dishParameters
             }
-            
+
             if dishCellType == .preOrder {
                 orderButton
             }
@@ -137,5 +137,5 @@ private extension DishCell {
         popularityScore: 98,
         dietaryPreference: "VEGETARIAN",
         status: "AVAILABLE"
-))
+    ))
 }

@@ -14,6 +14,7 @@ protocol AuthManagerProtocol {
     func forgotPassword(request: ForgotPasswordRequest) async throws
     func resendCode(request: ResendCodeRequest) async throws
     func resetPassword(request: ResetPasswordRequest) async throws
+    func googleAuth(idToken: String) async throws -> SignInResponse
 }
 
 enum AuthError: LocalizedError {
@@ -22,6 +23,7 @@ enum AuthError: LocalizedError {
     case emailAlreadyExists
     case serverMessage(String)
     case invalidResponse
+    case fraudDetected
 
     var errorDescription: String? {
         switch self {
@@ -31,10 +33,12 @@ enum AuthError: LocalizedError {
             return "Your account is temporarily locked due to multiple failed login attempts. Please try again later."
         case .emailAlreadyExists:
             return "A user with this email address already exists."
-        case .serverMessage(let message):
+        case let .serverMessage(message):
             return message
         case .invalidResponse:
             return "Something went wrong. Please try again later."
+        case .fraudDetected:
+            return "We detected suspicious activity. Please try again later."
         }
     }
 }
@@ -58,7 +62,8 @@ final class MockAuthManager: AuthManagerProtocol {
         let mockRequest = try JSONDecoder().decode(SignInRequest.self, from: requestData)
 
         guard mockRequest.email == request.email,
-              mockRequest.password == request.password else {
+              mockRequest.password == request.password
+        else {
             throw AuthError.invalidCredentials
         }
 
@@ -94,30 +99,36 @@ final class MockAuthManager: AuthManagerProtocol {
 
         return ConfirmEmailResponse(message: "Email confirmed successfully")
     }
-    
+
     func forgotPassword(request: ForgotPasswordRequest) async throws {
         guard !request.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw AuthError.serverMessage("Email is required")
         }
     }
-    
+
     func resendCode(request: ResendCodeRequest) async throws {
         guard !request.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw AuthError.serverMessage("Email is required")
         }
     }
-    
+
     func resetPassword(request: ResetPasswordRequest) async throws {
         guard !request.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !request.code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !request.newPassword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+              !request.newPassword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else {
             throw AuthError.serverMessage("All fields are required")
         }
+    }
+
+    func googleAuth(idToken _: String) async throws -> SignInResponse {
+        print("DEBUG: googleAuth called")
+        return SignInResponse(accessToken: "", refreshToken: "")
     }
 }
 
 final class LiveAuthManager: AuthManagerProtocol {
-    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api"
+    private let baseURL = "https://restaurant-api-handler-run21-team2-dev-dev.development.krci-dev.cloudmentor.academy/api/v2"
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
 
@@ -163,7 +174,7 @@ final class LiveAuthManager: AuthManagerProtocol {
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
         return try handleConfirmResponse(data: data, response: response)
     }
-    
+
     func forgotPassword(request: ForgotPasswordRequest) async throws {
         try await performPost(
             path: "/auth/forgot-password",
@@ -171,7 +182,7 @@ final class LiveAuthManager: AuthManagerProtocol {
             debugName: "FORGOT PASSWORD"
         )
     }
-    
+
     func resendCode(request: ResendCodeRequest) async throws {
         try await performPost(
             path: "/auth/resend-code",
@@ -179,7 +190,7 @@ final class LiveAuthManager: AuthManagerProtocol {
             debugName: "RESEND CODE"
         )
     }
-    
+
     func resetPassword(request: ResetPasswordRequest) async throws {
         try await performPost(
             path: "/auth/reset-password",
@@ -187,20 +198,20 @@ final class LiveAuthManager: AuthManagerProtocol {
             debugName: "RESET PASSWORD"
         )
     }
-    
+
     private func performPost<Request: Encodable>(
         path: String,
         request: Request,
         debugName: String
     ) async throws {
         let url = try makeURL(path: path)
-        
+
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.httpBody = try encoder.encode(request)
-        
+
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
         try handleMessageResponse(data: data, response: response, debugName: debugName)
     }
@@ -221,7 +232,7 @@ final class LiveAuthManager: AuthManagerProtocol {
         print("SIGN UP RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             do {
                 return try decoder.decode(SignupSuccessResponse.self, from: data)
             } catch {
@@ -243,7 +254,7 @@ final class LiveAuthManager: AuthManagerProtocol {
         print("CONFIRM RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             if data.isEmpty {
                 return ConfirmEmailResponse(message: nil)
             }
@@ -261,7 +272,7 @@ final class LiveAuthManager: AuthManagerProtocol {
         print("SIGN IN STATUS:", httpResponse.statusCode)
 
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             do {
                 return try decoder.decode(SignInResponse.self, from: data)
             } catch {
@@ -276,44 +287,78 @@ final class LiveAuthManager: AuthManagerProtocol {
             throw mappedServerError(from: data)
         }
     }
-    
+
     private func handleMessageResponse(
         data: Data,
         response: URLResponse,
         debugName: String
     ) throws {
         let httpResponse = try validatedHTTPResponse(response)
-        
+
         print("\(debugName) STATUS:", httpResponse.statusCode)
         print("\(debugName) RESPONSE:", String(data: data, encoding: .utf8) ?? "nil")
-        
+
         switch httpResponse.statusCode {
-        case 200...299:
+        case 200 ... 299:
             return
         default:
             throw mappedServerError(from: data)
         }
     }
-    
+
     private func validatedHTTPResponse(_ response: URLResponse) throws -> HTTPURLResponse {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
         }
-        
+
         return httpResponse
     }
-    
+
     private func mappedServerError(from data: Data) -> AuthError {
         if let errorResponse = try? decoder.decode(AuthErrorResponse.self, from: data) {
+            if let errorsDict = errorResponse.errors,
+               let errorMessage = errorsDict["message"],
+               errorMessage.lowercased().contains("captcha")
+            {
+                return .fraudDetected
+            }
+
             if let message = errorResponse.message, !message.isEmpty {
                 return .serverMessage(message)
             }
-            
+
             if let firstError = errorResponse.errors?.values.first, !firstError.isEmpty {
                 return .serverMessage(firstError)
             }
         }
-        
+
         return .invalidResponse
+    }
+
+    func googleAuth(idToken: String) async throws -> SignInResponse {
+        struct GoogleAuthRequest: Encodable {
+            let idToken: String
+            let credential: String
+            let tokenPresent: Bool
+        }
+
+        let url = try makeURL(path: "/auth/google")
+
+        let request = GoogleAuthRequest(
+            idToken: idToken,
+            credential: "",
+            tokenPresent: true
+        )
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.httpBody = try encoder.encode(request)
+
+        print(request)
+
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        return try handleSignInResponse(data: data, response: response)
     }
 }

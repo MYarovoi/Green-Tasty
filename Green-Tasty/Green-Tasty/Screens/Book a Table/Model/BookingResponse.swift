@@ -35,7 +35,7 @@ enum BookingError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .serverMessage(let message):
+        case let .serverMessage(message):
             return message
         }
     }

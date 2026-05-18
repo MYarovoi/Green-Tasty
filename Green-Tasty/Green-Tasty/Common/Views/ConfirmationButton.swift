@@ -13,7 +13,7 @@ struct ConfirmationButton: View {
     let title: String
     let width: CGFloat
     let action: () -> Void
-    
+
     init(title: String, width: CGFloat = UI.ConfirmationButton.buttonWidth, action: @escaping () -> Void) {
         self.title = title
         self.width = width
@@ -31,12 +31,13 @@ struct ConfirmationButton: View {
                 .frame(width: width, height: UI.buttonHeight)
                 .background(
                     RoundedRectangle(cornerRadius: UI.buttonCornerRadius)
-                        .foregroundStyle(Color("Green200")))
+                        .foregroundStyle(Color("Green200"))
+                )
         }
     }
 }
 
 #Preview {
     ConfirmationButton(title: "Find a Table",
-                       action: { })
+                       action: {})
 }

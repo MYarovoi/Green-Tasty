@@ -108,23 +108,23 @@ final class ReservationsViewModel {
             return 2
         }
     }
-    
+
     private func enrichReservationsWithFeedbackIds(_ reservations: [ReservationItem]) async throws -> [ReservationItem] {
         var updatedReservations: [ReservationItem] = []
         updatedReservations.reserveCapacity(reservations.count)
-        
+
         for reservation in reservations {
             guard reservation.reservationStatus == .inProgress || reservation.reservationStatus == .finished else {
                 updatedReservations.append(reservation)
                 continue
             }
-            
+
             do {
                 let feedbacks = try await feedbackManager.getFeedbacks(reservationId: reservation.reservationId)
-                
+
                 let serviceFeedbackId = feedbacks.first(where: { $0.type == CommentSelection.service.rawValue })?.id
                 let cuisineFeedbackId = feedbacks.first(where: { $0.type == CommentSelection.cuisine.rawValue })?.id
-                
+
                 updatedReservations.append(
                     reservation.withFeedbackIds(
                         serviceFeedbackId: serviceFeedbackId,
@@ -136,10 +136,10 @@ final class ReservationsViewModel {
                 updatedReservations.append(reservation)
             }
         }
-        
+
         return updatedReservations
     }
-    
+
     func presentPreOrderMenu(reservation: ReservationItem) {
         if reservation.isUpcoming {
             coordinator.push(.menu(menuType: .preOrder, reservation: reservation))

@@ -44,10 +44,10 @@ struct MenuScreen: View {
     private typealias UI = LayoutConstants
 
     @State var viewModel: MenuViewModel
-    
+
     var menuType: MenuType
     var reservation: ReservationItem?
-    
+
     init(viewModel: MenuViewModel, menuType: MenuType = .menu, reservation: ReservationItem? = nil) {
         self.viewModel = viewModel
         self.menuType = menuType
@@ -60,7 +60,6 @@ struct MenuScreen: View {
 }
 
 private extension MenuScreen {
-    @ViewBuilder
     private var header: some View {
         VStack {
             VStack(spacing: UI.Menu.spacing) {
@@ -92,7 +91,7 @@ private extension MenuScreen {
                 .ignoresSafeArea(edges: .top)
         }
     }
-    
+
     @ViewBuilder
     private var preOrderSection: some View {
         if menuType == .preOrder, let res = reservation {
@@ -112,7 +111,7 @@ private extension MenuScreen {
             MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, dishCellType: menuType, redirectToDishAction: { dish in
                 viewModel.presentDishInfoScreen(locationId: dish.locationId, dishId: dish.dishId)
             })
-                .padding(.bottom)
+            .padding(.bottom)
         }
         .task {
             await viewModel.fetchDishes()

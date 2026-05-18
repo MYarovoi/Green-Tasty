@@ -29,7 +29,7 @@ struct ReservationsView: View {
             .alert(
                 "Delete Reservation",
                 isPresented: Binding(
-                    get: { viewModel.reservationToDelete != nil},
+                    get: { viewModel.reservationToDelete != nil },
                     set: { _ in }
                 ),
                 presenting: viewModel.reservationToDelete

@@ -32,7 +32,6 @@ struct SelectionSection: View {
                                     .stroke(Color("Green200"), lineWidth: UI.buttonBorderLineWidth)
                             }
                             .foregroundStyle(selectedCourse == course ? .white : Color("Green200"))
-
                     }
                 }
             }

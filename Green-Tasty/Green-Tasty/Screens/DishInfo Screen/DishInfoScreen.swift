@@ -9,12 +9,12 @@ import SwiftUI
 
 struct DishInfoScreen: View {
     private typealias UI = LayoutConstants
-    
+
     @State var viewMode: DishInfoScreenViewModel
-    
+
     let locationId: String
     let dishId: String
-    
+
     var body: some View {
         screen
     }
@@ -41,7 +41,7 @@ private extension DishInfoScreen {
                     ProgressView()
                         .frame(width: UI.DishInfoScreen.imageSize, height: UI.DishInfoScreen.imageSize)
 
-                case .success(let image):
+                case let .success(image):
                     image
                         .resizable()
                         .scaledToFill()
@@ -67,25 +67,25 @@ private extension DishInfoScreen {
             Text(viewMode.dish?.name ?? "Unknown dish")
                 .font(.custom("Poppins-Medium", size: UI.bigFontSize))
                 .skeleton(isLoading: viewMode.isLoading)
-            
+
             Text(viewMode.dish?.description ?? "No description")
                 .font(.custom("Poppins-Light", size: UI.fontSize))
                 .skeleton(isLoading: viewMode.isLoading)
-            
+
             LabeledInfoText(label: "Calories: ", value: viewMode.dish?.caloriesKcal ?? "Unknown")
                 .skeleton(isLoading: viewMode.isLoading)
-            
+
             VStack(alignment: .leading, spacing: UI.DishInfoScreen.smallSpacing) {
                 LabeledInfoText(label: "Protein: ", value: viewMode.dish?.proteins ?? "Unknown")
                     .skeleton(isLoading: viewMode.isLoading)
-                
+
                 LabeledInfoText(label: "Fats: ", value: viewMode.dish?.fats ?? "Unknown")
                     .skeleton(isLoading: viewMode.isLoading)
-                
+
                 LabeledInfoText(label: "Carbohydrates: ", value: viewMode.dish?.carbohydrates ?? "Unknown")
                     .skeleton(isLoading: viewMode.isLoading)
             }
-            
+
             LabeledInfoText(label: "Vitamins and minerals: ", value: viewMode.dish?.vitaminsAndMinerals ?? "Unknown")
                 .skeleton(isLoading: viewMode.isLoading)
         }
@@ -95,9 +95,9 @@ private extension DishInfoScreen {
         HStack {
             Text(String(format: "%.2f $", viewMode.dish?.price ?? 0.0))
                 .skeleton(isLoading: viewMode.isLoading)
-            
+
             Spacer()
-            
+
             Text(viewMode.dish?.weight ?? "0.0")
                 .skeleton(isLoading: viewMode.isLoading)
         }

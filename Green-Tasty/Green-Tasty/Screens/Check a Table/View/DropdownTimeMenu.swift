@@ -1,5 +1,5 @@
 //
-//  TimePicker.swift
+//  DropdownTimeMenu.swift
 //  Green-Tasty
 //
 //  Created by Mykyta Yarovoi on 10.03.2026.
@@ -19,6 +19,7 @@ struct DropdownTimeMenu: View {
 }
 
 // MARK: - Private UI components
+
 private extension DropdownTimeMenu {
     private var screen: some View {
         button
@@ -39,7 +40,8 @@ private extension DropdownTimeMenu {
 
     private var button: some View {
         TimeMenuPlaceholder(lable: viewModel.hasSelectedTime ? viewModel.selectedTime.toString : selectedOption,
-                            isExpanded: viewModel.isExpandedTimeMenu) {
+                            isExpanded: viewModel.isExpandedTimeMenu)
+        {
             viewModel.isExpandedTimeMenu.toggle()
             viewModel.isExpandedDateMenu = false
             viewModel.isExpandedAddressMenu = false
@@ -63,9 +65,9 @@ private extension DropdownTimeMenu {
                        selection: $viewModel.selectedTime,
                        in: viewModel.availableTimeRange,
                        displayedComponents: .hourAndMinute)
-            .datePickerStyle(.wheel)
-            .labelsHidden()
-            .frame(height: UI.TimePicker.frameHeight)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .frame(height: UI.TimePicker.frameHeight)
         }
         .background(Color("NeutralNeutral 0"))
         .clipShape(RoundedRectangle(cornerRadius: UI.buttonCornerRadius))

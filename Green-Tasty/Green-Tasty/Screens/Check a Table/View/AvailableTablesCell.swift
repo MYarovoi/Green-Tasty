@@ -22,11 +22,12 @@ struct AvailableTablesCell: View {
 }
 
 // MARK: - Private UI components
+
 private extension AvailableTablesCell {
     var screen: some View {
         VStack {
-                imageSection()
-                infoSection
+            imageSection()
+            infoSection
         }
         .background(Color("NeutralNeutral 0"))
         .clipShape(RoundedRectangle(cornerRadius: UI.cornerRadius))
@@ -75,7 +76,7 @@ private extension AvailableTablesCell {
             case .empty:
                 ProgressView()
 
-            case .success(let image):
+            case let .success(image):
                 image
                     .resizable()
                     .frame(width: UI.imageWidth, height: UI.imageHeight)
@@ -95,8 +96,8 @@ private extension AvailableTablesCell {
 
 #Preview {
     AvailableTablesCell(viewModel: CheckTablesViewModel(restaurantManager: MockRestaurantManager(), coordinator: AppCoordinator()), table: TableAvailability(locationId: "loc-1",
-                                                                                                                                                              locationAddress: "48 Rustaveli Avenue",
-                                                                                                                                                              tableNumber: 2,
-                                                                                                                                                              capacity: 3,
-                                                                                                                                                              availableSlots: ["10:00", "11:00", "12:00"]))
+                                                                                                                                                             locationAddress: "48 Rustaveli Avenue",
+                                                                                                                                                             tableNumber: 2,
+                                                                                                                                                             capacity: 3,
+                                                                                                                                                             availableSlots: ["10:00", "11:00", "12:00"]))
 }

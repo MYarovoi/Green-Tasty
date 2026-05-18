@@ -12,4 +12,6 @@ struct SignUpRequest: Codable {
     let lastName: String
     let email: String
     let password: String
+    let captchaToken: String
+    let captchaProvider: String
 }

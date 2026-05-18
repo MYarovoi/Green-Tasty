@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct LayoutConstants {
+enum LayoutConstants {
     static let captionFontSize: CGFloat = 12
     static let fontSize: CGFloat = 14
     static let bigFontSize: CGFloat = 16

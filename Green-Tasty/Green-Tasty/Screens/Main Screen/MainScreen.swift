@@ -18,7 +18,6 @@ struct MainScreen: View {
 }
 
 private extension MainScreen {
-    @ViewBuilder
     private var info: some View {
         VStack(spacing: 0) {
             VStack(spacing: UI.MainScreen.smollSpacing) {
@@ -66,7 +65,7 @@ private extension MainScreen {
         .background(Color("NeutralNeutral 900"))
         .navigationBarBackButtonHidden(true)
         .task {
-                await viewModel.fetchData()
+            await viewModel.fetchData()
         }
     }
 }

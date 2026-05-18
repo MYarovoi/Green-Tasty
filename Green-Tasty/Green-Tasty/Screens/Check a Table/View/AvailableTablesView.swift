@@ -23,6 +23,7 @@ struct AvailableTablesView: View {
 }
 
 // MARK: - Private UI components
+
 private extension AvailableTablesView {
     @ViewBuilder
     var content: some View {

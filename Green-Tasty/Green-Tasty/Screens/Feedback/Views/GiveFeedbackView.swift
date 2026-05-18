@@ -35,7 +35,7 @@ struct GiveFeedbackView: View {
                     ServiceSegmentedControl(selectedTab: $viewModel.selectedTab)
 
                     tabContent
-                    
+
                     if let errorMessage = viewModel.errorMessage {
                         Text(errorMessage)
                             .font(.custom("Poppins-Regular", size: LayoutConstants.fontSize))
@@ -46,9 +46,8 @@ struct GiveFeedbackView: View {
                 .padding(.bottom, UI.bottomPadding)
             }
             .scrollIndicators(.hidden)
-            
-            ConfirmationButton(title: viewModel.submitButtonTitle) {
 
+            ConfirmationButton(title: viewModel.submitButtonTitle) {
                 Task {
                     await viewModel.submitFeedback()
                 }

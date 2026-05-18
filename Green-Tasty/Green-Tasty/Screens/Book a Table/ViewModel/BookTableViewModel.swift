@@ -21,17 +21,24 @@ final class BookTableViewModel {
     var timeToIsExtended: Bool = false
     var isTimeValid: Bool = false
 
-    var table: TableAvailability { parameters.table }
-    var date: String { parameters.date }
+    var table: TableAvailability {
+        parameters.table
+    }
+
+    var date: String {
+        parameters.date
+    }
+
     var guestCount: Int {
         get { parameters.guestsNumber }
         set { parameters = ReservationParameters(table: table, date: date, guestsNumber: newValue, timeFrom: timeFrom, timeTo: timeTo) }
     }
+
     var timeFrom: String {
         get { parameters.timeFrom }
         set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: newValue, timeTo: timeTo) }
     }
-    
+
     var timeTo: String {
         get { parameters.timeTo }
         set { parameters = ReservationParameters(table: table, date: date, guestsNumber: guestCount, timeFrom: timeFrom, timeTo: newValue) }
@@ -41,9 +48,9 @@ final class BookTableViewModel {
         guard let startDate = timeFrom.toDate() else {
             return table.availableSlots
         }
-        
+
         let maxEndDate = startDate.addingTimeInterval(4 * 60 * 60)
-        
+
         return table.availableSlots.filter { slot in
             guard let slotDate = slot.toDate() else { return false }
             return slotDate > startDate && slotDate <= maxEndDate
@@ -76,76 +83,82 @@ final class BookTableViewModel {
             throw error
         }
     }
-    
+
     func validateAndSetTimeFrom(_ time: String) {
         guard let newStartTime = time.toDate(),
-              let currentEndTime = timeTo.toDate() else {
+              let currentEndTime = timeTo.toDate()
+        else {
             timeFrom = time
             return
         }
-        
+
         if newStartTime >= currentEndTime {
             isTimeValid = true
         } else {
             timeFrom = time
         }
     }
-    
+
     func validateAndSetTimeTo(_ time: String) {
         guard let currentStartTime = timeFrom.toDate(),
-              let newEndTime = time.toDate() else {
+              let newEndTime = time.toDate()
+        else {
             timeTo = time
             return
         }
-        
+
         if newEndTime <= currentStartTime {
             isTimeValid = true
         } else {
             timeTo = time
         }
     }
-    
+
     func editTapped(for reservation: ReservationItem) {
         coordinator.presentSheet(.editReservation(reservation: reservation))
     }
 
     func cancelReservation() async throws {
         guard let reservationId = currentReservationId else {
-                    alert = AppAlert(
-                        title: "Error",
-                        message: "No reservation to cancel", onConfirm: { [weak coordinator] in
-                            coordinator?.dismissSheet()
-                            coordinator?.popToRoot()
-                        })
-                    return
+            alert = AppAlert(
+                title: "Error",
+                message: "No reservation to cancel", onConfirm: { [weak coordinator] in
+                    coordinator?.dismissSheet()
+                    coordinator?.popToRoot()
                 }
+            )
+            return
+        }
 
-                do {
-                    try await bookingManager.cancelReservation(reservationId: reservationId)
-                    currentReservationId = nil
+        do {
+            try await bookingManager.cancelReservation(reservationId: reservationId)
+            currentReservationId = nil
 
-                    alert = AppAlert(
-                        title: "Reservation Canceled",
-                        message: "Your reservation has been canceled successfully.", onConfirm: { [weak coordinator] in
-                            coordinator?.dismissSheet()
-                            coordinator?.popToRoot()
-                        })
-
-                    print("DEBUG: reservation cancelled: \(reservationId)")
-                } catch {
-                    alert = AppAlert(
-                        title: "Cancellation Failed",
-                        message: error.localizedDescription, onConfirm: { [weak coordinator] in
-                            coordinator?.dismissSheet()
-                            coordinator?.popToRoot()
-                        })
-
-                    print("DEBUG: Failed to cancel reservation: \(error)")
+            alert = AppAlert(
+                title: "Reservation Canceled",
+                message: "Your reservation has been canceled successfully.", onConfirm: { [weak coordinator] in
+                    coordinator?.dismissSheet()
+                    coordinator?.popToRoot()
                 }
+            )
+
+            print("DEBUG: reservation cancelled: \(reservationId)")
+        } catch {
+            alert = AppAlert(
+                title: "Cancellation Failed",
+                message: error.localizedDescription, onConfirm: { [weak coordinator] in
+                    coordinator?.dismissSheet()
+                    coordinator?.popToRoot()
+                }
+            )
+
+            print("DEBUG: Failed to cancel reservation: \(error)")
+        }
     }
 }
 
 // MARK: - GuestsPickerProtocol extension
+
 extension BookTableViewModel: GuestsPickerProtocol {
     var guestsString: String {
         get { String(guestCount) }
@@ -157,12 +170,12 @@ extension BookTableViewModel: GuestsPickerProtocol {
     }
 
     func incrementGuestCount() {
-        self.guestCount += 1
+        guestCount += 1
     }
 
     func decrementGuestCount() {
-        guard self.guestCount > 1 else { return }
-        self.guestCount -= 1
+        guard guestCount > 1 else { return }
+        guestCount -= 1
     }
 }
 

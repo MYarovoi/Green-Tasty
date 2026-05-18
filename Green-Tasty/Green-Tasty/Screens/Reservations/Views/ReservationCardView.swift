@@ -26,7 +26,7 @@ struct ReservationCardView: View {
                     reservationInfo
                 }
             }
-            
+
             actionButtons
         }
         .padding(UI.cardPadding)
@@ -112,7 +112,6 @@ private extension ReservationCardView {
         }
     }
 
-    @ViewBuilder
     private var actionButtons: some View {
         VStack(spacing: UI.buttonsSpacing) {
             if reservation.shouldShowEditButton {
@@ -173,8 +172,8 @@ private extension ReservationStatus {
                                                      feedbackSecretCode: nil,
                                                      serviceFeedbackId: nil,
                                                      cuisineFeedbackId: nil),
-                        onEditTapped: { },
-                        onDeleteTapped: { },
-                        onLeaveFeedbackTapped: { },
-                        preOrderTapped: { })
+                        onEditTapped: {},
+                        onDeleteTapped: {},
+                        onLeaveFeedbackTapped: {},
+                        preOrderTapped: {})
 }

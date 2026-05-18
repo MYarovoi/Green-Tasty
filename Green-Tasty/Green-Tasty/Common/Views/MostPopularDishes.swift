@@ -27,7 +27,7 @@ struct MostPopularDishes: View {
 
     private let columns = [
         GridItem(.flexible(), spacing: 3),
-        GridItem(.flexible(), spacing: 3)
+        GridItem(.flexible(), spacing: 3),
     ]
 
     init(
@@ -39,13 +39,13 @@ struct MostPopularDishes: View {
         dishCellType: MenuType,
         redirectToDishAction: @escaping (Dish) -> Void
     ) {
-        self._sortCriteria = sortCriteria
-        self._selectedCourse = selectedCourse
+        _sortCriteria = sortCriteria
+        _selectedCourse = selectedCourse
         self.redirectToDishAction = redirectToDishAction
         self.dishes = dishes
         self.headerType = headerType
         self.dishCellType = dishCellType
-        self._isLoadingDishes = isLoadingDishes
+        _isLoadingDishes = isLoadingDishes
     }
 
     var body: some View {
@@ -119,17 +119,17 @@ private extension MostPopularDishes {
         isLoadingDishes: .constant(false),
         dishes: [
             Dish(
-                      id: "dish-loc5-3",
-                      dishId: "dish-loc5-3",
-                      locationId: "loc-5",
-                      name: "Adjarian Khachapuri",
-                      price: 14.5,
-                      weight: "420g",
-                      imageUrl: "https://tm2-restaurant-user-photos-dev3.s3.amazonaws.com/images/dishes/dish-loc5-3.jpg",
-                      category: "MAIN_COURSES",
-                      popularityScore: 98,
-                      dietaryPreference: "VEGETARIAN",
-                      status: "AVAILABLE"
+                id: "dish-loc5-3",
+                dishId: "dish-loc5-3",
+                locationId: "loc-5",
+                name: "Adjarian Khachapuri",
+                price: 14.5,
+                weight: "420g",
+                imageUrl: "https://tm2-restaurant-user-photos-dev3.s3.amazonaws.com/images/dishes/dish-loc5-3.jpg",
+                category: "MAIN_COURSES",
+                popularityScore: 98,
+                dietaryPreference: "VEGETARIAN",
+                status: "AVAILABLE"
             )
         ],
         headerType: .location,

@@ -50,11 +50,11 @@ final class LoginViewModel {
     func dismissRegistrationSuccessBanner() {
         showsRegistrationSuccessBanner = false
     }
-    
+
     func dismissPasswordResetSuccessBanner() {
         showsPasswordResetSuccessBanner = false
     }
-    
+
     func dismissEmailChangeSuccessBanner() {
         showsEmailChangeSuccessBanner = false
     }
@@ -79,7 +79,7 @@ final class LoginViewModel {
 
     var isFormValid: Bool {
         validator.validate(text: email, for: .email) == nil &&
-        validator.validate(text: password, for: .password) == nil
+            validator.validate(text: password, for: .password) == nil
     }
 
     func signInTapped() {
@@ -123,6 +123,8 @@ final class LoginViewModel {
                 generalErrorMessage = error.errorDescription
             case .invalidResponse:
                 generalErrorMessage = error.errorDescription
+            case .fraudDetected:
+                generalErrorMessage = error.errorDescription
             }
         } catch {
             generalErrorMessage = error.localizedDescription
@@ -132,7 +134,7 @@ final class LoginViewModel {
     func createAccountTapped() {
         authCoordinator.push(.registration)
     }
-    
+
     func forgotPasswordTapped() {
         authCoordinator.push(.forgotPassword)
     }
@@ -141,6 +143,22 @@ final class LoginViewModel {
         if generalErrorMessage != nil {
             generalErrorMessage = nil
             isAccountLocked = false
+        }
+    }
+
+    func authWithGoogle(idToken: String) async {
+        do {
+            let response = try await authManager.googleAuth(idToken: idToken)
+
+            await sessionManager.startSession(
+                accessToken: response.accessToken,
+                refreshToken: response.refreshToken,
+                isUserAuthorized: true
+            )
+
+            authCoordinator.dismiss()
+        } catch {
+            print("DEBUG: Error logging in with Google: \(error.localizedDescription)")
         }
     }
 }

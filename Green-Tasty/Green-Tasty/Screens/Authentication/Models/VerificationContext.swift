@@ -15,7 +15,7 @@ enum VerificationPurpose: Hashable {
 struct VerificationContext: Hashable {
     let email: String
     let purpose: VerificationPurpose
-    
+
     init(email: String, purpose: VerificationPurpose = .registration) {
         self.email = email
         self.purpose = purpose

@@ -14,7 +14,7 @@ struct RatingStarsView: View {
 
     var body: some View {
         HStack(spacing: UI.starsSpacing) {
-            ForEach(1...5, id: \.self) { value in
+            ForEach(1 ... 5, id: \.self) { value in
                 Button {
                     onTap(value)
                 } label: {
