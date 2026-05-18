@@ -283,7 +283,7 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
             let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
 
             if let errors = decodedResponse.errors, !errors.isEmpty {
-                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
+                throw NSError(domain: errors, code: 0)
             }
 
             return decodedResponse.data
@@ -393,7 +393,7 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
             let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
 
             if let errors = decodedResponse.errors, !errors.isEmpty {
-                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
+                throw NSError(domain: errors, code: 0)
             }
 
             return decodedResponse.data
@@ -481,7 +481,7 @@ final class LiveRestaurantManager: RestaurantManagerProtocol {
             let decodedResponse = try JSONDecoder().decode(DishList.self, from: data)
 
             if let errors = decodedResponse.errors, !errors.isEmpty {
-                throw NSError(domain: errors.values.joined(separator: "\n"), code: 0)
+                throw NSError(domain: errors, code: 0)
             }
 
             return decodedResponse.data

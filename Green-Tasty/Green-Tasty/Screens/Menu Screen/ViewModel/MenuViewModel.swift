@@ -22,7 +22,7 @@ final class MenuViewModel {
 
         if let course = selectedCourse {
             filtered = filtered.filter { dish in
-                dish.category?.uppercased() == course.sortingOption
+                dish.category.uppercased() == course.sortingOption
             }
         }
 
@@ -30,8 +30,8 @@ final class MenuViewModel {
             switch criteria {
             case .dietary:
                 filtered.sort { dish1, dish2 in
-                    let pref1 = dish1.dietaryPreference ?? ""
-                    let pref2 = dish2.dietaryPreference ?? ""
+                    let pref1 = dish1.dietaryPreference
+                    let pref2 = dish2.dietaryPreference
                     return pref1 < pref2
                 }
             case .price:

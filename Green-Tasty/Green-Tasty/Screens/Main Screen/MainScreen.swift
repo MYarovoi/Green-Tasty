@@ -54,11 +54,9 @@ private extension MainScreen {
                 MainHeader(title: "Green & Tasty")
                     .padding(.horizontal)
                 info
-                MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .mainPage, redirectToDishAction: { dish in
-                    guard let dishId = dish.id,
-                          let locId = dish.locationId else { return }
 
-                    self.viewModel.presentDishInfoScreen(locationId: locId, dishId: dishId)
+                MostPopularDishes(isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.dishes, headerType: .mainPage, dishCellType: .menu, redirectToDishAction: { dish in
+                    self.viewModel.presentDishInfoScreen(locationId: dish.locationId, dishId: dish.dishId)
                 })
                 LocationsView(viewModel: viewModel, isLoadingLocations: $viewModel.isLoadingLocations)
             }

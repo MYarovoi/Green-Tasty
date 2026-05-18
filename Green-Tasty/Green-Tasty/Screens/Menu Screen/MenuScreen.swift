@@ -35,10 +35,24 @@ enum SortByDish: String, CaseIterable {
     }
 }
 
+enum MenuType {
+    case menu
+    case preOrder
+}
+
 struct MenuScreen: View {
     private typealias UI = LayoutConstants
 
     @State var viewModel: MenuViewModel
+
+    var menuType: MenuType
+    var reservation: ReservationItem?
+
+    init(viewModel: MenuViewModel, menuType: MenuType = .menu, reservation: ReservationItem? = nil) {
+        self.viewModel = viewModel
+        self.menuType = menuType
+        self.reservation = reservation
+    }
 
     var body: some View {
         screen
@@ -78,16 +92,24 @@ private extension MenuScreen {
         }
     }
 
+    @ViewBuilder
+    private var preOrderSection: some View {
+        if menuType == .preOrder, let res = reservation {
+            Text("You are making a pre-order for the reservation \(Text("\(res.locationAddress ?? ""), Table \(res.tableNumber), \(res.date), \(res.timeFrom) - \(res.timeTo)").font(.custom("Poppins-SemiBold", size: 14)))")
+                .font(.custom("Poppins-Regular", size: 14))
+                .foregroundStyle(.black)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color("Green 100"))
+        }
+    }
+
     private var screen: some View {
         ScrollView {
             header
-            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, redirectToDishAction: { dish in
-                guard let dishId = dish.id,
-                      let locId = dish.locationId else { return }
-
-                print("dID: \(dishId), lID: \(locId)")
-
-                viewModel.presentDishInfoScreen(locationId: locId, dishId: dishId)
+            preOrderSection
+            MostPopularDishes(sortCriteria: $viewModel.sortCriteria, selectedCourse: $viewModel.selectedCourse, isLoadingDishes: $viewModel.isLoadingDishes, dishes: viewModel.sortedDishes, headerType: .menuPage, dishCellType: menuType, redirectToDishAction: { dish in
+                viewModel.presentDishInfoScreen(locationId: dish.locationId, dishId: dish.dishId)
             })
             .padding(.bottom)
         }
@@ -109,5 +131,16 @@ private extension MenuScreen {
 #Preview {
     let vm = MenuViewModel(coordinator: AppCoordinator(),
                            restaurantManager: MockRestaurantManager())
-    MenuScreen(viewModel: vm)
+    MenuScreen(viewModel: vm, menuType: .preOrder, reservation: ReservationItem(reservationId: "1",
+                                                                                locationId: "loc-1",
+                                                                                tableNumber: 2,
+                                                                                date: "03-05-2026",
+                                                                                timeFrom: "13:00",
+                                                                                timeTo: "14:00",
+                                                                                guestsNumber: 2,
+                                                                                status: "Ready",
+                                                                                locationAddress: "Kyiv, Ukraine",
+                                                                                feedbackSecretCode: nil,
+                                                                                serviceFeedbackId: nil,
+                                                                                cuisineFeedbackId: nil))
 }

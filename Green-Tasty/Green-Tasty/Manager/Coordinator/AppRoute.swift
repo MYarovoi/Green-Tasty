@@ -19,7 +19,7 @@ enum AppRoute: Hashable {
     case verificationCode(context: VerificationContext)
     case resetPassword(email: String, code: String)
     case mainTabs
-    case menu
+    case menu(menuType: MenuType, reservation: ReservationItem?)
     case restaurantDetails(location: Location)
     case availableTables
     case reservationForm(reservationParameters: ReservationParameters)

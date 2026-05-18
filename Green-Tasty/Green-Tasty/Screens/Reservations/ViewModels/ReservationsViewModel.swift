@@ -16,6 +16,7 @@ final class ReservationsViewModel {
 
     var reservations: [ReservationItem] = []
     var isLoading: Bool = false
+    var showPreOrderUnavailableAlert: Bool = false
     var reservationToDelete: ReservationItem?
 
     init(
@@ -137,5 +138,13 @@ final class ReservationsViewModel {
         }
 
         return updatedReservations
+    }
+
+    func presentPreOrderMenu(reservation: ReservationItem) {
+        if reservation.isUpcoming {
+            coordinator.push(.menu(menuType: .preOrder, reservation: reservation))
+        } else {
+            showPreOrderUnavailableAlert = true
+        }
     }
 }

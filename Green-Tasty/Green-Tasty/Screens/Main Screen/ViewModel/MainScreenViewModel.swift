@@ -42,7 +42,7 @@ final class MainScreenViewModel {
     }
 
     func presentMenu() {
-        coordinator.push(.menu)
+        coordinator.push(.menu(menuType: .menu, reservation: nil))
     }
 
     func presentRestaurantDetails(_ location: Location) {
